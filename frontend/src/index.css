@@ -1,0 +1,137 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --bg-base: #121417;
+  --bg-surface: #1B1E23;
+  --border-surface: #292E37;
+  --text-primary: #FFFFFF;
+  --text-secondary: #9BA3AF;
+  --accent-primary: #8B5CF6;
+  --accent-secondary: #EC4899;
+  --accent-hover: #A78BFA;
+  --border-tint: #7C3AED;
+}
+
+/* 🎓 STUDENT: Royal Purple & Vibrant Pink */
+.theme-student, .theme-neon {
+  --accent-primary: #8B5CF6;
+  --accent-secondary: #EC4899;
+  --accent-hover: #A78BFA;
+  --border-tint: #7C3AED;
+  --glow: rgba(139, 92, 246, 0.15);
+}
+
+/* 🛡️ TPO: Cyber Cyan & Electric Blue */
+.theme-tpo, .theme-cyan {
+  --accent-primary: #06B6D4;
+  --accent-secondary: #3B82F6;
+  --accent-hover: #67E8F9;
+  --border-tint: #0284C7;
+  --glow: rgba(6, 182, 212, 0.15);
+}
+
+/* 🏢 COMPANY: Precision Emerald & Mint */
+.theme-company, .theme-mint {
+  --accent-primary: #10B981;
+  --accent-secondary: #059669;
+  --accent-hover: #34D399;
+  --border-tint: #047857;
+  --glow: rgba(16, 185, 129, 0.15);
+}
+
+/* 📚 ACADEMICIAN: Solar Amber & Warm Gold */
+.theme-academician, .theme-amber {
+  --accent-primary: #F59E0B;
+  --accent-secondary: #D97706;
+  --accent-hover: #FBBF24;
+  --border-tint: #B45309;
+  --glow: rgba(245, 158, 11, 0.15);
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+.card-surface {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-surface);
+  border-radius: 12px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 14px var(--glow, rgba(0,0,0,0.2));
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+.btn-primary:active {
+  transform: translateY(0);
+}
+
+.btn-secondary {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-surface);
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-secondary:hover {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-color: var(--text-secondary);
+}
+
+.input-field {
+  width: 100%;
+  padding: 10px 14px;
+  background-color: var(--bg-base);
+  border: 1px solid var(--border-surface);
+  border-radius: 8px;
+  color: #FFFFFF;
+  font-size: 15px;
+  transition: border-color 0.2s ease;
+}
+
+.input-field:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px var(--glow, rgba(139, 92, 246, 0.15));
+}
+
+.label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 0.35rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.accent-text {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

@@ -1,0 +1,1 @@
+print("PowerShell write works!")
