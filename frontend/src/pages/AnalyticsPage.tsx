@@ -75,7 +75,7 @@ const CompanyAnalyticsView: React.FC = () => {
   return (
     <div>
       <div style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#10B981', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
           <Building2 style={{ width: '14px', height: '14px' }} /> RECRUITER TALENT ACQUISITION INTELLIGENCE
         </div>
         <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>Hiring Pipeline & Talent Analytics</h1>
@@ -98,9 +98,9 @@ const CompanyAnalyticsView: React.FC = () => {
         <div className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
             <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Total Candidates Screened</span>
-            <Users style={{ width: '18px', height: '18px', color: 'var(--accent-primary)' }} />
+            <Users style={{ width: '18px', height: '18px', color: 'var(--primary)' }} />
           </div>
-          <p style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--accent-primary)' }}>148</p>
+          <p style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--primary)' }}>148</p>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>100% Proctored & Verified</p>
         </div>
 
@@ -137,7 +137,7 @@ const CompanyAnalyticsView: React.FC = () => {
                 <XAxis dataKey="stage" stroke="var(--text-secondary)" fontSize={12} />
                 <YAxis stroke="var(--text-secondary)" fontSize={12} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-surface)', borderRadius: '8px' }}
+                  contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: '8px' }}
                 />
                 <Bar dataKey="count" fill="#10B981" radius={[6, 6, 0, 0]} />
               </BarChart>
@@ -158,7 +158,7 @@ const CompanyAnalyticsView: React.FC = () => {
                     <Cell key={entry.name} fill={entry.color} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-surface)', borderRadius: '8px' }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: '8px' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -186,7 +186,7 @@ const CompanyAnalyticsView: React.FC = () => {
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                 <XAxis dataKey="skill" stroke="var(--text-secondary)" fontSize={11} />
                 <YAxis stroke="var(--text-secondary)" fontSize={11} />
-                <Tooltip contentStyle={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-surface)', borderRadius: '8px' }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: '8px' }} />
                 <Legend />
                 <Bar dataKey="Expert" fill="#F59E0B" stackId="a" />
                 <Bar dataKey="Intermediate" fill="#8B5CF6" stackId="a" />
@@ -203,7 +203,7 @@ const CompanyAnalyticsView: React.FC = () => {
           </h2>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '0.85rem' }}>
             {sourcingQuality.map((s) => (
-              <div key={s.branch} style={{ padding: '0.85rem 1rem', borderRadius: '10px', backgroundColor: 'var(--bg-base)', border: '1px solid var(--border-surface)' }}>
+              <div key={s.branch} style={{ padding: '0.85rem 1rem', borderRadius: '10px', backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
                   <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>{s.branch}</span>
                   <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>
@@ -239,7 +239,7 @@ const AcademicianAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ 
   return (
     <div>
       <div style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
           <BookOpen style={{ width: '14px', height: '14px' }} /> CURRICULUM-INDUSTRY GAP INTELLIGENCE
         </div>
         <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>Cohort Skill & Curriculum Radar</h1>
@@ -284,13 +284,13 @@ const AcademicianAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ 
           <div style={{ height: '320px' }}>
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                <PolarGrid stroke="var(--border-surface)" />
+                <PolarGrid stroke="var(--border)" />
                 <PolarAngleAxis dataKey="subject" stroke="var(--text-secondary)" fontSize={11} />
-                <PolarRadiusAxis stroke="var(--border-surface)" />
+                <PolarRadiusAxis stroke="var(--border)" />
                 <Radar name="Institutional Score" dataKey="institutionalScore" stroke="#8B5CF6" fill="#8B5CF6" fillOpacity={0.4} />
                 <Radar name="Industry Benchmark" dataKey="industryBenchmark" stroke="#10B981" fill="#10B981" fillOpacity={0.2} />
                 <Legend />
-                <Tooltip contentStyle={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-surface)', borderRadius: '8px' }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: '8px' }} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -306,7 +306,7 @@ const AcademicianAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ 
               { skill: 'System Design & Distributed Caching', rec: 'Incorporate Redis/Kafka capstone projects into Distributed Systems syllabus.', urgency: 'HIGH' },
               { skill: 'Practical Deep Learning Deployments', rec: 'Update ML course from theoretical regression to PyTorch Transformer inference.', urgency: 'MEDIUM' },
             ].map((item) => (
-              <div key={item.skill} style={{ padding: '1rem', borderRadius: '10px', backgroundColor: 'var(--bg-base)', border: '1px solid var(--border-surface)' }}>
+              <div key={item.skill} style={{ padding: '1rem', borderRadius: '10px', backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem' }}>
                   <h4 style={{ fontWeight: 700, fontSize: '0.9rem' }}>{item.skill}</h4>
                   <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: item.urgency === 'HIGH' ? 'rgba(239,68,68,0.15)' : 'rgba(245,158,11,0.15)', color: item.urgency === 'HIGH' ? '#EF4444' : '#F59E0B', fontWeight: 700 }}>
@@ -359,7 +359,7 @@ const TPOAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ stats })
   return (
     <div>
       <div style={{ marginBottom: '2rem' }}>
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(6,182,212,0.15)', color: '#06B6D4', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#06B6D4', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
           <GraduationCap style={{ width: '14px', height: '14px' }} /> INSTITUTIONAL PLACEMENT INTELLIGENCE
         </div>
         <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>Institutional Placement & Drive Analytics</h1>
@@ -380,7 +380,7 @@ const TPOAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ stats })
 
         <div className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px' }}>
           <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Total Students Registered</span>
-          <p style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--accent-primary)', marginTop: '0.25rem' }}>
+          <p style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--primary)', marginTop: '0.25rem' }}>
             {stats?.total_students ?? 455}
           </p>
           <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>Across 4 Departments</p>
@@ -415,7 +415,7 @@ const TPOAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ stats })
                 <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                 <XAxis dataKey="branch" stroke="var(--text-secondary)" fontSize={12} />
                 <YAxis stroke="var(--text-secondary)" fontSize={12} />
-                <Tooltip contentStyle={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-surface)', borderRadius: '8px' }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: '8px' }} />
                 <Legend />
                 <Bar dataKey="placed" fill="#10B981" name="Placed Students" radius={[4, 4, 0, 0]} />
                 <Bar dataKey="total" fill="rgba(139,92,246,0.3)" name="Total Students" radius={[4, 4, 0, 0]} />
@@ -436,7 +436,7 @@ const TPOAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ stats })
                     <Cell key={entry.name} fill={COLORS[index % COLORS.length]} />
                   ))}
                 </Pie>
-                <Tooltip contentStyle={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-surface)', borderRadius: '8px' }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', borderRadius: '8px' }} />
               </PieChart>
             </ResponsiveContainer>
           </div>

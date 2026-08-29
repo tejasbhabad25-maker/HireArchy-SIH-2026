@@ -7,15 +7,17 @@ export default {
   theme: {
     extend: {
       colors: {
-        'bg-base': '#181A1D',
-        'bg-surface': '#20242A',
-        'border-surface': '#2E3440',
-        'text-primary': '#FFFFFF',
-        'text-secondary': '#A0A6B2',
-        'accent-primary': 'var(--accent-primary)',
-        'accent-secondary': 'var(--accent-secondary)',
-        'accent-hover': 'var(--accent-hover)',
-        'border-tint': 'var(--border-tint)',
+        'bg-base': 'var(--bg)',
+        'bg-surface': 'var(--surface)',
+        'border-surface': 'var(--border)',
+        'text-primary': 'var(--text-primary)',
+        'text-secondary': 'var(--text-secondary)',
+        'primary': 'var(--primary)',
+        'primary-hover': 'var(--primary-hover)',
+        'verified': 'var(--verified)',
+        'success': 'var(--success)',
+        'warning': 'var(--warning)',
+        'error': 'var(--error)',
       },
       borderRadius: {
         'lg': '12px',

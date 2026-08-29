@@ -1,27 +1,20 @@
 import React from 'react'
-import { Bell, Search, LogOut, UserCheck } from 'lucide-react'
+import { Bell, Search, LogOut, Sun, Moon } from 'lucide-react'
 import { useAuthStore } from '../../stores/authStore'
+import { useThemeStore } from '../../stores/themeStore'
 
 interface HeaderProps {
   onSearch?: (query: string) => void
 }
 
-const ROLE_COLORS: Record<string, string> = {
-  STUDENT: '#8B5CF6',
-  TPO: '#F59E0B',
-  COMPANY: '#06B6D4',
-  ACADEMICIAN: '#10B981',
-}
-
 const Header: React.FC<HeaderProps> = ({ onSearch }) => {
   const { user, logout } = useAuthStore()
-
-  const roleColor = user?.role ? (ROLE_COLORS[user.role] || '#8B5CF6') : '#8B5CF6'
+  const { mode, toggleMode } = useThemeStore()
 
   return (
     <header style={{
-      backgroundColor: 'var(--bg-surface)',
-      borderBottom: '1px solid var(--border-surface)',
+      backgroundColor: 'var(--surface)',
+      borderBottom: '1px solid var(--border)',
       padding: '1rem 2rem',
       display: 'flex',
       alignItems: 'center',
@@ -55,15 +48,33 @@ const Header: React.FC<HeaderProps> = ({ onSearch }) => {
           <span style={{
             fontSize: '0.75rem',
             padding: '0.25rem 0.65rem',
-            borderRadius: '9999px',
-            fontWeight: 700,
-            backgroundColor: `${roleColor}20`,
-            color: roleColor,
-            border: `1px solid ${roleColor}40`,
+            borderRadius: '4px',
+            fontWeight: 600,
+            backgroundColor: 'var(--surface-elevated)',
+            color: 'var(--text-secondary)',
+            border: '1px solid var(--border)',
           }}>
             ● {user?.role || 'STUDENT'}
           </span>
         </div>
+
+        {/* Theme Toggle */}
+        <button
+          type="button"
+          onClick={toggleMode}
+          title="Toggle Theme"
+          style={{
+            padding: '0.5rem',
+            backgroundColor: 'transparent',
+            border: 'none',
+            cursor: 'pointer',
+            color: 'var(--text-secondary)',
+            display: 'flex',
+            alignItems: 'center',
+          }}
+        >
+          {mode === 'dark' ? <Sun style={{ width: '18px', height: '18px' }} /> : <Moon style={{ width: '18px', height: '18px' }} />}
+        </button>
 
         {/* Notification Bell */}
         <button
@@ -86,7 +97,7 @@ const Header: React.FC<HeaderProps> = ({ onSearch }) => {
             right: '4px',
             width: '7px',
             height: '7px',
-            backgroundColor: '#10B981',
+            backgroundColor: 'var(--success)',
             borderRadius: '50%',
           }} />
         </button>
@@ -97,12 +108,12 @@ const Header: React.FC<HeaderProps> = ({ onSearch }) => {
             width: '36px',
             height: '36px',
             borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
+            backgroundColor: 'var(--primary)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             fontWeight: 'bold',
-            color: 'white',
+            color: '#FFFFFF',
             fontSize: '0.9rem',
           }}>
             {user?.full_name?.charAt(0).toUpperCase() || 'U'}
@@ -121,8 +132,8 @@ const Header: React.FC<HeaderProps> = ({ onSearch }) => {
           title="Sign Out"
           style={{
             background: 'transparent',
-            border: '1px solid var(--border-surface)',
-            borderRadius: '8px',
+            border: '1px solid var(--border)',
+            borderRadius: '6px',
             padding: '0.45rem',
             color: 'var(--text-secondary)',
             cursor: 'pointer',
@@ -132,12 +143,12 @@ const Header: React.FC<HeaderProps> = ({ onSearch }) => {
             transition: 'all 0.2s ease',
           }}
           onMouseEnter={(e) => {
-            e.currentTarget.style.color = '#EF4444'
-            e.currentTarget.style.borderColor = '#EF4444'
+            e.currentTarget.style.color = 'var(--error)'
+            e.currentTarget.style.borderColor = 'var(--error)'
           }}
           onMouseLeave={(e) => {
             e.currentTarget.style.color = 'var(--text-secondary)'
-            e.currentTarget.style.borderColor = 'var(--border-surface)'
+            e.currentTarget.style.borderColor = 'var(--border)'
           }}
         >
           <LogOut style={{ width: '16px', height: '16px' }} />

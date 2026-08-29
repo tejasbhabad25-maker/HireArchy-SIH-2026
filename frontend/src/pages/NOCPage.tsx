@@ -98,7 +98,7 @@ const NOCPage: React.FC = () => {
 
       {/* Table / Queue Card */}
       <div className="card-surface" style={{ borderRadius: '14px', overflow: 'hidden' }}>
-        <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ padding: '1.5rem', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>
             {isTpoOrFaculty ? 'Placement Office Approval Queue' : 'My NOC Clearance History'}
           </h2>
@@ -109,14 +109,14 @@ const NOCPage: React.FC = () => {
 
         {nocList.length === 0 ? (
           <div style={{ padding: '3rem', textAlign: 'center', color: 'var(--text-secondary)' }}>
-            <FileCheck style={{ width: '40px', height: '40px', color: 'var(--accent-primary)', margin: '0 auto 1rem' }} />
+            <FileCheck style={{ width: '40px', height: '40px', color: 'var(--primary)', margin: '0 auto 1rem' }} />
             <p>No NOC requests in record.</p>
           </div>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.9rem' }}>
               <thead>
-                <tr style={{ backgroundColor: 'var(--bg-base)', borderBottom: '1px solid var(--border-surface)', color: 'var(--text-secondary)' }}>
+                <tr style={{ backgroundColor: 'var(--bg)', borderBottom: '1px solid var(--border)', color: 'var(--text-secondary)' }}>
                   <th style={{ padding: '1rem 1.5rem' }}>ID & Candidate</th>
                   <th style={{ padding: '1rem 1.5rem' }}>Company & Role</th>
                   <th style={{ padding: '1rem 1.5rem' }}>Package (CTC)</th>
@@ -130,7 +130,7 @@ const NOCPage: React.FC = () => {
                   const isPending = noc.status === 'PENDING'
 
                   return (
-                    <tr key={noc.id} style={{ borderBottom: '1px solid var(--border-surface)' }}>
+                    <tr key={noc.id} style={{ borderBottom: '1px solid var(--border)' }}>
                       <td style={{ padding: '1.25rem 1.5rem' }}>
                         <div style={{ fontWeight: 600 }}>{noc.student_name || 'Aarav Sharma'}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
@@ -145,7 +145,7 @@ const NOCPage: React.FC = () => {
                         </div>
                       </td>
 
-                      <td style={{ padding: '1.25rem 1.5rem', fontWeight: 600, color: 'var(--accent-primary)' }}>
+                      <td style={{ padding: '1.25rem 1.5rem', fontWeight: 600, color: 'var(--primary)' }}>
                         {noc.ctc ? `${noc.ctc} LPA` : '20.0 LPA'}
                       </td>
 
@@ -224,7 +224,7 @@ const NOCPage: React.FC = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.75)',
+          backgroundColor: 'var(--surface-elevated)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -237,7 +237,6 @@ const NOCPage: React.FC = () => {
             padding: '2.5rem',
             borderRadius: '16px',
             border: '2px solid rgba(16, 185, 129, 0.4)',
-            boxShadow: '0 25px 50px rgba(0,0,0,0.5)',
             position: 'relative',
           }}>
             <button
@@ -248,8 +247,8 @@ const NOCPage: React.FC = () => {
               <X style={{ width: '22px', height: '22px' }} />
             </button>
 
-            <div style={{ textAlign: 'center', borderBottom: '2px solid var(--border-surface)', paddingBottom: '1.5rem', marginBottom: '1.5rem' }}>
-              <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem' }}>
+            <div style={{ textAlign: 'center', borderBottom: '2px solid var(--border)', paddingBottom: '1.5rem', marginBottom: '1.5rem' }}>
+              <div style={{ width: '56px', height: '56px', borderRadius: '50%', backgroundColor: 'var(--surface-elevated)', color: '#10B981', display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 0.75rem' }}>
                 <Award style={{ width: '32px', height: '32px' }} />
               </div>
               <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Digital No Objection Certificate</h2>
@@ -259,7 +258,7 @@ const NOCPage: React.FC = () => {
             <div style={{ fontSize: '0.95rem', lineHeight: 1.7, marginBottom: '2rem' }}>
               <p>
                 This certifies that the university has <strong>NO OBJECTION</strong> for student{' '}
-                <strong style={{ color: 'var(--accent-primary)' }}>{selectedCert.student_name || 'Aarav Sharma'}</strong>{' '}
+                <strong style={{ color: 'var(--primary)' }}>{selectedCert.student_name || 'Aarav Sharma'}</strong>{' '}
                 to participate in internship / full-time employment with{' '}
                 <strong style={{ color: '#06B6D4' }}>{selectedCert.company_name}</strong> in the role of{' '}
                 <strong>{selectedCert.role_title}</strong> with an offered compensation package of{' '}
@@ -268,7 +267,7 @@ const NOCPage: React.FC = () => {
             </div>
 
             {/* Cryptographic SHA256 Seal Box */}
-            <div style={{ padding: '1.25rem', borderRadius: '10px', backgroundColor: 'var(--bg-base)', border: '1px solid rgba(16, 185, 129, 0.3)', marginBottom: '1.5rem' }}>
+            <div style={{ padding: '1.25rem', borderRadius: '10px', backgroundColor: 'var(--bg)', border: '1px solid rgba(16, 185, 129, 0.3)', marginBottom: '1.5rem' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#10B981', marginBottom: '0.5rem' }}>
                 <ShieldCheck style={{ width: '18px', height: '18px' }} />
                 <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>Cryptographic SHA256 Signature Seal</span>
@@ -308,7 +307,7 @@ const NOCPage: React.FC = () => {
           left: 0,
           right: 0,
           bottom: 0,
-          backgroundColor: 'rgba(0,0,0,0.7)',
+          backgroundColor: 'var(--surface-elevated)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',

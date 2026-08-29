@@ -1,8 +1,7 @@
 import React, { useState } from 'react'
 import { useAuthStore } from '../stores/authStore'
-import { useThemeStore } from '../stores/themeStore'
 import { UserRole } from '../types'
-import { GraduationCap, Building2, Briefcase, Award, ShieldCheck, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react'
+import { GraduationCap, Building2, Briefcase, Award, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react'
 
 interface LoginPageProps {
   onLoginSuccess?: () => void
@@ -17,7 +16,6 @@ const DEMO_ACCOUNTS = [
     badge: 'Student Portal',
     desc: 'Verify skills, level-up badges, apply for top jobs, submit NOC',
     icon: GraduationCap,
-    color: '#8B5CF6'
   },
   {
     role: 'TPO' as UserRole,
@@ -27,7 +25,6 @@ const DEMO_ACCOUNTS = [
     badge: 'TPO Placement Office',
     desc: 'Review & digitally sign NOCs, monitor branch metrics, manage drives',
     icon: Briefcase,
-    color: '#F59E0B'
   },
   {
     role: 'COMPANY' as UserRole,
@@ -37,7 +34,6 @@ const DEMO_ACCOUNTS = [
     badge: 'Company Recruiter',
     desc: 'Post jobs with skill requirements, review verified candidates',
     icon: Building2,
-    color: '#06B6D4'
   },
   {
     role: 'ACADEMICIAN' as UserRole,
@@ -47,7 +43,6 @@ const DEMO_ACCOUNTS = [
     badge: 'Faculty / Dean',
     desc: 'Curriculum mapping, cohort skill analytics, student progress tracking',
     icon: Award,
-    color: '#10B981'
   }
 ]
 
@@ -61,7 +56,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   const [companyName, setCompanyName] = useState('')
 
   const { login, signup, isLoading, error } = useAuthStore()
-  const { setRoleTheme } = useThemeStore()
 
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -75,13 +69,11 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         company_name: role === 'COMPANY' ? companyName : undefined,
       })
       if (ok) {
-        setRoleTheme(role)
         if (onLoginSuccess) onLoginSuccess()
       }
     } else {
       const ok = await login(email, password)
       if (ok) {
-        setRoleTheme(role)
         if (onLoginSuccess) onLoginSuccess()
       }
     }
@@ -93,7 +85,6 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
     setRole(acc.role)
     const ok = await login(acc.email, acc.password)
     if (ok) {
-      setRoleTheme(acc.role)
       if (onLoginSuccess) onLoginSuccess()
     }
   }
@@ -104,7 +95,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      backgroundColor: 'var(--bg-base)',
+      backgroundColor: 'var(--bg)',
       padding: '2rem 1rem'
     }}>
       <div style={{
@@ -118,8 +109,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         {/* Left Side: Overview & Quick Demo Login */}
         <div>
           <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.85rem', borderRadius: '9999px', backgroundColor: 'rgba(139, 92, 246, 0.15)', border: '1px solid rgba(139, 92, 246, 0.3)', color: 'var(--accent-primary)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '1rem' }}>
-              <Sparkles style={{ width: '15px', height: '15px' }} />
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.85rem', borderRadius: '4px', backgroundColor: 'var(--surface-elevated)', border: '1px solid var(--border)', color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '1rem' }}>
+              <Sparkles style={{ width: '15px', height: '15px', color: 'var(--primary)' }} />
               Unified Academia-Industry Intelligence
             </div>
             <h1 style={{ fontSize: '2.75rem', fontWeight: '800', lineHeight: 1.15, marginBottom: '0.75rem' }}>
@@ -133,7 +124,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
           <div style={{ marginBottom: '1.5rem' }}>
             <p style={{ fontSize: '0.875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
-              ? 1-Click Instant Demo Access
+              âš¡ 1-Click Instant Demo Access
             </p>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {DEMO_ACCOUNTS.map((acc) => {
@@ -148,40 +139,41 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       padding: '0.85rem 1.15rem',
-                      borderRadius: '10px',
-                      backgroundColor: 'var(--bg-surface)',
-                      border: '1px solid var(--border-surface)',
+                      borderRadius: '8px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
                       color: 'var(--text-primary)',
                       textAlign: 'left',
                       cursor: 'pointer',
                       transition: 'all 0.2s ease',
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = acc.color
-                      e.currentTarget.style.transform = 'translateY(-2px)'
+                      e.currentTarget.style.borderColor = 'var(--primary)'
+                      e.currentTarget.style.backgroundColor = 'var(--surface-elevated)'
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--border-surface)'
-                      e.currentTarget.style.transform = 'translateY(0)'
+                      e.currentTarget.style.borderColor = 'var(--border)'
+                      e.currentTarget.style.backgroundColor = 'var(--surface)'
                     }}
                   >
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
                       <div style={{
                         width: '38px',
                         height: '38px',
-                        borderRadius: '8px',
-                        backgroundColor: `${acc.color}20`,
+                        borderRadius: '6px',
+                        backgroundColor: 'var(--bg)',
+                        border: '1px solid var(--border)',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'center',
-                        color: acc.color
+                        color: 'var(--text-secondary)'
                       }}>
-                        <IconComponent style={{ width: '20px', height: '20px' }} />
+                        <IconComponent style={{ width: '18px', height: '18px' }} />
                       </div>
                       <div>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                           <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>{acc.name}</span>
-                          <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: '4px', backgroundColor: `${acc.color}25`, color: acc.color, fontWeight: 700 }}>
+                          <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: '4px', backgroundColor: 'var(--surface-elevated)', color: 'var(--text-secondary)', fontWeight: 600, border: '1px solid var(--border)' }}>
                             {acc.role}
                           </span>
                         </div>
@@ -199,14 +191,11 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         </div>
 
         {/* Right Side: Auth Form */}
-        <div className="card-surface" style={{
+        <div className="card-elevated" style={{
           padding: '2.5rem',
-          borderRadius: '16px',
-          border: '1px solid var(--border-surface)',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
         }}>
           {/* Tabs */}
-          <div style={{ display: 'flex', borderBottom: '1px solid var(--border-surface)', marginBottom: '1.75rem' }}>
+          <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: '1.75rem' }}>
             <button
               type="button"
               onClick={() => setIsSignUp(false)}
@@ -216,8 +205,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 fontWeight: 600,
                 backgroundColor: 'transparent',
                 border: 'none',
-                borderBottom: !isSignUp ? '2px solid var(--accent-primary)' : '2px solid transparent',
-                color: !isSignUp ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                borderBottom: !isSignUp ? '2px solid var(--primary)' : '2px solid transparent',
+                color: !isSignUp ? 'var(--primary)' : 'var(--text-secondary)',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
               }}
@@ -233,8 +222,8 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 fontWeight: 600,
                 backgroundColor: 'transparent',
                 border: 'none',
-                borderBottom: isSignUp ? '2px solid var(--accent-primary)' : '2px solid transparent',
-                color: isSignUp ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                borderBottom: isSignUp ? '2px solid var(--primary)' : '2px solid transparent',
+                color: isSignUp ? 'var(--primary)' : 'var(--text-secondary)',
                 cursor: 'pointer',
                 transition: 'all 0.2s ease',
               }}
@@ -246,10 +235,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
           {error && (
             <div style={{
               padding: '0.75rem 1rem',
-              backgroundColor: 'rgba(239, 68, 68, 0.15)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
-              borderRadius: '8px',
-              color: '#EF4444',
+              backgroundColor: 'var(--surface-elevated)',
+              border: '1px solid var(--error)',
+              borderRadius: '6px',
+              color: 'var(--error)',
               fontSize: '0.875rem',
               marginBottom: '1.25rem'
             }}>
@@ -291,7 +280,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 className="input-field"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                 required
               />
             </div>
@@ -308,10 +297,10 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                         onClick={() => setRole(r)}
                         style={{
                           padding: '0.65rem',
-                          borderRadius: '8px',
-                          border: role === r ? '2px solid var(--accent-primary)' : '1px solid var(--border-surface)',
-                          backgroundColor: role === r ? 'rgba(139, 92, 246, 0.12)' : 'var(--bg-base)',
-                          color: role === r ? 'var(--accent-primary)' : 'var(--text-secondary)',
+                          borderRadius: '6px',
+                          border: role === r ? '2px solid var(--primary)' : '1px solid var(--border)',
+                          backgroundColor: role === r ? 'var(--surface-elevated)' : 'var(--bg)',
+                          color: role === r ? 'var(--primary)' : 'var(--text-secondary)',
                           cursor: 'pointer',
                           fontWeight: 600,
                           fontSize: '0.85rem'
@@ -368,7 +357,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
           <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-              <ShieldCheck style={{ width: '16px', height: '16px', color: '#10B981' }} />
+              <ShieldCheck style={{ width: '16px', height: '16px', color: 'var(--success)' }} />
               Secured with SHA256 Digital Verification & JWT Authentication
             </span>
           </div>

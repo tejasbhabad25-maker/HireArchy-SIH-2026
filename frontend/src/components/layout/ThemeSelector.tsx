@@ -8,7 +8,7 @@ const ThemeSelector: React.FC = () => {
   const palette = ROLE_PALETTE_INFO[role] || ROLE_PALETTE_INFO.STUDENT
 
   return (
-    <div style={{ padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-base)', border: `1px solid ${palette.primary}25` }}>
+    <div style={{ padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg)', border: `1px solid ${palette.primary}25` }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.3rem' }}>
         <span style={{ fontSize: '0.7rem', textTransform: 'uppercase', letterSpacing: '0.04em', color: 'var(--text-secondary)', fontWeight: 700 }}>
           Role Palette

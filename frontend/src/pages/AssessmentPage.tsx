@@ -290,8 +290,8 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                 backgroundColor:
                   timeLeft < 300
                     ? 'rgba(239, 68, 68, 0.15)'
-                    : 'var(--bg-base)',
-                border: '1px solid var(--border-surface)',
+                    : 'var(--bg)',
+                border: '1px solid var(--border)',
                 color: timeLeft < 300 ? '#EF4444' : 'var(--text-primary)',
               }}
             >
@@ -324,7 +324,7 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
           style={{
             width: '100%',
             height: '6px',
-            backgroundColor: 'var(--bg-surface)',
+            backgroundColor: 'var(--surface)',
             borderRadius: '3px',
             marginBottom: '1.5rem',
             overflow: 'hidden',
@@ -334,7 +334,7 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
             style={{
               width: `${progressPct}%`,
               height: '100%',
-              backgroundColor: 'var(--accent-primary)',
+              backgroundColor: 'var(--primary)',
               transition: 'width 0.3s ease',
             }}
           />
@@ -364,7 +364,7 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                     style={{
                       fontSize: '0.85rem',
                       fontWeight: 700,
-                      color: 'var(--accent-primary)',
+                      color: 'var(--primary)',
                     }}
                   >
                     QUESTION {currentQuestionIdx + 1} OF {questions.length}
@@ -409,11 +409,11 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                           padding: '1rem 1.25rem',
                           borderRadius: '10px',
                           border: isSelected
-                            ? '2px solid var(--accent-primary)'
-                            : '1px solid var(--border-surface)',
+                            ? '2px solid var(--primary)'
+                            : '1px solid var(--border)',
                           backgroundColor: isSelected
                             ? 'rgba(139, 92, 246, 0.12)'
-                            : 'var(--bg-base)',
+                            : 'var(--bg)',
                           color: isSelected
                             ? 'var(--text-primary)'
                             : 'var(--text-secondary)',
@@ -428,10 +428,10 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                             height: '28px',
                             borderRadius: '50%',
                             border: isSelected
-                              ? '2px solid var(--accent-primary)'
-                              : '1px solid var(--border-surface)',
+                              ? '2px solid var(--primary)'
+                              : '1px solid var(--border)',
                             backgroundColor: isSelected
-                              ? 'var(--accent-primary)'
+                              ? 'var(--primary)'
                               : 'transparent',
                             color: isSelected ? 'white' : 'var(--text-secondary)',
                             display: 'flex',
@@ -523,15 +523,15 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                       height: '40px',
                       borderRadius: '8px',
                       border: isCurrent
-                        ? '2px solid var(--accent-primary)'
-                        : '1px solid var(--border-surface)',
+                        ? '2px solid var(--primary)'
+                        : '1px solid var(--border)',
                       backgroundColor: isAnswered
                         ? 'rgba(16, 185, 129, 0.2)'
-                        : 'var(--bg-base)',
+                        : 'var(--bg)',
                       color: isAnswered
                         ? '#10B981'
                         : isCurrent
-                        ? 'var(--accent-primary)'
+                        ? 'var(--primary)'
                         : 'var(--text-secondary)',
                       fontWeight: 700,
                       cursor: 'pointer',
@@ -627,9 +627,9 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
             <div
               style={{
                 padding: '1rem 1.5rem',
-                backgroundColor: 'var(--bg-base)',
+                backgroundColor: 'var(--bg)',
                 borderRadius: '10px',
-                border: '1px solid var(--border-surface)',
+                border: '1px solid var(--border)',
               }}
             >
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -639,7 +639,7 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                 style={{
                   fontSize: '1.75rem',
                   fontWeight: 800,
-                  color: 'var(--accent-primary)',
+                  color: 'var(--primary)',
                 }}
               >
                 {quizResult.score} / {quizResult.total_questions}
@@ -648,9 +648,9 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
             <div
               style={{
                 padding: '1rem 1.5rem',
-                backgroundColor: 'var(--bg-base)',
+                backgroundColor: 'var(--bg)',
                 borderRadius: '10px',
-                border: '1px solid var(--border-surface)',
+                border: '1px solid var(--border)',
               }}
             >
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -669,9 +669,9 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
             <div
               style={{
                 padding: '1rem 1.5rem',
-                backgroundColor: 'var(--bg-base)',
+                backgroundColor: 'var(--bg)',
                 borderRadius: '10px',
-                border: '1px solid var(--border-surface)',
+                border: '1px solid var(--border)',
               }}
             >
               <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
@@ -809,10 +809,10 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
           style={{
             display: 'flex',
             gap: '0.5rem',
-            backgroundColor: 'var(--bg-surface)',
+            backgroundColor: 'var(--surface)',
             padding: '0.25rem',
             borderRadius: '8px',
-            border: '1px solid var(--border-surface)',
+            border: '1px solid var(--border)',
           }}
         >
           <button
@@ -855,15 +855,15 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                   borderRadius: '9999px',
                   border:
                     selectedCategory === cat
-                      ? '1px solid var(--accent-primary)'
-                      : '1px solid var(--border-surface)',
+                      ? '1px solid var(--primary)'
+                      : '1px solid var(--border)',
                   backgroundColor:
                     selectedCategory === cat
                       ? 'rgba(139, 92, 246, 0.15)'
-                      : 'var(--bg-surface)',
+                      : 'var(--surface)',
                   color:
                     selectedCategory === cat
-                      ? 'var(--accent-primary)'
+                      ? 'var(--primary)'
                       : 'var(--text-secondary)',
                   fontSize: '0.8rem',
                   fontWeight: 600,
@@ -960,7 +960,7 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                             color: 'var(--text-secondary)',
                             padding: '0.2rem 0.5rem',
                             borderRadius: '4px',
-                            backgroundColor: 'var(--bg-base)',
+                            backgroundColor: 'var(--bg)',
                           }}
                         >
                           Unverified
@@ -997,7 +997,7 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                         fontSize: '0.78rem',
                         color: 'var(--text-secondary)',
                         marginBottom: '1.25rem',
-                        borderTop: '1px solid var(--border-surface)',
+                        borderTop: '1px solid var(--border)',
                         paddingTop: '0.75rem',
                       }}
                     >
@@ -1173,7 +1173,7 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                 </h4>
                 <pre
                   style={{
-                    backgroundColor: 'var(--bg-base)',
+                    backgroundColor: 'var(--bg)',
                     padding: '0.75rem',
                     borderRadius: '8px',
                     fontSize: '0.8rem',
@@ -1275,7 +1275,7 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
                 <div
                   style={{
                     padding: '0.85rem',
-                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
+                    backgroundColor: 'var(--surface-elevated)',
                     border: '1px solid rgba(16, 185, 129, 0.3)',
                     borderRadius: '8px',
                     color: '#10B981',

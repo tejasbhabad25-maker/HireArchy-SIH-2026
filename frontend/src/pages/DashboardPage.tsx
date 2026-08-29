@@ -57,8 +57,8 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
         gap: '0.4rem',
         padding: '0.35rem 0.75rem',
         borderRadius: '9999px',
-        backgroundColor: active ? `${color}18` : 'var(--bg-base)',
-        border: `1px solid ${active ? color : 'var(--border-surface)'}`,
+        backgroundColor: active ? `color-mix(in srgb, ${color} 15%, transparent)` : 'var(--bg)',
+        border: `1px solid ${active ? color : 'var(--border)'}`,
         color: active ? color : 'var(--text-secondary)',
         fontSize: '0.78rem',
         fontWeight: 600,
@@ -75,13 +75,13 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
     <div>
       {/* Welcome Banner */}
       <div className="card-surface" style={{
-        padding: '2rem', borderRadius: '16px', marginBottom: '2rem',
-        background: 'linear-gradient(135deg, rgba(139,92,246,0.12), rgba(6,182,212,0.08))',
-        border: '1px solid var(--border-surface)',
+        padding: '2rem', borderRadius: 'var(--radius-xl)', marginBottom: '2rem',
+        backgroundColor: 'var(--surface-elevated)',
+        border: '1px solid var(--border)',
         display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem',
       }}>
         <div style={{ flex: 1 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(139,92,246,0.15)', color: 'var(--accent-primary)', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: 'var(--primary)', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
             <Sparkles style={{ width: '14px', height: '14px' }} />
             STUDENT TALENT PORTAL
           </div>
@@ -128,12 +128,12 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
       {/* KPI Row */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.25rem', marginBottom: '2rem' }}>
         {[
-          { label: 'Verified Skills', value: `${verifiedCount}`, sub: 'Software & Hardware tiers', icon: Award, color: 'var(--accent-primary)' },
+          { label: 'Verified Skills', value: `${verifiedCount}`, sub: 'Software & Hardware tiers', icon: Award, color: 'var(--primary)' },
           { label: 'Academic CGPA', value: `${studentAttributes?.cgpa ?? '–'} / 10`, sub: studentAttributes?.branch || 'Engineering', icon: GraduationCap, color: '#06B6D4' },
           { label: 'LeetCode Rating', value: `${studentAttributes?.cp_leetcode_rating || '1840'}`, sub: `CF: ${studentAttributes?.cp_codeforces_rank || 'Expert'}`, icon: Code2, color: '#F59E0B' },
           { label: 'NOC Status', value: nocStatus || 'Not Applied', sub: 'SHA-256 Digital Certificate', icon: ShieldCheck, color: nocStatus === 'APPROVED' ? '#10B981' : nocStatus === 'REJECTED' ? '#EF4444' : '#F59E0B' },
         ].map((kpi) => (
-          <div key={kpi.label} className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px' }}>
+          <div key={kpi.label} className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{kpi.label}</span>
               <kpi.icon style={{ width: '20px', height: '20px', color: kpi.color }} />
@@ -147,23 +147,23 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
       {/* Main Grid */}
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr)', gap: '1.5rem', marginBottom: '1.5rem' }}>
         {/* Role Landing Probability Engine & Skill Matrix */}
-        <div className="card-surface" style={{ padding: '1.75rem', borderRadius: '14px' }}>
+        <div className="card-surface" style={{ padding: '1.75rem', borderRadius: 'var(--radius-xl)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
             <h2 style={{ fontSize: '1.15rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Target style={{ width: '18px', height: '18px', color: '#10B981' }} /> Role Landing Probability Engine
             </h2>
-            <span style={{ fontSize: '0.78rem', padding: '0.2rem 0.6rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>
+            <span style={{ fontSize: '0.78rem', padding: '0.2rem 0.6rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#10B981', fontWeight: 700 }}>
               Tier-1 Target: 84% Match
             </span>
           </div>
 
-          <div style={{ padding: '1rem', borderRadius: '10px', backgroundColor: 'var(--bg-base)', marginBottom: '1.25rem', border: '1px solid var(--border-surface)' }}>
+          <div style={{ padding: '1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg)', marginBottom: '1.25rem', border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <span style={{ fontWeight: 700, fontSize: '0.9rem' }}>Backend Systems Engineer @ Tier-1 Product Co.</span>
               <span style={{ fontSize: '0.85rem', fontWeight: 800, color: '#10B981' }}>84%</span>
             </div>
-            <div style={{ height: '7px', borderRadius: '9999px', backgroundColor: 'var(--border-surface)', overflow: 'hidden', marginBottom: '0.6rem' }}>
-              <div style={{ height: '100%', width: '84%', borderRadius: '9999px', background: 'linear-gradient(90deg, #10B981, #06B6D4)' }} />
+            <div style={{ height: '7px', borderRadius: '9999px', backgroundColor: 'var(--border)', overflow: 'hidden', marginBottom: '0.6rem' }}>
+              <div style={{ height: '100%', width: '84%', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)' }} />
             </div>
             <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>
               Missing Gap Areas: <strong style={{ color: '#F59E0B' }}>System Design (Distributed Caching)</strong>, <strong style={{ color: '#8B5CF6' }}>Redis Sharding</strong>
@@ -182,7 +182,7 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
               Object.entries(verifiedSkills).map(([skill, tier]) => {
                 const cfg = TIER_BADGES[tier] || TIER_BADGES.BEGINNER
                 return (
-                  <div key={skill} style={{ padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-base)', border: `1px solid ${cfg.color}30` }}>
+                  <div key={skill} style={{ padding: '0.75rem', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg)', border: `1px solid ${cfg.color}30` }}>
                     <h4 style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.25rem' }}>{skill}</h4>
                     <span style={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.45rem', borderRadius: '4px', backgroundColor: cfg.bg, color: cfg.color }}>
                       {cfg.label}
@@ -199,7 +199,7 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
               ].map(s => {
                 const cfg = TIER_BADGES[s.tier]
                 return (
-                  <div key={s.skill} style={{ padding: '0.75rem', borderRadius: '8px', backgroundColor: 'var(--bg-base)', border: `1px solid ${cfg.color}30` }}>
+                  <div key={s.skill} style={{ padding: '0.75rem', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg)', border: `1px solid ${cfg.color}30` }}>
                     <h4 style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.25rem' }}>{s.skill}</h4>
                     <span style={{ display: 'inline-block', fontSize: '0.68rem', fontWeight: 700, padding: '0.15rem 0.45rem', borderRadius: '4px', backgroundColor: cfg.bg, color: cfg.color }}>
                       {cfg.label}
@@ -212,7 +212,7 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
         </div>
 
         {/* Smart Course Engine & Gap Recommendations */}
-        <div className="card-surface" style={{ padding: '1.75rem', borderRadius: '14px', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="card-surface" style={{ padding: '1.75rem', borderRadius: 'var(--radius-xl)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
               <h2 style={{ fontSize: '1.15rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
@@ -227,7 +227,7 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
                 { title: 'Advanced Redis Caching & In-Memory Clustering', provider: 'Official Redis University', type: 'Free Certification', tag: 'Databases', color: '#06B6D4' },
                 { title: 'Hardware Description: SystemVerilog & FPGA Primer', provider: 'NPTEL / AICTE', type: 'Govt. Verified', tag: 'VLSI', color: '#F59E0B' },
               ].map((course) => (
-                <div key={course.title} style={{ padding: '0.85rem', borderRadius: '10px', backgroundColor: 'var(--bg-base)', border: '1px solid var(--border-surface)' }}>
+                <div key={course.title} style={{ padding: '0.85rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg)', border: '1px solid var(--border)' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
                     <span style={{ fontSize: '0.68rem', padding: '0.15rem 0.45rem', borderRadius: '4px', backgroundColor: `${course.color}15`, color: course.color, fontWeight: 700 }}>
                       {course.type}
@@ -250,15 +250,15 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
       {/* Quick Action Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1rem' }}>
         {[
-          { label: 'Take Monthly Benchmark Test', icon: Award, page: 'assessments', color: 'var(--accent-primary)' },
+          { label: 'Take Monthly Benchmark Test', icon: Award, page: 'assessments', color: 'var(--primary)' },
           { label: 'Submit NOC for Off-Campus Offer', icon: FileCheck, page: 'noc', color: '#10B981' },
           { label: 'View Verified Credentials', icon: UserCheck, page: 'profile', color: '#06B6D4' },
           { label: 'Browse Targeted Opportunities', icon: Briefcase, page: 'jobs', color: '#F59E0B' },
         ].map((action) => (
           <button key={action.label} className="card-surface" onClick={() => onNavigate(action.page)}
-            style={{ padding: '1.25rem', borderRadius: '12px', border: '1px solid var(--border-surface)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.75rem', textAlign: 'left', background: 'none', color: 'var(--text-primary)', transition: 'all 0.15s' }}
-            onMouseEnter={(e) => { e.currentTarget.style.borderColor = action.color; e.currentTarget.style.backgroundColor = 'var(--bg-surface)' }}
-            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border-surface)'; e.currentTarget.style.backgroundColor = '' }}>
+            style={{ padding: '1.25rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.75rem', textAlign: 'left', background: 'none', color: 'var(--text-primary)', transition: 'all 0.15s' }}
+            onMouseEnter={(e) => { e.currentTarget.style.borderColor = action.color; e.currentTarget.style.backgroundColor = 'var(--surface)' }}
+            onMouseLeave={(e) => { e.currentTarget.style.borderColor = 'var(--border)'; e.currentTarget.style.backgroundColor = '' }}>
             <action.icon style={{ width: '20px', height: '20px', color: action.color, flexShrink: 0 }} />
             <span style={{ fontWeight: 600, fontSize: '0.88rem' }}>{action.label}</span>
           </button>
@@ -290,13 +290,13 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
     <div>
       {/* Welcome Banner */}
       <div className="card-surface" style={{
-        padding: '2rem', borderRadius: '16px', marginBottom: '2rem',
-        background: 'linear-gradient(135deg, rgba(6,182,212,0.1), rgba(16,185,129,0.07))',
-        border: '1px solid var(--border-surface)',
+        padding: '2rem', borderRadius: 'var(--radius-xl)', marginBottom: '2rem',
+        backgroundColor: 'var(--surface-elevated)',
+        border: '1px solid var(--border)',
         display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1.5rem',
       }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(6,182,212,0.15)', color: '#06B6D4', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#06B6D4', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
             <ShieldCheck style={{ width: '14px', height: '14px' }} />
             TPO COMMAND CENTER
           </div>
@@ -326,7 +326,7 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
           { label: 'Active Job Drives', value: `${stats?.active_jobs ?? jobs.length}`, sub: `${stats?.total_companies ?? 14} recruiting partners`, icon: Briefcase, color: '#06B6D4' },
           { label: 'NOCs Approved', value: `${approvedNOCs}`, sub: 'SHA-256 signed & archived', icon: CheckCircle2, color: '#8B5CF6' },
         ].map((kpi) => (
-          <div key={kpi.label} className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px' }}>
+          <div key={kpi.label} className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-lg)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
               <span style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>{kpi.label}</span>
               <kpi.icon style={{ width: '20px', height: '20px', color: kpi.color }} />
@@ -339,7 +339,7 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.2fr) minmax(0,1fr)', gap: '1.5rem' }}>
         {/* Pending NOC Table */}
-        <div className="card-surface" style={{ padding: '1.75rem', borderRadius: '14px' }}>
+        <div className="card-surface" style={{ padding: '1.75rem', borderRadius: 'var(--radius-xl)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
             <h2 style={{ fontSize: '1.15rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <AlertTriangle style={{ width: '18px', height: '18px', color: '#F59E0B' }} /> Pending NOC Approvals
@@ -356,7 +356,7 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
           ) : (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
               {pendingNOCs.slice(0, 4).map((noc) => (
-                <div key={noc.id} style={{ padding: '1rem', borderRadius: '10px', backgroundColor: 'var(--bg-base)', border: '1px solid rgba(245,158,11,0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                <div key={noc.id} style={{ padding: '1rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--bg)', border: '1px solid rgba(245,158,11,0.2)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <div>
                     <h4 style={{ fontWeight: 700, fontSize: '0.9rem' }}>{noc.student_name || 'Student'}</h4>
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>{noc.company_name} · {noc.role_title || 'Role'}</p>
@@ -374,7 +374,7 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
         {/* Placement Stats + Branch Performance */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
           {/* Tier Distribution */}
-          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: '14px' }}>
+          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-xl)' }}>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Layers style={{ width: '17px', height: '17px', color: '#8B5CF6' }} /> Multi-Year Skill Tier Distribution
             </h2>
@@ -384,7 +384,7 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
                 { label: 'Intermediate', count: stats?.tier_distribution?.INTERMEDIATE ?? 156, color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)' },
                 { label: 'Beginner', count: stats?.tier_distribution?.BEGINNER ?? 84, color: '#10B981', bg: 'rgba(16,185,129,0.12)' },
               ].map(({ label, count, color, bg }) => (
-                <div key={label} style={{ padding: '0.85rem', borderRadius: '8px', backgroundColor: bg, border: `1px solid ${color}30`, textAlign: 'center' }}>
+                <div key={label} style={{ padding: '0.85rem', borderRadius: 'var(--radius-sm)', backgroundColor: bg, border: `1px solid ${color}30`, textAlign: 'center' }}>
                   <p style={{ fontSize: '0.7rem', color, fontWeight: 700, marginBottom: '0.3rem' }}>{label}</p>
                   <p style={{ fontSize: '1.3rem', fontWeight: 800, color }}>{count}</p>
                 </div>
@@ -393,7 +393,7 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
           </div>
 
           {/* Branch Placement */}
-          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: '14px', flex: 1 }}>
+          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-xl)', flex: 1 }}>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <GraduationCap style={{ width: '17px', height: '17px', color: '#06B6D4' }} /> Branch-wise Placement Rate
             </h2>
@@ -409,8 +409,8 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
                     <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{b.branch}</span>
                     <span style={{ fontSize: '0.78rem', color: '#10B981', fontWeight: 700 }}>{b.percentage.toFixed(0)}%</span>
                   </div>
-                  <div style={{ height: '5px', borderRadius: '9999px', backgroundColor: 'var(--bg-base)', overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${b.percentage}%`, borderRadius: '9999px', background: 'linear-gradient(90deg, #8B5CF6, #06B6D4)' }} />
+                  <div style={{ height: '5px', borderRadius: '9999px', backgroundColor: 'var(--bg)', overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${b.percentage}%`, borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)' }} />
                   </div>
                 </div>
               ))}
@@ -476,8 +476,8 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
   const integrityColor = (i: number) => i >= 90 ? '#10B981' : i >= 75 ? '#F59E0B' : '#EF4444'
 
   const ToggleFlag: React.FC<{ label: string; value: boolean; onToggle: () => void; color: string }> = ({ label, value, onToggle, color }) => (
-    <button onClick={onToggle} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.5rem 0.9rem', borderRadius: '10px', border: `1px solid ${value ? color : 'var(--border-surface)'}`, backgroundColor: value ? `${color}12` : 'transparent', cursor: 'pointer', transition: 'all 0.2s' }}>
-      <div style={{ width: '32px', height: '18px', borderRadius: '9999px', backgroundColor: value ? color : 'var(--bg-base)', border: `1px solid ${value ? color : 'var(--border-surface)'}`, position: 'relative', transition: 'all 0.2s' }}>
+    <button onClick={onToggle} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.5rem 0.9rem', borderRadius: 'var(--radius-md)', border: `1px solid ${value ? color : 'var(--border)'}`, backgroundColor: value ? `color-mix(in srgb, ${color} 12%, transparent)` : 'transparent', cursor: 'pointer', transition: 'all 0.2s' }}>
+      <div style={{ width: '32px', height: '18px', borderRadius: '9999px', backgroundColor: value ? color : 'var(--bg)', border: `1px solid ${value ? color : 'var(--border)'}`, position: 'relative', transition: 'all 0.2s' }}>
         <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: value ? '#fff' : 'var(--text-secondary)', position: 'absolute', top: '2px', left: value ? '16px' : '2px', transition: 'left 0.2s' }} />
       </div>
       <span style={{ fontSize: '0.82rem', fontWeight: 600, color: value ? color : 'var(--text-secondary)' }}>{label}</span>
@@ -487,9 +487,9 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
   return (
     <div>
       {/* Welcome Banner */}
-      <div className="card-surface" style={{ padding: '2rem', borderRadius: '16px', marginBottom: '2rem', background: 'linear-gradient(135deg, rgba(16,185,129,0.1), rgba(6,182,212,0.07))', border: '1px solid var(--border-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
+      <div className="card-surface" style={{ padding: '2rem', borderRadius: 'var(--radius-xl)', marginBottom: '2rem', backgroundColor: 'var(--surface-elevated)', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#10B981', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
             <Building2 style={{ width: '14px', height: '14px' }} /> COMPANY RECRUITER PORTAL
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.4rem' }}>{user?.company_name || user?.full_name}</h1>
@@ -511,26 +511,34 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
       </div>
 
       {/* KPI Strip */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px,1fr))', gap: '1.1rem', marginBottom: '2rem' }}>
-        {[
-          { label: 'Active Drives', value: `${jobs.length}`, icon: Briefcase, color: '#10B981' },
-          { label: 'Total Applicants', value: `${candidates.length}`, icon: Users, color: '#8B5CF6' },
-          { label: 'Shortlisted', value: `${candidates.filter(c => c.stage === 'SHORTLISTED' || c.stage === 'INTERVIEW').length}`, icon: Star, color: '#F59E0B' },
-          { label: 'Offers Extended', value: `${candidates.filter(c => c.stage === 'OFFERED').length}`, icon: CheckCircle2, color: '#06B6D4' },
-          { label: 'Talent Pool Size', value: `${stats?.total_students ?? 320}+`, icon: GraduationCap, color: '#EF4444' },
-        ].map(kpi => (
-          <div key={kpi.label} className="card-surface" style={{ padding: '1.25rem', borderRadius: '12px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{kpi.label}</span>
-              <kpi.icon style={{ width: '16px', height: '16px', color: kpi.color }} />
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.25rem', marginBottom: '2.5rem' }}>
+        <div className="card-elevated" style={{ gridColumn: '1 / -1', padding: '1.75rem', borderRadius: 'var(--radius-xl)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', border: '1px solid var(--primary)', backgroundColor: 'color-mix(in srgb, var(--primary) 4%, var(--surface))' }}>
+          <div>
+            <span style={{ fontSize: '0.85rem', color: 'var(--primary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Total Talent Pool & Active Applicants</span>
+            <div style={{ display: 'flex', alignItems: 'baseline', gap: '0.5rem', marginTop: '0.4rem' }}>
+              <p style={{ fontSize: '2.5rem', fontWeight: 800, color: 'var(--primary)' }}>{stats?.total_students ?? 320}+</p>
+              <span style={{ fontSize: '1.2rem', color: 'var(--text-secondary)', fontWeight: 500 }}>/ {candidates.length} active</span>
             </div>
-            <p style={{ fontSize: '1.6rem', fontWeight: 800, color: kpi.color }}>{kpi.value}</p>
+          </div>
+          <Users style={{ width: '56px', height: '56px', color: 'var(--primary)', opacity: 0.8 }} />
+        </div>
+        {[
+          { label: 'Active Drives', value: `${jobs.length}`, icon: Briefcase, color: 'var(--info)' },
+          { label: 'Shortlisted', value: `${candidates.filter(c => c.stage === 'SHORTLISTED' || c.stage === 'INTERVIEW').length}`, icon: Star, color: 'var(--warning)' },
+          { label: 'Offers Extended', value: `${candidates.filter(c => c.stage === 'OFFERED').length}`, icon: CheckCircle2, color: 'var(--success)' },
+        ].map(kpi => (
+          <div key={kpi.label} className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-lg)', display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+              <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{kpi.label}</span>
+              <kpi.icon style={{ width: '20px', height: '20px', color: kpi.color }} />
+            </div>
+            <p style={{ fontSize: '2rem', fontWeight: 800, color: 'var(--text-primary)' }}>{kpi.value}</p>
           </div>
         ))}
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-surface)' }}>
+      <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border)' }}>
         {[{ id: 'ats', label: '🎯 ATS Pipeline (Kanban)', icon: Briefcase }, { id: 'mentorship', label: '🌟 Early-Year Mentorship', icon: UserPlus }, { id: 'analytics', label: '📊 Candidate Analytics', icon: BarChart3 }].map(tab => (
           <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id as any)}
             style={{ padding: '0.7rem 1.15rem', borderRadius: '8px 8px 0 0', border: 'none', cursor: 'pointer', fontWeight: activeTab === tab.id ? 700 : 500, fontSize: '0.85rem', color: activeTab === tab.id ? '#10B981' : 'var(--text-secondary)', backgroundColor: activeTab === tab.id ? 'rgba(16,185,129,0.1)' : 'transparent', borderBottom: activeTab === tab.id ? '2px solid #10B981' : '2px solid transparent', transition: 'all 0.15s' }}>
@@ -550,7 +558,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
                   onDragOver={(e) => { e.preventDefault(); setDragOver(stage.id) }}
                   onDragLeave={() => setDragOver(null)}
                   onDrop={(e) => { e.preventDefault(); if (dragging) { moveCandidate(dragging, stage.id); setDragging(null); setDragOver(null) } }}
-                  style={{ borderRadius: '12px', backgroundColor: dragOver === stage.id ? `${stage.color}12` : 'var(--bg-base)', border: `1px solid ${dragOver === stage.id ? stage.color : 'var(--border-surface)'}`, padding: '1rem', transition: 'all 0.15s', minHeight: '200px' }}>
+                  style={{ borderRadius: 'var(--radius-lg)', backgroundColor: dragOver === stage.id ? `${stage.color}12` : 'var(--bg)', border: `1px solid ${dragOver === stage.id ? stage.color : 'var(--border)'}`, padding: '1rem', transition: 'all 0.15s', minHeight: '200px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
                     <span style={{ fontSize: '0.8rem', fontWeight: 700, color: stage.color, textTransform: 'uppercase', letterSpacing: '0.05em' }}>{stage.label}</span>
                     <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.45rem', borderRadius: '9999px', backgroundColor: `${stage.color}20`, color: stage.color, fontWeight: 700 }}>{stageCandidates.length}</span>
@@ -560,7 +568,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
                       <div key={c.id} draggable
                         onDragStart={() => setDragging(c.id)}
                         onDragEnd={() => setDragging(null)}
-                        style={{ padding: '0.9rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-surface)', cursor: 'grab', boxShadow: dragging === c.id ? '0 8px 25px rgba(0,0,0,0.3)' : 'none', opacity: dragging === c.id ? 0.5 : 1, transition: 'all 0.15s' }}>
+                        style={{ padding: '0.9rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', cursor: 'grab', boxShadow: dragging === c.id ? '0 8px 25px rgba(0,0,0,0.3)' : 'none', opacity: dragging === c.id ? 0.5 : 1, transition: 'all 0.15s' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
                           <div style={{ width: '30px', height: '30px', borderRadius: '50%', backgroundColor: stage.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.68rem', fontWeight: 800, color: '#fff', flexShrink: 0 }}>{c.avatar}</div>
                           <div style={{ flex: 1, minWidth: 0 }}>
@@ -572,12 +580,12 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
                           <span style={{ fontSize: '0.72rem', fontWeight: 700, color: '#10B981' }}>{c.match}% match</span>
                           <span style={{ fontSize: '0.7rem', fontWeight: 700, color: integrityColor(c.integrity) }}>🛡️ {c.integrity}% integrity</span>
                         </div>
-                        <div style={{ height: '4px', borderRadius: '9999px', backgroundColor: 'var(--bg-base)', overflow: 'hidden', marginBottom: '0.5rem' }}>
+                        <div style={{ height: '4px', borderRadius: '9999px', backgroundColor: 'var(--bg)', overflow: 'hidden', marginBottom: '0.5rem' }}>
                           <div style={{ height: '100%', width: `${c.integrity}%`, borderRadius: '9999px', backgroundColor: integrityColor(c.integrity) }} />
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
                           {c.skills.slice(0, 2).map(s => (
-                            <span key={s} style={{ fontSize: '0.65rem', padding: '0.15rem 0.4rem', borderRadius: '4px', backgroundColor: 'rgba(139,92,246,0.15)', color: '#8B5CF6', fontWeight: 600 }}>{s}</span>
+                            <span key={s} style={{ fontSize: '0.65rem', padding: '0.15rem 0.4rem', borderRadius: '4px', backgroundColor: 'var(--surface-elevated)', color: '#8B5CF6', fontWeight: 600 }}>{s}</span>
                           ))}
                         </div>
                       </div>
@@ -597,7 +605,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
       {/* ── EARLY-YEAR MENTORSHIP ── */}
       {activeTab === 'mentorship' && (
         <div>
-          <div style={{ padding: '1.25rem 1.5rem', borderRadius: '12px', backgroundColor: 'rgba(139,92,246,0.08)', border: '1px solid rgba(139,92,246,0.25)', marginBottom: '1.5rem', display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
+          <div style={{ padding: '1.25rem 1.5rem', borderRadius: 'var(--radius-lg)', backgroundColor: 'var(--surface-elevated)', border: '1px solid rgba(139,92,246,0.25)', marginBottom: '1.5rem', display: 'flex', alignItems: 'flex-start', gap: '0.75rem' }}>
             <Zap style={{ width: '20px', height: '20px', color: '#8B5CF6', flexShrink: 0, marginTop: '0.1rem' }} />
             <div>
               <p style={{ fontWeight: 700, marginBottom: '0.25rem', fontSize: '0.95rem' }}>Early-Year Mentorship & Micro-gig Track</p>
@@ -606,16 +614,16 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '1.1rem' }}>
             {earlyYearStudents.map(c => (
-              <div key={c.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--border-surface)' }}>
+              <div key={c.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem', marginBottom: '0.85rem' }}>
-                  <div style={{ width: '42px', height: '42px', borderRadius: '50%', background: 'linear-gradient(135deg, #8B5CF6, #06B6D4)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 800, color: '#fff', flexShrink: 0 }}>{c.avatar}</div>
+                  <div style={{ width: '42px', height: '42px', borderRadius: '50%', backgroundColor: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.85rem', fontWeight: 800, color: '#fff', flexShrink: 0 }}>{c.avatar}</div>
                   <div>
                     <p style={{ fontWeight: 700 }}>{c.name}</p>
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{c.branch} · Year {c.year} · CGPA {c.cgpa}</p>
                   </div>
                 </div>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '0.85rem' }}>
-                  {c.skills.map(s => <span key={s} style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem', borderRadius: '6px', backgroundColor: 'rgba(139,92,246,0.12)', color: '#8B5CF6', fontWeight: 600 }}>{s}</span>)}
+                  {c.skills.map(s => <span key={s} style={{ fontSize: '0.7rem', padding: '0.2rem 0.5rem', borderRadius: '6px', backgroundColor: 'var(--surface-elevated)', color: '#8B5CF6', fontWeight: 600 }}>{s}</span>)}
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
                   <span style={{ fontSize: '0.78rem', color: integrityColor(c.integrity), fontWeight: 700 }}>🛡️ Integrity {c.integrity}%</span>
@@ -633,7 +641,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
       {/* ── CANDIDATE ANALYTICS ── */}
       {activeTab === 'analytics' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '1.25rem' }}>
-          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: '14px' }}>
+          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-xl)' }}>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <TrendingUp style={{ width: '17px', height: '17px', color: '#10B981' }} /> Recruitment Funnel
             </h2>
@@ -647,7 +655,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
                       <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{s.label}</span>
                       <span style={{ fontSize: '0.78rem', color: s.color, fontWeight: 700 }}>{cnt} ({pct}%)</span>
                     </div>
-                    <div style={{ height: '6px', borderRadius: '9999px', backgroundColor: 'var(--bg-base)', overflow: 'hidden' }}>
+                    <div style={{ height: '6px', borderRadius: '9999px', backgroundColor: 'var(--bg)', overflow: 'hidden' }}>
                       <div style={{ height: '100%', width: `${pct}%`, borderRadius: '9999px', backgroundColor: s.color }} />
                     </div>
                   </div>
@@ -655,7 +663,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
               })}
             </div>
           </div>
-          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: '14px' }}>
+          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-xl)' }}>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <ShieldCheck style={{ width: '17px', height: '17px', color: '#06B6D4' }} /> Proctoring Integrity Breakdown
             </h2>
@@ -665,17 +673,17 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
                 { label: 'Medium (75–89%)', count: candidates.filter(c => c.integrity >= 75 && c.integrity < 90).length, color: '#F59E0B' },
                 { label: 'Low (<75%) — Flag', count: candidates.filter(c => c.integrity < 75).length, color: '#EF4444' }
               ].map(row => (
-                <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', borderRadius: '8px', backgroundColor: 'var(--bg-base)' }}>
+                <div key={row.label} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '0.65rem 0.85rem', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg)' }}>
                   <span style={{ fontSize: '0.82rem', fontWeight: 600 }}>{row.label}</span>
                   <span style={{ fontSize: '1rem', fontWeight: 800, color: row.color }}>{row.count}</span>
                 </div>
               ))}
             </div>
-            <div style={{ marginTop: '1rem', padding: '0.75rem', borderRadius: '8px', backgroundColor: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.2)' }}>
+            <div style={{ marginTop: '1rem', padding: '0.75rem', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--surface-elevated)', border: '1px solid rgba(239,68,68,0.2)' }}>
               <p style={{ fontSize: '0.78rem', color: '#EF4444', fontWeight: 600 }}>⚠️ Low integrity candidates are flagged by the telemetry engine for manual code review.</p>
             </div>
           </div>
-          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: '14px' }}>
+          <div className="card-surface" style={{ padding: '1.5rem', borderRadius: 'var(--radius-xl)' }}>
             <h2 style={{ fontSize: '1.05rem', fontWeight: 700, marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <ShieldCheck style={{ width: '17px', height: '17px', color: '#10B981' }} /> Verified Candidate Guarantee
             </h2>
@@ -687,7 +695,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
                 { icon: '🎯', text: 'AI-powered skill-to-role match score' },
                 { icon: '🛡️', text: 'Cheating probability & integrity index' }
               ].map(item => (
-                <div key={item.text} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.7rem', borderRadius: '8px', backgroundColor: 'var(--bg-base)' }}>
+                <div key={item.text} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.55rem 0.7rem', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--bg)' }}>
                   <span>{item.icon}</span>
                   <span style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{item.text}</span>
                 </div>
@@ -754,8 +762,8 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
   }, [])
 
   const AcadToggle: React.FC<{ label: string; value: boolean; onToggle: () => void; color: string }> = ({ label, value, onToggle, color }) => (
-    <button onClick={onToggle} style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', padding: '0.55rem 0.9rem', borderRadius: '9px', border: `1px solid ${value ? color : 'var(--border-surface)'}`, backgroundColor: value ? `${color}12` : 'transparent', cursor: 'pointer', transition: 'all 0.2s' }}>
-      <div style={{ width: '34px', height: '18px', borderRadius: '9999px', backgroundColor: value ? color : 'var(--bg-base)', border: `1px solid ${value ? color : 'var(--border-surface)'}`, position: 'relative', flexShrink: 0 }}>
+    <button onClick={onToggle} style={{ display: 'flex', alignItems: 'center', gap: '0.55rem', padding: '0.55rem 0.9rem', borderRadius: '9px', border: `1px solid ${value ? color : 'var(--border)'}`, backgroundColor: value ? `${color}12` : 'transparent', cursor: 'pointer', transition: 'all 0.2s' }}>
+      <div style={{ width: '34px', height: '18px', borderRadius: '9999px', backgroundColor: value ? color : 'var(--bg)', border: `1px solid ${value ? color : 'var(--border)'}`, position: 'relative', flexShrink: 0 }}>
         <div style={{ width: '12px', height: '12px', borderRadius: '50%', backgroundColor: value ? '#fff' : 'var(--text-secondary)', position: 'absolute', top: '2px', left: value ? '18px' : '2px', transition: 'left 0.2s' }} />
       </div>
       <span style={{ fontSize: '0.8rem', fontWeight: 600, color: value ? color : 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{label}</span>
@@ -764,12 +772,12 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
 
   return (
     <div>
-      {toast && <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-surface)', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', fontWeight: 600, fontSize: '0.9rem' }}>{toast}</div>}
+      {toast && <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', fontWeight: 600, fontSize: '0.9rem' }}>{toast}</div>}
 
       {/* Welcome Banner */}
-      <div className="card-surface" style={{ padding: '2rem', borderRadius: '16px', marginBottom: '2rem', background: 'linear-gradient(135deg, rgba(245,158,11,0.1), rgba(139,92,246,0.07))', border: '1px solid var(--border-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
+      <div className="card-surface" style={{ padding: '2rem', borderRadius: 'var(--radius-xl)', marginBottom: '2rem', backgroundColor: 'var(--surface-elevated)', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.75rem' }}>
             <BookOpen style={{ width: '14px', height: '14px' }} /> FACULTY RESEARCH & INNOVATION PORTAL
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.4rem' }}>Prof. {user?.full_name?.split(' ').slice(1).join(' ') || user?.full_name}</h1>
@@ -800,7 +808,7 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
           { label: 'Lecture Requests', value: lectureReqs.filter(r => r.status === 'PENDING').length, icon: Mic2, color: '#06B6D4' },
           { label: 'FDP Programs Open', value: FDP_LIST.length, icon: CalendarDays, color: '#EF4444' },
         ].map(kpi => (
-          <div key={kpi.label} className="card-surface" style={{ padding: '1.25rem', borderRadius: '12px' }}>
+          <div key={kpi.label} className="card-surface" style={{ padding: '1.25rem', borderRadius: 'var(--radius-lg)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
               <span style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{kpi.label}</span>
               <kpi.icon style={{ width: '16px', height: '16px', color: kpi.color }} />
@@ -812,7 +820,7 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
 
       {/* Direct Action Hub */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.1rem', marginBottom: '2rem' }}>
-        <div className="card-surface" style={{ padding: '1.35rem', borderRadius: '12px', border: '1px solid var(--border-surface)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="card-surface" style={{ padding: '1.35rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem', color: '#F59E0B' }}>
               <FlaskConical style={{ width: '18px', height: '18px' }} />
@@ -827,7 +835,7 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
           </button>
         </div>
 
-        <div className="card-surface" style={{ padding: '1.35rem', borderRadius: '12px', border: '1px solid var(--border-surface)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="card-surface" style={{ padding: '1.35rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem', color: '#8B5CF6' }}>
               <FileText style={{ width: '18px', height: '18px' }} />
@@ -842,7 +850,7 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
           </button>
         </div>
 
-        <div className="card-surface" style={{ padding: '1.35rem', borderRadius: '12px', border: '1px solid var(--border-surface)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
+        <div className="card-surface" style={{ padding: '1.35rem', borderRadius: 'var(--radius-lg)', border: '1px solid var(--border)', display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
           <div>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.4rem', color: '#10B981' }}>
               <BarChart3 style={{ width: '18px', height: '18px' }} />
@@ -859,7 +867,7 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-surface)', overflowX: 'auto' }}>
+      <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border)', overflowX: 'auto' }}>
         {[{ id: 'research', label: '🔬 Research Matchmaker' }, { id: 'lectures', label: '🎤 Guest Lectures' }, { id: 'fdp', label: '📅 FDP & Sabbaticals' }, { id: 'publish', label: '📰 Publishing Repository' }].map(tab => (
           <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id as any)}
             style={{ padding: '0.7rem 1.1rem', borderRadius: '8px 8px 0 0', border: 'none', cursor: 'pointer', fontWeight: activeTab === tab.id ? 700 : 500, fontSize: '0.85rem', color: activeTab === tab.id ? '#F59E0B' : 'var(--text-secondary)', backgroundColor: activeTab === tab.id ? 'rgba(245,158,11,0.1)' : 'transparent', borderBottom: activeTab === tab.id ? '2px solid #F59E0B' : '2px solid transparent', transition: 'all 0.15s', whiteSpace: 'nowrap' }}>
@@ -871,22 +879,22 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
       {/* ── RESEARCH MATCHMAKER ── */}
       {activeTab === 'research' && (
         <div>
-          <div style={{ padding: '1rem 1.25rem', borderRadius: '10px', backgroundColor: 'rgba(139,92,246,0.08)', border: '1px solid rgba(139,92,246,0.2)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ padding: '1rem 1.25rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--surface-elevated)', border: '1px solid rgba(139,92,246,0.2)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <Lightbulb style={{ width: '18px', height: '18px', color: '#8B5CF6', flexShrink: 0 }} />
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Connect with peers for joint papers, PhD supervision, and patent collaborations. Your profile is {flags.research ? <strong style={{ color: '#8B5CF6' }}>visible to collaborators</strong> : <strong style={{ color: '#EF4444' }}>hidden — toggle ON to appear</strong>}.</p>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.1rem' }}>
             {PEERS.map(peer => (
-              <div key={peer.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '13px', border: '1px solid var(--border-surface)' }}>
+              <div key={peer.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '13px', border: '1px solid var(--border)' }}>
                 <div style={{ display: 'flex', alignItems: 'flex-start', gap: '0.85rem', marginBottom: '0.85rem' }}>
-                  <div style={{ width: '44px', height: '44px', borderRadius: '50%', background: 'linear-gradient(135deg, #8B5CF6, #F59E0B)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 800, color: '#fff', flexShrink: 0 }}>{peer.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</div>
+                  <div style={{ width: '44px', height: '44px', borderRadius: '50%', backgroundColor: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.8rem', fontWeight: 800, color: '#fff', flexShrink: 0 }}>{peer.name.split(' ').map(n => n[0]).join('').slice(0, 2)}</div>
                   <div>
                     <p style={{ fontWeight: 700, marginBottom: '0.15rem' }}>{peer.name}</p>
                     <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{peer.institution}</p>
                     <p style={{ fontSize: '0.75rem', color: '#8B5CF6', fontWeight: 600 }}>{peer.domain}</p>
                   </div>
                 </div>
-                <div style={{ padding: '0.65rem 0.85rem', borderRadius: '8px', backgroundColor: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', marginBottom: '0.85rem' }}>
+                <div style={{ padding: '0.65rem 0.85rem', borderRadius: 'var(--radius-sm)', backgroundColor: 'var(--surface-elevated)', border: '1px solid rgba(245,158,11,0.2)', marginBottom: '0.85rem' }}>
                   <p style={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 700, marginBottom: '0.15rem' }}>Seeking:</p>
                   <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{peer.seeking}</p>
                 </div>
@@ -905,7 +913,7 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
       {/* ── GUEST LECTURES ── */}
       {activeTab === 'lectures' && (
         <div>
-          <div style={{ padding: '1rem 1.25rem', borderRadius: '10px', backgroundColor: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ padding: '1rem 1.25rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--surface-elevated)', border: '1px solid rgba(245,158,11,0.2)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <Mic2 style={{ width: '18px', height: '18px', color: '#F59E0B', flexShrink: 0 }} />
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Incoming lecture and workshop invitations. Status: Guest Lectures {flags.guestLecture ? <strong style={{ color: '#F59E0B' }}>ON — you're discoverable</strong> : <strong style={{ color: '#EF4444' }}>OFF — toggle to receive requests</strong>}.</p>
           </div>
@@ -927,7 +935,7 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
                       <button className="btn-primary" onClick={() => decideLecture(req.id, 'ACCEPTED')} style={{ fontSize: '0.8rem', padding: '0.4rem 0.85rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                         <CheckCircle2 style={{ width: '13px', height: '13px' }} /> Accept
                       </button>
-                      <button onClick={() => decideLecture(req.id, 'DECLINED')} style={{ fontSize: '0.8rem', padding: '0.4rem 0.75rem', borderRadius: '8px', border: '1px solid rgba(239,68,68,0.3)', color: '#EF4444', backgroundColor: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                      <button onClick={() => decideLecture(req.id, 'DECLINED')} style={{ fontSize: '0.8rem', padding: '0.4rem 0.75rem', borderRadius: 'var(--radius-sm)', border: '1px solid rgba(239,68,68,0.3)', color: '#EF4444', backgroundColor: 'transparent', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
                         <AlertTriangle style={{ width: '13px', height: '13px' }} /> Decline
                       </button>
                     </div>
@@ -943,9 +951,9 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
       {activeTab === 'fdp' && (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))', gap: '1.1rem' }}>
           {FDP_LIST.map(fdp => (
-            <div key={fdp.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '13px', border: '1px solid var(--border-surface)' }}>
+            <div key={fdp.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '13px', border: '1px solid var(--border)' }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '0.75rem' }}>
-                <span style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem', borderRadius: '9999px', backgroundColor: 'rgba(6,182,212,0.15)', color: '#06B6D4', fontWeight: 700 }}>{fdp.type}</span>
+                <span style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#06B6D4', fontWeight: 700 }}>{fdp.type}</span>
                 <span style={{ fontSize: '0.75rem', color: '#EF4444', fontWeight: 600 }}>⏰ {fdp.deadline}</span>
               </div>
               <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.3rem' }}>{fdp.title}</h3>
@@ -962,16 +970,16 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
       {/* ── PUBLISHING REPOSITORY ── */}
       {activeTab === 'publish' && (
         <div>
-          <div style={{ padding: '1rem 1.25rem', borderRadius: '10px', backgroundColor: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+          <div style={{ padding: '1rem 1.25rem', borderRadius: 'var(--radius-md)', backgroundColor: 'var(--surface-elevated)', border: '1px solid rgba(16,185,129,0.2)', marginBottom: '1.25rem', display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
             <ScrollText style={{ width: '18px', height: '18px', color: '#10B981', flexShrink: 0 }} />
             <p style={{ fontSize: '0.85rem', color: 'var(--text-secondary)' }}>Submission guidelines, LaTeX templates, and Scopus/IEEE publishing rules for top-tier journals and conferences.</p>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
             {PUBLICATIONS.map(pub => (
-              <div key={pub.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '13px', border: '1px solid var(--border-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+              <div key={pub.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '13px', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
                 <div style={{ flex: 1 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem', marginBottom: '0.35rem' }}>
-                    <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>{pub.journal}</span>
+                    <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#10B981', fontWeight: 700 }}>{pub.journal}</span>
                     <span style={{ fontSize: '0.78rem', color: '#F59E0B', fontWeight: 600 }}>{pub.impact}</span>
                   </div>
                   <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.3rem' }}>{pub.title}</h3>

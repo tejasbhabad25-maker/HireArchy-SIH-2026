@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { useAuthStore } from './stores/authStore'
-import { ROLE_THEME_MAP, UserRole } from './stores/themeStore'
+import { useThemeStore } from './stores/themeStore'
 import Header from './components/layout/Header'
 import Sidebar from './components/layout/Sidebar'
 import LoginPage from './pages/LoginPage'
@@ -14,11 +14,10 @@ import CollaborationsPage from './pages/CollaborationsPage'
 import TestimonialsPage from './pages/TestimonialsPage'
 
 function App() {
-  const { isAuthenticated, user } = useAuthStore()
+  const { isAuthenticated } = useAuthStore()
+  const { mode } = useThemeStore()
 
-  // Automatically lock the theme to the role palette
-  const activeRole = (user?.role || 'STUDENT') as UserRole
-  const themeClass = ROLE_THEME_MAP[activeRole] || 'theme-student'
+  const wrapperClass = mode === 'dark' ? 'dark' : ''
 
   const [currentPage, setCurrentPage] = useState('dashboard')
   const [navParam, setNavParam] = useState<string | null>(null)
@@ -32,14 +31,14 @@ function App() {
   // If not logged in, render the login & demo portal
   if (!isAuthenticated) {
     return (
-      <div className="theme-student">
+      <div className={wrapperClass}>
         <LoginPage onLoginSuccess={() => setCurrentPage('dashboard')} />
       </div>
     )
   }
 
   return (
-    <div className={themeClass} style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--bg-base)', color: 'var(--text-primary)' }}>
+    <div className={wrapperClass} style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--bg)', color: 'var(--text-primary)' }}>
       {/* Sidebar Navigation */}
       <Sidebar currentPage={currentPage} onNavigate={handleNavigate} />
 

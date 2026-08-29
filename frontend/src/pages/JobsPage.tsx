@@ -59,7 +59,7 @@ const StudentJobsView: React.FC = () => {
     <div>
       {/* Toast */}
       {toast && (
-        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-surface)', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', fontWeight: 600, fontSize: '0.9rem' }}>
+        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', fontWeight: 600, fontSize: '0.9rem' }}>
           {toast}
         </div>
       )}
@@ -93,11 +93,11 @@ const StudentJobsView: React.FC = () => {
           const isApplied = appliedIds.has(job.id) || job.has_applied
           const matchScore = job.match_percentage || 85
           return (
-            <div key={job.id} className="card-surface" style={{ padding: '1.75rem', borderRadius: '14px', border: '1px solid var(--border-surface)', display: 'flex', justifyContent: 'space-between', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
+            <div key={job.id} className="card-surface" style={{ padding: '1.75rem', borderRadius: '14px', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', gap: '1.5rem', flexWrap: 'wrap', alignItems: 'center' }}>
               <div style={{ flex: 1, minWidth: '300px' }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.4rem' }}>
                   <h3 style={{ fontSize: '1.25rem', fontWeight: 700 }}>{job.title}</h3>
-                  <span style={{ fontSize: '0.85rem', color: 'var(--accent-primary)', fontWeight: 600 }}>@{job.company}</span>
+                  <span style={{ fontSize: '0.85rem', color: 'var(--primary)', fontWeight: 600 }}>@{job.company}</span>
                 </div>
                 <div style={{ display: 'flex', gap: '1.25rem', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem', flexWrap: 'wrap' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}><MapPin style={{ width: '14px', height: '14px' }} />{job.location}</span>
@@ -108,7 +108,7 @@ const StudentJobsView: React.FC = () => {
                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: '1rem' }}>{job.description}</p>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                   {Object.entries(job.required_skill_matrix || {}).map(([skill, lvl]) => (
-                    <span key={skill} style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem', borderRadius: '9999px', backgroundColor: 'rgba(139,92,246,0.12)', color: 'var(--accent-primary)', border: '1px solid rgba(139,92,246,0.3)', fontWeight: 600 }}>
+                    <span key={skill} style={{ fontSize: '0.75rem', padding: '0.25rem 0.65rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: 'var(--primary)', border: '1px solid rgba(139,92,246,0.3)', fontWeight: 600 }}>
                       {skill}: {lvl}
                     </span>
                   ))}
@@ -123,7 +123,7 @@ const StudentJobsView: React.FC = () => {
                   <p style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>{matchScore >= 80 ? 'High Candidate Fit ✓' : 'Skill Gaps Present'}</p>
                 </div>
                 {isApplied ? (
-                  <button disabled style={{ padding: '0.65rem 1.25rem', borderRadius: '8px', backgroundColor: 'rgba(16,185,129,0.15)', border: '1px solid #10B981', color: '#10B981', fontWeight: 600, fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
+                  <button disabled style={{ padding: '0.65rem 1.25rem', borderRadius: '8px', backgroundColor: 'var(--surface-elevated)', border: '1px solid #10B981', color: '#10B981', fontWeight: 600, fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
                     <CheckCircle2 style={{ width: '15px', height: '15px' }} /> Applied
                   </button>
                 ) : (
@@ -226,7 +226,7 @@ const TPOJobsView: React.FC = () => {
     <div>
       {/* Toast */}
       {toast && (
-        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-surface)', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', fontWeight: 600, fontSize: '0.9rem' }}>
+        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', fontWeight: 600, fontSize: '0.9rem' }}>
           {toast}
         </div>
       )}
@@ -266,13 +266,13 @@ const TPOJobsView: React.FC = () => {
       </div>
 
       {/* Tabs */}
-      <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-surface)', paddingBottom: '0' }}>
+      <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border)', paddingBottom: '0' }}>
         {tabs.map((tab) => (
           <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id as any)}
             style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.75rem 1.25rem', borderRadius: '8px 8px 0 0', border: 'none', cursor: 'pointer', fontWeight: activeTab === tab.id ? 700 : 500, fontSize: '0.88rem', color: activeTab === tab.id ? '#06B6D4' : 'var(--text-secondary)', backgroundColor: activeTab === tab.id ? 'rgba(6,182,212,0.1)' : 'transparent', borderBottom: activeTab === tab.id ? '2px solid #06B6D4' : '2px solid transparent', transition: 'all 0.15s' }}>
             <tab.icon style={{ width: '16px', height: '16px' }} />
             {tab.label}
-            <span style={{ padding: '0.1rem 0.45rem', borderRadius: '9999px', backgroundColor: activeTab === tab.id ? 'rgba(6,182,212,0.2)' : 'var(--bg-base)', fontSize: '0.72rem', fontWeight: 700 }}>{tab.count}</span>
+            <span style={{ padding: '0.1rem 0.45rem', borderRadius: '9999px', backgroundColor: activeTab === tab.id ? 'rgba(6,182,212,0.2)' : 'var(--bg)', fontSize: '0.72rem', fontWeight: 700 }}>{tab.count}</span>
           </button>
         ))}
       </div>
@@ -288,12 +288,12 @@ const TPOJobsView: React.FC = () => {
             </div>
           )}
           {jobs.map((job) => (
-            <div key={job.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--border-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+            <div key={job.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
               <div style={{ flex: 1 }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.35rem' }}>
                   <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>{job.title}</h3>
                   <span style={{ fontSize: '0.8rem', color: '#8B5CF6', fontWeight: 600 }}>@{job.company}</span>
-                  <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>ACTIVE</span>
+                  <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#10B981', fontWeight: 700 }}>ACTIVE</span>
                 </div>
                 <div style={{ display: 'flex', gap: '1rem', fontSize: '0.82rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
                   <span><MapPin style={{ width: '13px', height: '13px', display: 'inline', verticalAlign: 'middle' }} /> {job.location}</span>
@@ -303,7 +303,7 @@ const TPOJobsView: React.FC = () => {
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
                   {Object.entries(job.required_skill_matrix || {}).map(([skill, lvl]) => (
-                    <span key={skill} style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem', borderRadius: '9999px', backgroundColor: 'rgba(139,92,246,0.12)', color: 'var(--accent-primary)', fontWeight: 600 }}>{skill}: {lvl}</span>
+                    <span key={skill} style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: 'var(--primary)', fontWeight: 600 }}>{skill}: {lvl}</span>
                   ))}
                 </div>
               </div>
@@ -369,10 +369,10 @@ const TPOJobsView: React.FC = () => {
           </div>
 
           {/* Table */}
-          <div className="card-surface" style={{ borderRadius: '14px', overflow: 'hidden', border: '1px solid var(--border-surface)' }}>
+          <div className="card-surface" style={{ borderRadius: '14px', overflow: 'hidden', border: '1px solid var(--border)' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.88rem' }}>
               <thead>
-                <tr style={{ borderBottom: '1px solid var(--border-surface)', backgroundColor: 'var(--bg-base)' }}>
+                <tr style={{ borderBottom: '1px solid var(--border)', backgroundColor: 'var(--bg)' }}>
                   {['Student', 'Branch', 'CGPA', 'Skills Verified', 'NOC Status', 'Placed', 'Actions'].map((h) => (
                     <th key={h} style={{ padding: '0.85rem 1rem', textAlign: 'left', fontWeight: 700, fontSize: '0.78rem', color: 'var(--text-secondary)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>{h}</th>
                   ))}
@@ -380,15 +380,15 @@ const TPOJobsView: React.FC = () => {
               </thead>
               <tbody>
                 {students.map((s, i) => (
-                  <tr key={s.id} style={{ borderBottom: i < students.length - 1 ? '1px solid var(--border-surface)' : 'none', transition: 'background 0.12s' }}
-                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg-base)' }}
+                  <tr key={s.id} style={{ borderBottom: i < students.length - 1 ? '1px solid var(--border)' : 'none', transition: 'background 0.12s' }}
+                    onMouseEnter={(e) => { e.currentTarget.style.backgroundColor = 'var(--bg)' }}
                     onMouseLeave={(e) => { e.currentTarget.style.backgroundColor = '' }}>
                     <td style={{ padding: '1rem' }}>
                       <div style={{ fontWeight: 700 }}>{s.name}</div>
                       <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{s.id}</div>
                     </td>
                     <td style={{ padding: '1rem' }}>
-                      <span style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', backgroundColor: 'var(--bg-base)', border: '1px solid var(--border-surface)', fontSize: '0.78rem', fontWeight: 600 }}>{s.branch}</span>
+                      <span style={{ padding: '0.2rem 0.55rem', borderRadius: '6px', backgroundColor: 'var(--bg)', border: '1px solid var(--border)', fontSize: '0.78rem', fontWeight: 600 }}>{s.branch}</span>
                     </td>
                     <td style={{ padding: '1rem', fontWeight: 700, color: s.cgpa >= 9 ? '#10B981' : s.cgpa >= 8 ? '#8B5CF6' : '#F59E0B' }}>{s.cgpa}</td>
                     <td style={{ padding: '1rem' }}>
@@ -422,7 +422,7 @@ const TPOJobsView: React.FC = () => {
 
       {/* ── MODAL: Publish Drive ── */}
       {showPostModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
           <div className="card-surface" style={{ width: '100%', maxWidth: '600px', padding: '2rem', borderRadius: '16px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}>📢 Publish Placement Drive</h2>
@@ -451,7 +451,7 @@ const TPOJobsView: React.FC = () => {
 
       {/* ── MODAL: Publish Notice ── */}
       {showNoticeModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
           <div className="card-surface" style={{ width: '100%', maxWidth: '500px', padding: '2rem', borderRadius: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}>📣 Publish Notice</h2>
@@ -504,7 +504,7 @@ const CompanyJobsView: React.FC = () => {
   return (
     <div>
       {toast && (
-        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-surface)', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', fontWeight: 600, fontSize: '0.9rem' }}>{toast}</div>
+        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', fontWeight: 600, fontSize: '0.9rem' }}>{toast}</div>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
@@ -518,11 +518,11 @@ const CompanyJobsView: React.FC = () => {
 
       <div style={{ display: 'grid', gap: '1.1rem' }}>
         {jobs.map((job) => (
-          <div key={job.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--border-surface)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <div key={job.id} className="card-surface" style={{ padding: '1.5rem', borderRadius: '12px', border: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
             <div style={{ flex: 1 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', marginBottom: '0.3rem' }}>
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>{job.title}</h3>
-                <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>ACTIVE</span>
+                <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#10B981', fontWeight: 700 }}>ACTIVE</span>
               </div>
               <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{job.location} · {job.salary} · Min CGPA {job.min_cgpa}</p>
             </div>
@@ -541,7 +541,7 @@ const CompanyJobsView: React.FC = () => {
       </div>
 
       {showPostModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
           <div className="card-surface" style={{ width: '100%', maxWidth: '580px', padding: '2rem', borderRadius: '16px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}>Post Campus Drive</h2>

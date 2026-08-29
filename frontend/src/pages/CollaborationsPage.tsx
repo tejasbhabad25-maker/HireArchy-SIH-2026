@@ -158,7 +158,7 @@ const CollaborationsPage: React.FC = () => {
     <div>
       {/* Toast Notification */}
       {toast && (
-        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-surface)', boxShadow: '0 8px 30px rgba(0,0,0,0.3)', fontWeight: 600, fontSize: '0.9rem' }}>
+        <div style={{ position: 'fixed', top: '1.5rem', right: '1.5rem', zIndex: 200, padding: '0.85rem 1.25rem', borderRadius: '10px', backgroundColor: 'var(--surface)', border: '1px solid var(--border)', fontWeight: 600, fontSize: '0.9rem' }}>
           {toast}
         </div>
       )}
@@ -166,7 +166,7 @@ const CollaborationsPage: React.FC = () => {
       {/* Header */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '2rem', flexWrap: 'wrap', gap: '1rem' }}>
         <div>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(245,158,11,0.15)', color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#F59E0B', fontSize: '0.8rem', fontWeight: 600, marginBottom: '0.5rem' }}>
             <FlaskConical style={{ width: '14px', height: '14px' }} /> ACADEMIC COLLABORATION HUB
           </div>
           <h1 style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.3rem' }}>Research & In-House Internships</h1>
@@ -239,7 +239,7 @@ const CollaborationsPage: React.FC = () => {
               style={{
                 padding: '1.75rem',
                 borderRadius: '14px',
-                border: '1px solid var(--border-surface)',
+                border: '1px solid var(--border)',
                 display: 'flex',
                 justifyContent: 'space-between',
                 gap: '1.5rem',
@@ -278,7 +278,7 @@ const CollaborationsPage: React.FC = () => {
               {/* Action Column */}
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '0.75rem', minWidth: '160px' }}>
                 <div style={{ textAlign: 'right' }}>
-                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(139,92,246,0.12)', color: '#8B5CF6', fontWeight: 700, fontSize: '0.8rem' }}>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.75rem', borderRadius: '9999px', backgroundColor: 'var(--surface-elevated)', color: '#8B5CF6', fontWeight: 700, fontSize: '0.8rem' }}>
                     <Users style={{ width: '13px', height: '13px' }} />
                     {opening.applicantCount} Student Applicants
                   </div>
@@ -319,7 +319,7 @@ const CollaborationsPage: React.FC = () => {
 
       {/* Post Modal */}
       {showModal && (
-        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'var(--surface-elevated)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
           <div className="card-surface" style={{ width: '100%', maxWidth: '600px', padding: '2rem', borderRadius: '16px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
               <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}>🔬 Post Collaboration Opening</h2>
