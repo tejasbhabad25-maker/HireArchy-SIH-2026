@@ -9,9 +9,9 @@ import {
   ChevronDown, GraduationCap, Star, Edit3, Trash2,
 } from 'lucide-react'
 
-// ─────────────────────────────────────────────────────────────
-// STUDENT VIEW — browse + apply
-// ─────────────────────────────────────────────────────────────
+// 
+// STUDENT VIEW  browse + apply
+// 
 const StudentJobsView: React.FC = () => {
   const [jobs, setJobs] = useState<JobPosting[]>([])
   const [searchTerm, setSearchTerm] = useState('')
@@ -41,9 +41,9 @@ const StudentJobsView: React.FC = () => {
     try {
       await jobsApi.applyJob(jobId, { cover_note: 'Applied via HireArchy Portal' })
       setAppliedIds(new Set([...appliedIds, jobId]))
-      showToast('✅ Application submitted successfully!')
+      showToast(' Application submitted successfully!')
     } catch (err: any) {
-      showToast('❌ ' + (err.response?.data?.detail || 'Application failed.'))
+      showToast(' ' + (err.response?.data?.detail || 'Application failed.'))
     } finally { setApplyingJobId(null) }
   }
 
@@ -80,10 +80,10 @@ const StudentJobsView: React.FC = () => {
         <select className="input-field" style={{ width: '180px' }} value={filterCgpa}
           onChange={(e) => setFilterCgpa(parseFloat(e.target.value))}>
           <option value={0}>All CGPA Cutoffs</option>
-          <option value={7.0}>Min CGPA ≤ 7.0</option>
-          <option value={7.5}>Min CGPA ≤ 7.5</option>
-          <option value={8.0}>Min CGPA ≤ 8.0</option>
-          <option value={8.5}>Min CGPA ≤ 8.5</option>
+          <option value={7.0}>Min CGPA  7.0</option>
+          <option value={7.5}>Min CGPA  7.5</option>
+          <option value={8.0}>Min CGPA  8.0</option>
+          <option value={8.5}>Min CGPA  8.5</option>
         </select>
       </div>
 
@@ -101,9 +101,9 @@ const StudentJobsView: React.FC = () => {
                 </div>
                 <div style={{ display: 'flex', gap: '1.25rem', fontSize: '0.85rem', color: 'var(--text-secondary)', marginBottom: '1rem', flexWrap: 'wrap' }}>
                   <span style={{ display: 'flex', alignItems: 'center', gap: '0.35rem' }}><MapPin style={{ width: '14px', height: '14px' }} />{job.location}</span>
-                  <span>• 💰 {job.salary}</span>
-                  <span>• Min CGPA: <strong>{job.min_cgpa}</strong></span>
-                  <span>• Backlogs: ≤{job.max_backlogs}</span>
+                  <span>*  {job.salary}</span>
+                  <span>* Min CGPA: <strong>{job.min_cgpa}</strong></span>
+                  <span>* Backlogs: {job.max_backlogs}</span>
                 </div>
                 <p style={{ fontSize: '0.88rem', color: 'var(--text-secondary)', lineHeight: 1.55, marginBottom: '1rem' }}>{job.description}</p>
                 <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
@@ -120,7 +120,7 @@ const StudentJobsView: React.FC = () => {
                   <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.35rem 0.85rem', borderRadius: '9999px', backgroundColor: matchScore >= 75 ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.15)', color: matchScore >= 75 ? '#10B981' : '#F59E0B', fontWeight: 700, fontSize: '0.82rem' }}>
                     <Sparkles style={{ width: '13px', height: '13px' }} />{matchScore}% Match
                   </div>
-                  <p style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>{matchScore >= 80 ? 'High Candidate Fit ✓' : 'Skill Gaps Present'}</p>
+                  <p style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '0.3rem' }}>{matchScore >= 80 ? 'High Candidate Fit v' : 'Skill Gaps Present'}</p>
                 </div>
                 {isApplied ? (
                   <button disabled style={{ padding: '0.65rem 1.25rem', borderRadius: '8px', backgroundColor: 'rgba(16,185,129,0.15)', border: '1px solid #10B981', color: '#10B981', fontWeight: 600, fontSize: '0.88rem', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
@@ -131,7 +131,7 @@ const StudentJobsView: React.FC = () => {
                     onClick={() => handleApply(job.id)}
                     disabled={applyingJobId === job.id}
                     style={{ padding: '0.65rem 1.25rem', fontSize: '0.88rem' }}>
-                    {applyingJobId === job.id ? 'Applying…' : 'Apply Now →'}
+                    {applyingJobId === job.id ? 'Applying...' : 'Apply Now →'}
                   </button>
                 )}
               </div>
@@ -149,9 +149,9 @@ const StudentJobsView: React.FC = () => {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-// TPO VIEW — manage drives, publish notices, student pool
-// ─────────────────────────────────────────────────────────────
+// 
+// TPO VIEW  manage drives, publish notices, student pool
+// 
 
 interface NoticeItem { id: string; title: string; body: string; date: string; type: 'DRIVE' | 'GENERAL' | 'URGENT' }
 
@@ -173,9 +173,9 @@ const TPOJobsView: React.FC = () => {
   ])
 
   const [notices, setNotices] = useState<NoticeItem[]>([
-    { id: 'n1', title: 'Google Drive – Shortlist Released', body: 'Students with DSA: EXPERT cleared Round 1. Interview scheduled for Sep 5.', date: '2026-08-28', type: 'DRIVE' },
+    { id: 'n1', title: 'Google Drive  Shortlist Released', body: 'Students with DSA: EXPERT cleared Round 1. Interview scheduled for Sep 5.', date: '2026-08-28', type: 'DRIVE' },
     { id: 'n2', title: 'NOC Submission Deadline', body: 'All students with off-campus offers must submit NOC by Aug 31, 2026.', date: '2026-08-25', type: 'URGENT' },
-    { id: 'n3', title: 'Pre-Placement Talk – Amazon', body: 'Amazon PPT on Sep 2 at 10 AM in Seminar Hall B. Attendance mandatory.', date: '2026-08-20', type: 'GENERAL' },
+    { id: 'n3', title: 'Pre-Placement Talk  Amazon', body: 'Amazon PPT on Sep 2 at 10 AM in Seminar Hall B. Attendance mandatory.', date: '2026-08-20', type: 'GENERAL' },
   ])
 
   const [newJob, setNewJob] = useState({ title: '', company: '', location: 'Bangalore, India', salary: '24 - 36 LPA', description: '', min_cgpa: 7.5, max_backlogs: 0, required_skill_matrix: { DSA: 'INTERMEDIATE' }, eligible_branches: ['Computer Science', 'Information Technology'], passing_years: [2025, 2026], is_mentorship_program: false })
@@ -194,8 +194,8 @@ const TPOJobsView: React.FC = () => {
       await jobsApi.createJob(newJob)
       setShowPostModal(false)
       await load()
-      showToast('✅ Placement drive published successfully!')
-    } catch { showToast('❌ Failed to publish drive.') }
+      showToast(' Placement drive published successfully!')
+    } catch { showToast(' Failed to publish drive.') }
   }
 
   const handlePublishNotice = (e: React.FormEvent) => {
@@ -204,15 +204,15 @@ const TPOJobsView: React.FC = () => {
     setNotices([notice, ...notices])
     setShowNoticeModal(false)
     setNewNotice({ title: '', body: '', type: 'GENERAL' })
-    showToast('✅ Notice published to all students!')
+    showToast(' Notice published to all students!')
   }
 
-  const deleteNotice = (id: string) => { setNotices(notices.filter((n) => n.id !== id)); showToast('🗑️ Notice removed.') }
+  const deleteNotice = (id: string) => { setNotices(notices.filter((n) => n.id !== id)); showToast(' Notice removed.') }
 
   const NOTICE_COLORS: Record<string, { color: string; bg: string; label: string }> = {
-    DRIVE: { color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)', label: '🏢 Drive' },
-    URGENT: { color: '#EF4444', bg: 'rgba(239,68,68,0.12)', label: '🚨 Urgent' },
-    GENERAL: { color: '#06B6D4', bg: 'rgba(6,182,212,0.12)', label: '📢 General' },
+    DRIVE: { color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)', label: ' Drive' },
+    URGENT: { color: '#EF4444', bg: 'rgba(239,68,68,0.12)', label: ' Urgent' },
+    GENERAL: { color: '#06B6D4', bg: 'rgba(6,182,212,0.12)', label: ' General' },
   }
 
   const nocColor = (s: string | null) => s === 'APPROVED' ? '#10B981' : s === 'PENDING' ? '#F59E0B' : 'var(--text-secondary)'
@@ -277,7 +277,7 @@ const TPOJobsView: React.FC = () => {
         ))}
       </div>
 
-      {/* ── TAB: DRIVES ── */}
+      {/*  TAB: DRIVES  */}
       {activeTab === 'drives' && (
         <div style={{ display: 'grid', gap: '1rem' }}>
           {jobs.length === 0 && (
@@ -297,9 +297,9 @@ const TPOJobsView: React.FC = () => {
                 </div>
                 <div style={{ display: 'flex', gap: '1rem', fontSize: '0.82rem', color: 'var(--text-secondary)', flexWrap: 'wrap' }}>
                   <span><MapPin style={{ width: '13px', height: '13px', display: 'inline', verticalAlign: 'middle' }} /> {job.location}</span>
-                  <span>💰 {job.salary}</span>
+                  <span> {job.salary}</span>
                   <span>Min CGPA: {job.min_cgpa}</span>
-                  <span>Backlogs: ≤{job.max_backlogs}</span>
+                  <span>Backlogs: {job.max_backlogs}</span>
                 </div>
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', marginTop: '0.6rem' }}>
                   {Object.entries(job.required_skill_matrix || {}).map(([skill, lvl]) => (
@@ -320,7 +320,7 @@ const TPOJobsView: React.FC = () => {
         </div>
       )}
 
-      {/* ── TAB: NOTICES ── */}
+      {/*  TAB: NOTICES  */}
       {activeTab === 'notices' && (
         <div style={{ display: 'grid', gap: '1rem' }}>
           <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '0.25rem' }}>
@@ -355,13 +355,13 @@ const TPOJobsView: React.FC = () => {
         </div>
       )}
 
-      {/* ── TAB: STUDENTS (TNP DATA) ── */}
+      {/*  TAB: STUDENTS (TNP DATA)  */}
       {activeTab === 'students' && (
         <div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
             <div style={{ position: 'relative', flex: 1, maxWidth: '320px' }}>
               <Search style={{ position: 'absolute', left: '10px', top: '50%', transform: 'translateY(-50%)', width: '15px', height: '15px', color: 'var(--text-secondary)' }} />
-              <input type="text" className="input-field" style={{ paddingLeft: '34px', fontSize: '0.88rem' }} placeholder="Search students…" />
+              <input type="text" className="input-field" style={{ paddingLeft: '34px', fontSize: '0.88rem' }} placeholder="Search students" />
             </div>
             <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
               {students.filter(s => s.placed).length} placed / {students.length} total
@@ -405,7 +405,7 @@ const TPOJobsView: React.FC = () => {
                     <td style={{ padding: '1rem' }}>
                       {s.placed
                         ? <span style={{ color: '#10B981', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.3rem' }}><CheckCircle2 style={{ width: '14px', height: '14px' }} /> Yes</span>
-                        : <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>—</span>}
+                        : <span style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}></span>}
                     </td>
                     <td style={{ padding: '1rem' }}>
                       <button className="btn-secondary" style={{ fontSize: '0.75rem', padding: '0.3rem 0.65rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
@@ -420,12 +420,12 @@ const TPOJobsView: React.FC = () => {
         </div>
       )}
 
-      {/* ── MODAL: Publish Drive ── */}
+      {/*  MODAL: Publish Drive  */}
       {showPostModal && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
           <div className="card-surface" style={{ width: '100%', maxWidth: '600px', padding: '2rem', borderRadius: '16px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}>📢 Publish Placement Drive</h2>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}> Publish Placement Drive</h2>
               <button type="button" onClick={() => setShowPostModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X style={{ width: '20px', height: '20px' }} /></button>
             </div>
             <form onSubmit={handleCreateDrive}>
@@ -439,22 +439,22 @@ const TPOJobsView: React.FC = () => {
                   <div><label className="label">Salary / CTC</label><input type="text" className="input-field" value={newJob.salary} onChange={(e) => setNewJob({ ...newJob, salary: e.target.value })} required /></div>
                   <div><label className="label">Min CGPA Cutoff</label><input type="number" step="0.1" min="0" max="10" className="input-field" value={newJob.min_cgpa} onChange={(e) => setNewJob({ ...newJob, min_cgpa: parseFloat(e.target.value) || 0 })} required /></div>
                 </div>
-                <div><label className="label">Drive Description / JD</label><textarea className="input-field" rows={4} value={newJob.description} onChange={(e) => setNewJob({ ...newJob, description: e.target.value })} placeholder="Key responsibilities, tech stack, expectations…" required /></div>
+                <div><label className="label">Drive Description / JD</label><textarea className="input-field" rows={4} value={newJob.description} onChange={(e) => setNewJob({ ...newJob, description: e.target.value })} placeholder="Key responsibilities, tech stack, expectations" required /></div>
               </div>
               <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', marginTop: '1.5rem', fontSize: '1rem' }}>
-                🚀 Publish Drive
+                 Publish Drive
               </button>
             </form>
           </div>
         </div>
       )}
 
-      {/* ── MODAL: Publish Notice ── */}
+      {/*  MODAL: Publish Notice  */}
       {showNoticeModal && (
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
           <div className="card-surface" style={{ width: '100%', maxWidth: '500px', padding: '2rem', borderRadius: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}>📣 Publish Notice</h2>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}> Publish Notice</h2>
               <button type="button" onClick={() => setShowNoticeModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}><X style={{ width: '20px', height: '20px' }} /></button>
             </div>
             <form onSubmit={handlePublishNotice}>
@@ -462,16 +462,16 @@ const TPOJobsView: React.FC = () => {
                 <div>
                   <label className="label">Notice Type</label>
                   <select className="input-field" value={newNotice.type} onChange={(e) => setNewNotice({ ...newNotice, type: e.target.value as any })}>
-                    <option value="GENERAL">📢 General Announcement</option>
-                    <option value="DRIVE">🏢 Drive Update</option>
-                    <option value="URGENT">🚨 Urgent Notice</option>
+                    <option value="GENERAL"> General Announcement</option>
+                    <option value="DRIVE"> Drive Update</option>
+                    <option value="URGENT"> Urgent Notice</option>
                   </select>
                 </div>
-                <div><label className="label">Title</label><input type="text" className="input-field" value={newNotice.title} onChange={(e) => setNewNotice({ ...newNotice, title: e.target.value })} placeholder="e.g. Shortlist Released – Round 2" required /></div>
-                <div><label className="label">Message</label><textarea className="input-field" rows={4} value={newNotice.body} onChange={(e) => setNewNotice({ ...newNotice, body: e.target.value })} placeholder="Write the full announcement details here…" required /></div>
+                <div><label className="label">Title</label><input type="text" className="input-field" value={newNotice.title} onChange={(e) => setNewNotice({ ...newNotice, title: e.target.value })} placeholder="e.g. Shortlist Released  Round 2" required /></div>
+                <div><label className="label">Message</label><textarea className="input-field" rows={4} value={newNotice.body} onChange={(e) => setNewNotice({ ...newNotice, body: e.target.value })} placeholder="Write the full announcement details here" required /></div>
               </div>
               <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', marginTop: '1.25rem' }}>
-                📣 Publish to All Students
+                 Publish to All Students
               </button>
             </form>
           </div>
@@ -481,9 +481,9 @@ const TPOJobsView: React.FC = () => {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
-// COMPANY VIEW — post drives, see applicants
-// ─────────────────────────────────────────────────────────────
+// 
+// COMPANY VIEW  post drives, see applicants
+// 
 const CompanyJobsView: React.FC = () => {
   const { user } = useAuthStore()
   const [jobs, setJobs] = useState<JobPosting[]>([])
@@ -497,8 +497,8 @@ const CompanyJobsView: React.FC = () => {
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault()
-    try { await jobsApi.createJob(newJob); setShowPostModal(false); await load(); showToast('✅ Job drive posted!') }
-    catch { showToast('❌ Failed to post drive.') }
+    try { await jobsApi.createJob(newJob); setShowPostModal(false); await load(); showToast(' Job drive posted!') }
+    catch { showToast(' Failed to post drive.') }
   }
 
   return (
@@ -524,7 +524,7 @@ const CompanyJobsView: React.FC = () => {
                 <h3 style={{ fontSize: '1.1rem', fontWeight: 700 }}>{job.title}</h3>
                 <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>ACTIVE</span>
               </div>
-              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{job.location} · {job.salary} · Min CGPA {job.min_cgpa}</p>
+              <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>{job.location} . {job.salary} . Min CGPA {job.min_cgpa}</p>
             </div>
             <button className="btn-secondary" style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.82rem' }}>
               <Eye style={{ width: '14px', height: '14px' }} /> View Applicants
@@ -558,9 +558,9 @@ const CompanyJobsView: React.FC = () => {
                   <div><label className="label">CTC / Salary</label><input type="text" className="input-field" value={newJob.salary} onChange={(e) => setNewJob({ ...newJob, salary: e.target.value })} required /></div>
                   <div><label className="label">Min CGPA</label><input type="number" step="0.1" className="input-field" value={newJob.min_cgpa} onChange={(e) => setNewJob({ ...newJob, min_cgpa: parseFloat(e.target.value) })} required /></div>
                 </div>
-                <div><label className="label">Job Description</label><textarea className="input-field" rows={4} value={newJob.description} onChange={(e) => setNewJob({ ...newJob, description: e.target.value })} required placeholder="Describe the role…" /></div>
+                <div><label className="label">Job Description</label><textarea className="input-field" rows={4} value={newJob.description} onChange={(e) => setNewJob({ ...newJob, description: e.target.value })} required placeholder="Describe the role" /></div>
               </div>
-              <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', marginTop: '1.25rem' }}>🚀 Publish Drive</button>
+              <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', marginTop: '1.25rem' }}> Publish Drive</button>
             </form>
           </div>
         </div>
@@ -571,9 +571,9 @@ const CompanyJobsView: React.FC = () => {
 
 import CollaborationsPage from './CollaborationsPage'
 
-// ─────────────────────────────────────────────────────────────
+// 
 // ROUTER
-// ─────────────────────────────────────────────────────────────
+// 
 const JobsPage: React.FC = () => {
   const { user } = useAuthStore()
   if (user?.role === 'TPO') return <TPOJobsView />

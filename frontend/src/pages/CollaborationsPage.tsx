@@ -51,8 +51,8 @@ const INITIAL_OPENINGS: CollaborationOpening[] = [
     title: 'SERB-DST Funded In-House Research Assistantship',
     category: 'INHOUSE_INTERNSHIP',
     domain: 'Deep Learning & Multimodal LLMs',
-    stipendOrFunding: '₹18,000 / month',
-    eligibility: 'CGPA ≥ 8.5, Python & ML: EXPERT, 2nd-4th Year',
+    stipendOrFunding: 'Rs.18,000 / month',
+    eligibility: 'CGPA  8.5, Python & ML: EXPERT, 2nd-4th Year',
     description: '6-month funded research internship in our AI lab working on Indian Language Speech-to-Text architectures. Certificate + Letter of Recommendation provided.',
     deadline: 'Oct 05, 2026',
     applicantCount: 14,
@@ -64,7 +64,7 @@ const INITIAL_OPENINGS: CollaborationOpening[] = [
     title: 'Smart Campus Micro-Grid Optimization using Reinforcement Learning',
     category: 'FUNDED_PROJECT',
     domain: 'IoT & CleanTech',
-    stipendOrFunding: '₹12,000 / month + Lab Equipment',
+    stipendOrFunding: 'Rs.12,000 / month + Lab Equipment',
     eligibility: 'Electrical / CSE / ECE students with IoT/Robotics badge',
     description: 'Industry-sponsored capstone project with Schneider Electric. Selected students will deploy physical sensors across college campus buildings.',
     deadline: 'Sep 18, 2026',
@@ -88,10 +88,10 @@ const INITIAL_OPENINGS: CollaborationOpening[] = [
 ]
 
 const CATEGORY_TAGS: Record<string, { label: string; color: string; bg: string }> = {
-  RESEARCH_PAPER: { label: '📄 Research Paper', color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)' },
-  FUNDED_PROJECT: { label: '💰 Funded Project', color: '#10B981', bg: 'rgba(16,185,129,0.12)' },
-  INHOUSE_INTERNSHIP: { label: '🔬 In-House Internship', color: '#F59E0B', bg: 'rgba(245,158,11,0.12)' },
-  PHD_SUPERVISION: { label: '🎓 PhD / Thesis', color: '#06B6D4', bg: 'rgba(6,182,212,0.12)' },
+  RESEARCH_PAPER: { label: ' Research Paper', color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)' },
+  FUNDED_PROJECT: { label: ' Funded Project', color: '#10B981', bg: 'rgba(16,185,129,0.12)' },
+  INHOUSE_INTERNSHIP: { label: ' In-House Internship', color: '#F59E0B', bg: 'rgba(245,158,11,0.12)' },
+  PHD_SUPERVISION: { label: ' PhD / Thesis', color: '#06B6D4', bg: 'rgba(6,182,212,0.12)' },
 }
 
 const CollaborationsPage: React.FC = () => {
@@ -143,7 +143,7 @@ const CollaborationsPage: React.FC = () => {
       description: '',
       deadline: '',
     })
-    showToast('✅ Collaboration opening published successfully!')
+    showToast(' Collaboration opening published successfully!')
   }
 
   const filtered = openings.filter(o => {
@@ -221,10 +221,10 @@ const CollaborationsPage: React.FC = () => {
           onChange={(e) => setFilterCategory(e.target.value)}
         >
           <option value="ALL">All Categories</option>
-          <option value="RESEARCH_PAPER">📄 Research Papers</option>
-          <option value="INHOUSE_INTERNSHIP">🔬 In-House Internships</option>
-          <option value="FUNDED_PROJECT">💰 Funded Projects</option>
-          <option value="PHD_SUPERVISION">🎓 PhD / Thesis Supervision</option>
+          <option value="RESEARCH_PAPER"> Research Papers</option>
+          <option value="INHOUSE_INTERNSHIP"> In-House Internships</option>
+          <option value="FUNDED_PROJECT"> Funded Projects</option>
+          <option value="PHD_SUPERVISION"> PhD / Thesis Supervision</option>
         </select>
       </div>
 
@@ -253,7 +253,7 @@ const CollaborationsPage: React.FC = () => {
                     {cat.label}
                   </span>
                   <span style={{ fontSize: '0.8rem', color: '#F59E0B', fontWeight: 600 }}>
-                    🔬 {opening.domain}
+                     {opening.domain}
                   </span>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
                     Posted {opening.postedDate}
@@ -269,9 +269,9 @@ const CollaborationsPage: React.FC = () => {
                 </p>
 
                 <div style={{ display: 'flex', gap: '1.5rem', fontSize: '0.82rem', flexWrap: 'wrap', color: 'var(--text-secondary)' }}>
-                  <span>💵 Grant/Stipend: <strong style={{ color: '#10B981' }}>{opening.stipendOrFunding}</strong></span>
-                  <span>🎯 Eligibility: <strong style={{ color: 'var(--text-primary)' }}>{opening.eligibility}</strong></span>
-                  <span>⏰ Deadline: <strong style={{ color: '#EF4444' }}>{opening.deadline}</strong></span>
+                  <span> Grant/Stipend: <strong style={{ color: '#10B981' }}>{opening.stipendOrFunding}</strong></span>
+                  <span> Eligibility: <strong style={{ color: 'var(--text-primary)' }}>{opening.eligibility}</strong></span>
+                  <span> Deadline: <strong style={{ color: '#EF4444' }}>{opening.deadline}</strong></span>
                 </div>
               </div>
 
@@ -288,7 +288,7 @@ const CollaborationsPage: React.FC = () => {
                   <button
                     className="btn-primary"
                     style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}
-                    onClick={() => showToast(`📋 Viewing ${opening.applicantCount} applicants for "${opening.title}"`)}
+                    onClick={() => showToast(` Viewing ${opening.applicantCount} applicants for "${opening.title}"`)}
                   >
                     View Applicants
                   </button>
@@ -297,7 +297,7 @@ const CollaborationsPage: React.FC = () => {
                     style={{ fontSize: '0.82rem', padding: '0.45rem 0.75rem' }}
                     onClick={() => {
                       setOpenings(openings.filter(o => o.id !== opening.id))
-                      showToast('🗑️ Opening closed.')
+                      showToast(' Opening closed.')
                     }}
                   >
                     Close
@@ -322,7 +322,7 @@ const CollaborationsPage: React.FC = () => {
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
           <div className="card-surface" style={{ width: '100%', maxWidth: '600px', padding: '2rem', borderRadius: '16px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}>🔬 Post Collaboration Opening</h2>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}> Post Collaboration Opening</h2>
               <button type="button" onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                 <X style={{ width: '20px', height: '20px' }} />
               </button>
@@ -350,10 +350,10 @@ const CollaborationsPage: React.FC = () => {
                       value={form.category}
                       onChange={(e) => setForm({ ...form, category: e.target.value as any })}
                     >
-                      <option value="RESEARCH_PAPER">📄 Research Paper Co-Authorship</option>
-                      <option value="INHOUSE_INTERNSHIP">🔬 In-House Student Internship</option>
-                      <option value="FUNDED_PROJECT">💰 Funded Research Project</option>
-                      <option value="PHD_SUPERVISION">🎓 PhD / Thesis Mentorship</option>
+                      <option value="RESEARCH_PAPER"> Research Paper Co-Authorship</option>
+                      <option value="INHOUSE_INTERNSHIP"> In-House Student Internship</option>
+                      <option value="FUNDED_PROJECT"> Funded Research Project</option>
+                      <option value="PHD_SUPERVISION"> PhD / Thesis Mentorship</option>
                     </select>
                   </div>
                   <div>
@@ -377,7 +377,7 @@ const CollaborationsPage: React.FC = () => {
                       className="input-field"
                       value={form.stipendOrFunding}
                       onChange={(e) => setForm({ ...form, stipendOrFunding: e.target.value })}
-                      placeholder="e.g. ₹15,000/mo or Paper Fee Paid"
+                      placeholder="e.g. Rs.15,000/mo or Paper Fee Paid"
                       required
                     />
                   </div>
@@ -401,7 +401,7 @@ const CollaborationsPage: React.FC = () => {
                     className="input-field"
                     value={form.eligibility}
                     onChange={(e) => setForm({ ...form, eligibility: e.target.value })}
-                    placeholder="e.g. 3rd/4th Year, CGPA ≥ 8.0, Python: EXPERT"
+                    placeholder="e.g. 3rd/4th Year, CGPA  8.0, Python: EXPERT"
                     required
                   />
                 </div>
@@ -420,7 +420,7 @@ const CollaborationsPage: React.FC = () => {
               </div>
 
               <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', marginTop: '1.25rem', fontSize: '1rem' }}>
-                🚀 Publish Collaboration Opening
+                 Publish Collaboration Opening
               </button>
             </form>
           </div>

@@ -65,10 +65,10 @@ const INITIAL_TESTIMONIALS: FacultyTestimonial[] = [
 ]
 
 const TYPE_TAGS: Record<string, { label: string; color: string; bg: string }> = {
-  LETTER_OF_RECOMMENDATION: { label: '📜 Official Letter of Recommendation (LOR)', color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)' },
-  RESEARCH_COMMENDATION: { label: '🔬 Research Commendation', color: '#06B6D4', bg: 'rgba(6,182,212,0.12)' },
-  PROJECT_ENDORSEMENT: { label: '⭐ Capstone Project Endorsement', color: '#10B981', bg: 'rgba(16,185,129,0.12)' },
-  COURSE_TESTIMONIAL: { label: '📚 Academic Course Testimonial', color: '#F59E0B', bg: 'rgba(245,158,11,0.12)' },
+  LETTER_OF_RECOMMENDATION: { label: ' Official Letter of Recommendation (LOR)', color: '#8B5CF6', bg: 'rgba(139,92,246,0.12)' },
+  RESEARCH_COMMENDATION: { label: ' Research Commendation', color: '#06B6D4', bg: 'rgba(6,182,212,0.12)' },
+  PROJECT_ENDORSEMENT: { label: '* Capstone Project Endorsement', color: '#10B981', bg: 'rgba(16,185,129,0.12)' },
+  COURSE_TESTIMONIAL: { label: ' Academic Course Testimonial', color: '#F59E0B', bg: 'rgba(245,158,11,0.12)' },
 }
 
 const TestimonialsPage: React.FC = () => {
@@ -115,7 +115,7 @@ const TestimonialsPage: React.FC = () => {
       skills: '',
       content: '',
     })
-    showToast('✅ Faculty testimonial / endorsement signed & published!')
+    showToast(' Faculty testimonial / endorsement signed & published!')
   }
 
   const filtered = testimonials.filter(t =>
@@ -199,7 +199,7 @@ const TestimonialsPage: React.FC = () => {
                     {item.studentName}
                   </h3>
                   <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                    ID: {item.studentId} · {item.branch}
+                    ID: {item.studentId} . {item.branch}
                   </p>
                 </div>
 
@@ -219,7 +219,7 @@ const TestimonialsPage: React.FC = () => {
                 <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                   {item.skillsMentioned.map((skill) => (
                     <span key={skill} style={{ fontSize: '0.72rem', padding: '0.2rem 0.55rem', borderRadius: '6px', backgroundColor: 'rgba(139,92,246,0.12)', color: '#8B5CF6', fontWeight: 600 }}>
-                      ✓ {skill}
+                      v {skill}
                     </span>
                   ))}
                 </div>
@@ -228,14 +228,14 @@ const TestimonialsPage: React.FC = () => {
                   <button
                     className="btn-secondary"
                     style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
-                    onClick={() => showToast(`🔗 Copied shareable digital certificate link for ${item.studentName}`)}
+                    onClick={() => showToast(` Copied shareable digital certificate link for ${item.studentName}`)}
                   >
                     Copy Link
                   </button>
                   <button
                     className="btn-primary"
                     style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
-                    onClick={() => showToast(`📄 PDF Letter generated for ${item.studentName}`)}
+                    onClick={() => showToast(` PDF Letter generated for ${item.studentName}`)}
                   >
                     Download PDF
                   </button>
@@ -251,7 +251,7 @@ const TestimonialsPage: React.FC = () => {
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 100, padding: '1rem' }}>
           <div className="card-surface" style={{ width: '100%', maxWidth: '600px', padding: '2rem', borderRadius: '16px', maxHeight: '90vh', overflowY: 'auto' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
-              <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}>✍️ Issue Student Endorsement / LOR</h2>
+              <h2 style={{ fontSize: '1.4rem', fontWeight: 700 }}> Issue Student Endorsement / LOR</h2>
               <button type="button" onClick={() => setShowModal(false)} style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer' }}>
                 <X style={{ width: '20px', height: '20px' }} />
               </button>
@@ -291,10 +291,10 @@ const TestimonialsPage: React.FC = () => {
                       value={form.type}
                       onChange={(e) => setForm({ ...form, type: e.target.value as any })}
                     >
-                      <option value="LETTER_OF_RECOMMENDATION">📜 Official Letter of Recommendation (LOR)</option>
-                      <option value="RESEARCH_COMMENDATION">🔬 Research Commendation</option>
-                      <option value="PROJECT_ENDORSEMENT">⭐ Capstone Project Endorsement</option>
-                      <option value="COURSE_TESTIMONIAL">📚 Academic Course Testimonial</option>
+                      <option value="LETTER_OF_RECOMMENDATION"> Official Letter of Recommendation (LOR)</option>
+                      <option value="RESEARCH_COMMENDATION"> Research Commendation</option>
+                      <option value="PROJECT_ENDORSEMENT">* Capstone Project Endorsement</option>
+                      <option value="COURSE_TESTIMONIAL"> Academic Course Testimonial</option>
                     </select>
                   </div>
                   <div>
@@ -335,7 +335,7 @@ const TestimonialsPage: React.FC = () => {
               </div>
 
               <button type="submit" className="btn-primary" style={{ width: '100%', padding: '0.85rem', marginTop: '1.25rem', fontSize: '1rem' }}>
-                🔏 Digitally Sign & Issue Endorsement
+                 Digitally Sign & Issue Endorsement
               </button>
             </form>
           </div>

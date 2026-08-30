@@ -26,9 +26,9 @@ interface StudentProfilePageProps {
 }
 
 const TIER_CONFIG: Record<SkillLevel, { color: string; bg: string; border: string; label: string; icon: string }> = {
-  EXPERT: { color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.15)', border: 'rgba(245, 158, 11, 0.4)', label: 'Expert Verified (85%+)', icon: '?' },
-  INTERMEDIATE: { color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.15)', border: 'rgba(139, 92, 246, 0.4)', label: 'Intermediate (70-84%)', icon: '??' },
-  BEGINNER: { color: '#10B981', bg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.4)', label: 'Beginner (50-69%)', icon: '??' }
+  EXPERT: { color: '#F59E0B', bg: 'rgba(245, 158, 11, 0.15)', border: 'rgba(245, 158, 11, 0.4)', label: 'Expert Verified (85%+)', icon: 'Star' },
+  INTERMEDIATE: { color: '#8B5CF6', bg: 'rgba(139, 92, 246, 0.15)', border: 'rgba(139, 92, 246, 0.4)', label: 'Intermediate (70-84%)', icon: 'Check' },
+  BEGINNER: { color: '#10B981', bg: 'rgba(16, 185, 129, 0.15)', border: 'rgba(16, 185, 129, 0.4)', label: 'Beginner (50-69%)', icon: 'Check' }
 }
 
 const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ onNavigateToTest }) => {
@@ -78,7 +78,7 @@ const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ onNavigateToTes
       const updated = await studentApi.updateMyAttributes({
         ...formData,
         verified_skill_matrix: studentAttributes?.verified_skill_matrix || {},
-        cp_hackerrank_badges: studentAttributes?.cp_hackerrank_badges || ['5? Problem Solving', '5? Python'],
+        cp_hackerrank_badges: studentAttributes?.cp_hackerrank_badges || ['5-Star Problem Solving', '5-Star Python'],
       })
       setStudentAttributes(updated)
       setIsEditing(false)
@@ -181,7 +181,7 @@ const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ onNavigateToTes
             <p style={{ color: 'var(--text-secondary)', fontSize: '0.95rem' }}>{user?.email}</p>
             <div style={{ display: 'flex', gap: '0.75rem', marginTop: '0.5rem', flexWrap: 'wrap' }}>
               <span style={{ fontSize: '0.8rem', padding: '0.2rem 0.6rem', borderRadius: '4px', backgroundColor: 'rgba(139, 92, 246, 0.15)', color: 'var(--accent-primary)', fontWeight: 600 }}>
-                {studentAttributes?.branch || 'Computer Science'} • Batch {studentAttributes?.passing_year || 2025}
+                {studentAttributes?.branch || 'Computer Science'}  Batch {studentAttributes?.passing_year || 2025}
               </span>
               <span style={{ fontSize: '0.8rem', padding: '0.2rem 0.6rem', borderRadius: '4px', backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#10B981', fontWeight: 600 }}>
                 CGPA: {studentAttributes?.cgpa ?? 8.9} / 10.0
@@ -349,7 +349,7 @@ const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ onNavigateToTes
                 Codeforces: <strong style={{ color: '#F59E0B' }}>{studentAttributes?.cp_codeforces_rank || 'Specialist'}</strong>
               </p>
               <div style={{ display: 'flex', gap: '0.35rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
-                {(studentAttributes?.cp_hackerrank_badges || ['5? Problem Solving', '5? Python']).map((badge) => (
+                {(studentAttributes?.cp_hackerrank_badges || ['5-Star Problem Solving', '5-Star Python']).map((badge) => (
                   <span key={badge} style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: '4px', backgroundColor: 'rgba(6, 182, 212, 0.15)', color: '#06B6D4' }}>
                     {badge}
                   </span>

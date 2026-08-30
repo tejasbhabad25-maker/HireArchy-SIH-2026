@@ -19,7 +19,7 @@ export const ROLE_THEME_MAP: Record<UserRole, ThemeName> = {
 export const ROLE_PALETTE_INFO: Record<UserRole, { name: string; primary: string; secondary: string; label: string }> = {
   STUDENT: { name: 'Royal Purple', primary: '#8B5CF6', secondary: '#EC4899', label: 'Student Talent Theme' },
   TPO: { name: 'Cyber Cyan', primary: '#06B6D4', secondary: '#3B82F6', label: 'TPO Command Theme' },
-  COMPANY: { name: 'Precision Emerald', primary: '#10B981', secondary: '#059669', label: 'Recruiter Pro Theme' },
+  COMPANY: { name: 'Recruiter Cyan', primary: '#06B6D4', secondary: '#0891B2', label: 'Recruiter Pro Theme' },
   ACADEMICIAN: { name: 'Solar Amber', primary: '#F59E0B', secondary: '#D97706', label: 'Faculty Research Theme' },
 }
 

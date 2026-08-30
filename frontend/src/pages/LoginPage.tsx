@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { useAuthStore } from '../stores/authStore'
 import { useThemeStore } from '../stores/themeStore'
 import { UserRole } from '../types'
-import { GraduationCap, Building2, Briefcase, Award, ShieldCheck, ArrowRight, Sparkles, CheckCircle2 } from 'lucide-react'
+import { GraduationCap, Building2, Briefcase, Award, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react'
 
 interface LoginPageProps {
   onLoginSuccess?: () => void
@@ -99,43 +99,29 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
   }
 
   return (
-    <div style={{
-      minHeight: '100vh',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'center',
-      backgroundColor: 'var(--bg-base)',
-      padding: '2rem 1rem'
-    }}>
-      <div style={{
-        width: '100%',
-        maxWidth: '1080px',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
-        gap: '2.5rem',
-        alignItems: 'center'
-      }}>
+    <div className="min-h-screen flex items-center justify-center bg-bg-base px-4 py-8">
+      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
         {/* Left Side: Overview & Quick Demo Login */}
-        <div>
-          <div style={{ marginBottom: '1.5rem' }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.85rem', borderRadius: '9999px', backgroundColor: 'rgba(139, 92, 246, 0.15)', border: '1px solid rgba(139, 92, 246, 0.3)', color: 'var(--accent-primary)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '1rem' }}>
-              <Sparkles style={{ width: '15px', height: '15px' }} />
+        <div className="space-y-6">
+          <div className="space-y-4">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-accent-primary/10 border border-accent-primary/20 text-accent-primary text-xs font-bold font-mono tracking-wide">
+              <Sparkles className="h-4 w-4" />
               Unified Academia-Industry Intelligence
             </div>
-            <h1 style={{ fontSize: '2.75rem', fontWeight: '800', lineHeight: 1.15, marginBottom: '0.75rem' }}>
+            <h1 className="text-4xl md:text-5xl font-black tracking-tight font-heading leading-none text-white">
               <span className="accent-text">Hire</span>
               <span>Archy</span> 2.0
             </h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', lineHeight: 1.6 }}>
+            <p className="text-text-secondary text-sm md:text-base leading-relaxed">
               Precision Skill Verification, Automated NOC Digital Signatures, and Real-Time Placement Matching.
             </p>
           </div>
 
-          <div style={{ marginBottom: '1.5rem' }}>
-            <p style={{ fontSize: '0.875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
-              ? 1-Click Instant Demo Access
+          <div className="space-y-3">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-text-secondary font-mono">
+              [Demo] 1-Click Instant Demo Access
             </p>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+            <div className="flex flex-col gap-3">
               {DEMO_ACCOUNTS.map((acc) => {
                 const IconComponent = acc.icon
                 return (
@@ -143,54 +129,32 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                     key={acc.role}
                     type="button"
                     onClick={() => handleQuickDemoLogin(acc)}
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'space-between',
-                      padding: '0.85rem 1.15rem',
-                      borderRadius: '10px',
-                      backgroundColor: 'var(--bg-surface)',
-                      border: '1px solid var(--border-surface)',
-                      color: 'var(--text-primary)',
-                      textAlign: 'left',
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = acc.color
-                      e.currentTarget.style.transform = 'translateY(-2px)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--border-surface)'
-                      e.currentTarget.style.transform = 'translateY(0)'
-                    }}
+                    className="flex items-center justify-between p-4 rounded-xl bg-bg-surface border border-border-surface text-white text-left hover:scale-[1.01] hover:border-opacity-100 transition-all duration-200 cursor-pointer shadow-sm group"
+                    style={{ borderColor: `rgba(${acc.role === 'STUDENT' ? '139,92,246' : acc.role === 'TPO' ? '245,158,11' : acc.role === 'COMPANY' ? '6,182,212' : '16,185,129'}, 0.3)` }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
-                      <div style={{
-                        width: '38px',
-                        height: '38px',
-                        borderRadius: '8px',
-                        backgroundColor: `${acc.color}20`,
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        color: acc.color
-                      }}>
-                        <IconComponent style={{ width: '20px', height: '20px' }} />
+                    <div className="flex items-center gap-3">
+                      <div 
+                        className="h-10 w-10 rounded-lg flex items-center justify-center"
+                        style={{ backgroundColor: `${acc.color}15`, color: acc.color }}
+                      >
+                        <IconComponent className="h-5 w-5" />
                       </div>
                       <div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                          <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>{acc.name}</span>
-                          <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: '4px', backgroundColor: `${acc.color}25`, color: acc.color, fontWeight: 700 }}>
+                        <div className="flex items-center gap-2">
+                          <span className="font-semibold text-sm group-hover:text-accent-primary transition-colors">{acc.name}</span>
+                          <span 
+                            className="text-[10px] px-2 py-0.5 rounded font-bold font-mono"
+                            style={{ backgroundColor: `${acc.color}20`, color: acc.color }}
+                          >
                             {acc.role}
                           </span>
                         </div>
-                        <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                        <p className="text-xs text-text-secondary mt-0.5 leading-snug">
                           {acc.desc}
                         </p>
                       </div>
                     </div>
-                    <ArrowRight style={{ width: '16px', height: '16px', color: 'var(--text-secondary)' }} />
+                    <ArrowRight className="h-4 w-4 text-text-secondary group-hover:translate-x-1 transition-transform" />
                   </button>
                 )
               })}
@@ -199,67 +163,38 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
         </div>
 
         {/* Right Side: Auth Form */}
-        <div className="card-surface" style={{
-          padding: '2.5rem',
-          borderRadius: '16px',
-          border: '1px solid var(--border-surface)',
-          boxShadow: '0 20px 40px rgba(0,0,0,0.4)',
-        }}>
+        <div className="glass-card rounded-xl p-8 shadow-xl border border-border-surface max-w-md mx-auto w-full">
           {/* Tabs */}
-          <div style={{ display: 'flex', borderBottom: '1px solid var(--border-surface)', marginBottom: '1.75rem' }}>
+          <div className="flex border-b border-border-surface mb-6">
             <button
               type="button"
               onClick={() => setIsSignUp(false)}
-              style={{
-                flex: 1,
-                padding: '0.75rem',
-                fontWeight: 600,
-                backgroundColor: 'transparent',
-                border: 'none',
-                borderBottom: !isSignUp ? '2px solid var(--accent-primary)' : '2px solid transparent',
-                color: !isSignUp ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
+              className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all cursor-pointer bg-transparent border-transparent ${
+                !isSignUp ? 'text-accent-primary border-accent-primary' : 'text-text-secondary hover:text-white'
+              }`}
             >
               Sign In
             </button>
             <button
               type="button"
               onClick={() => setIsSignUp(true)}
-              style={{
-                flex: 1,
-                padding: '0.75rem',
-                fontWeight: 600,
-                backgroundColor: 'transparent',
-                border: 'none',
-                borderBottom: isSignUp ? '2px solid var(--accent-primary)' : '2px solid transparent',
-                color: isSignUp ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
+              className={`flex-1 pb-3 text-sm font-bold border-b-2 transition-all cursor-pointer bg-transparent border-transparent ${
+                isSignUp ? 'text-accent-primary border-accent-primary' : 'text-text-secondary hover:text-white'
+              }`}
             >
               Create Account
             </button>
           </div>
 
           {error && (
-            <div style={{
-              padding: '0.75rem 1rem',
-              backgroundColor: 'rgba(239, 68, 68, 0.15)',
-              border: '1px solid rgba(239, 68, 68, 0.3)',
-              borderRadius: '8px',
-              color: '#EF4444',
-              fontSize: '0.875rem',
-              marginBottom: '1.25rem'
-            }}>
+            <div className="p-3 mb-4 bg-error-red/10 border border-error-red/30 rounded-lg text-error-red text-sm">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleAuthSubmit}>
+          <form onSubmit={handleAuthSubmit} className="space-y-4">
             {isSignUp && (
-              <div style={{ marginBottom: '1rem' }}>
+              <div className="space-y-1">
                 <label className="label">Full Name</label>
                 <input
                   type="text"
@@ -272,7 +207,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               </div>
             )}
 
-            <div style={{ marginBottom: '1rem' }}>
+            <div className="space-y-1">
               <label className="label">Email Address</label>
               <input
                 type="email"
@@ -284,38 +219,33 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
               />
             </div>
 
-            <div style={{ marginBottom: '1rem' }}>
+            <div className="space-y-1">
               <label className="label">Password</label>
               <input
                 type="password"
                 className="input-field"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
+                placeholder="********"
                 required
               />
             </div>
 
             {isSignUp && (
               <>
-                <div style={{ marginBottom: '1rem' }}>
+                <div className="space-y-2">
                   <label className="label">Select Role</label>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.5rem' }}>
+                  <div className="grid grid-cols-2 gap-2">
                     {(['STUDENT', 'TPO', 'COMPANY', 'ACADEMICIAN'] as UserRole[]).map((r) => (
                       <button
                         key={r}
                         type="button"
                         onClick={() => setRole(r)}
-                        style={{
-                          padding: '0.65rem',
-                          borderRadius: '8px',
-                          border: role === r ? '2px solid var(--accent-primary)' : '1px solid var(--border-surface)',
-                          backgroundColor: role === r ? 'rgba(139, 92, 246, 0.12)' : 'var(--bg-base)',
-                          color: role === r ? 'var(--accent-primary)' : 'var(--text-secondary)',
-                          cursor: 'pointer',
-                          fontWeight: 600,
-                          fontSize: '0.85rem'
-                        }}
+                        className={`py-2 rounded-lg border text-xs font-bold font-mono transition-all cursor-pointer ${
+                          role === r 
+                            ? 'bg-accent-primary/10 border-accent-primary text-accent-primary' 
+                            : 'bg-bg-base border-border-surface text-text-secondary hover:bg-bg-surface hover:text-white'
+                        }`}
                       >
                         {r}
                       </button>
@@ -324,7 +254,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 </div>
 
                 {role === 'STUDENT' && (
-                  <div style={{ marginBottom: '1rem' }}>
+                  <div className="space-y-1">
                     <label className="label">Branch / Department</label>
                     <select
                       className="input-field"
@@ -341,7 +271,7 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 )}
 
                 {role === 'COMPANY' && (
-                  <div style={{ marginBottom: '1rem' }}>
+                  <div className="space-y-1">
                     <label className="label">Company Name</label>
                     <input
                       type="text"
@@ -358,19 +288,16 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
 
             <button
               type="submit"
-              className="btn-primary"
-              style={{ width: '100%', padding: '0.9rem', fontSize: '1rem', marginTop: '0.5rem' }}
+              className="btn-primary w-full py-3 text-sm font-bold mt-4"
               disabled={isLoading}
             >
               {isLoading ? 'Processing...' : (isSignUp ? 'Create Account' : 'Sign In to Portal')}
             </button>
           </form>
 
-          <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
-              <ShieldCheck style={{ width: '16px', height: '16px', color: '#10B981' }} />
-              Secured with SHA256 Digital Verification & JWT Authentication
-            </span>
+          <div className="mt-6 text-center text-xs text-text-secondary flex items-center justify-center gap-1.5">
+            <ShieldCheck className="h-4.5 w-4.5 text-emerald-success" />
+            <span>Secured with Digital Verification & JWT</span>
           </div>
         </div>
       </div>

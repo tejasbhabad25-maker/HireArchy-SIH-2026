@@ -38,9 +38,9 @@ import {
 
 const COLORS = ['#10B981', '#8B5CF6', '#F59E0B', '#06B6D4', '#EC4899', '#3B82F6']
 
-// ─────────────────────────────────────────────────────────────
+// 
 // 1. COMPANY / RECRUITER TALENT ANALYTICS (NO TPO DATA)
-// ─────────────────────────────────────────────────────────────
+// 
 const CompanyAnalyticsView: React.FC = () => {
   const pipelineData = [
     { stage: 'Applied', count: 148, conversion: '100%' },
@@ -60,7 +60,7 @@ const CompanyAnalyticsView: React.FC = () => {
   ]
 
   const integrityPie = [
-    { name: 'High Integrity (≥90%)', value: 118, color: '#10B981' },
+    { name: 'High Integrity (90%)', value: 118, color: '#10B981' },
     { name: 'Moderate (75-89%)', value: 24, color: '#F59E0B' },
     { name: 'Flagged (<75%)', value: 6, color: '#EF4444' },
   ]
@@ -223,9 +223,9 @@ const CompanyAnalyticsView: React.FC = () => {
   )
 }
 
-// ─────────────────────────────────────────────────────────────
+// 
 // 2. ACADEMICIAN CURRICULUM & COHORT GAP ANALYTICS
-// ─────────────────────────────────────────────────────────────
+// 
 const AcademicianAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ stats }) => {
   const radarData = [
     { subject: 'DSA & Algorithms', institutionalScore: 88, industryBenchmark: 82 },
@@ -325,9 +325,9 @@ const AcademicianAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ 
   )
 }
 
-// ─────────────────────────────────────────────────────────────
+// 
 // 3. TPO & INSTITUTIONAL MACRO PLACEMENT ANALYTICS
-// ─────────────────────────────────────────────────────────────
+// 
 const TPOAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ stats }) => {
   const tierPieData = stats?.tier_distribution
     ? Object.entries(stats.tier_distribution).map(([tier, count]) => ({
@@ -454,9 +454,9 @@ const TPOAnalyticsView: React.FC<{ stats: PlacementStats | null }> = ({ stats })
   )
 }
 
-// ─────────────────────────────────────────────────────────────
+// 
 // MAIN ANALYTICS ROUTER
-// ─────────────────────────────────────────────────────────────
+// 
 const AnalyticsPage: React.FC = () => {
   const { user } = useAuthStore()
   const [stats, setStats] = useState<PlacementStats | null>(null)

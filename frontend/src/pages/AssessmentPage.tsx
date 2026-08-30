@@ -1,8 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import Editor from '@monaco-editor/react'
-import { assessmentApi } from '../lib/api'
-import { useAuthStore } from '../stores/authStore'
-import { AssessmentQuestion, QuizResult, SkillTest } from '../types'
 import {
   Code2,
   Database,
@@ -16,14 +12,23 @@ import {
   Cloud,
   Clock,
   CheckCircle2,
-  XCircle,
   AlertTriangle,
   Play,
-  Send,
   Award,
   Sparkles,
-  RotateCcw,
+  Building,
+  GraduationCap,
+  Calendar,
+  Layers,
+  ArrowRight,
+  ShieldAlert,
+  Users,
 } from 'lucide-react'
+import { assessmentApi } from '../lib/api'
+import { useAuthStore } from '../stores/authStore'
+import { SkillTest } from '../types'
+import PreExamProctoringModal from '../components/assessment/PreExamProctoringModal'
+import ExamSessionView from '../components/assessment/ExamSessionView'
 
 interface AssessmentPageProps {
   initialSkillId?: string | null
@@ -42,33 +47,124 @@ const ICON_MAP: Record<string, any> = {
   Cloud,
 }
 
-const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
+// 🏢 Company-Specific OA Rounds
+const COMPANY_OAS = [
+  {
+    id: 'oa-google-2026',
+    company: 'Google',
+    title: 'Google Online Assessment 2026',
+    role: 'Software Engineer (SWE Intern & FTE)',
+    category: 'Tier-1 Elite',
+    duration_mins: 90,
+    questions_count: 2,
+    difficulty: 'Hard',
+    format: 'Two-Phase Coding (Approach + Code)',
+    status: 'ACTIVE_NOW',
+    tags: ['Graph Algorithms', 'Dynamic Programming', 'System Optimization'],
+    badgeColor: '#0284c7',
+  },
+  {
+    id: 'oa-msft-2026',
+    company: 'Microsoft',
+    title: 'Microsoft Systems & Algorithms OA',
+    role: 'SWE Core Engineering',
+    category: 'Tier-1 Elite',
+    duration_mins: 75,
+    questions_count: 2,
+    difficulty: 'Medium-Hard',
+    format: 'Two-Phase Coding (Approach + Code)',
+    status: 'ACTIVE_NOW',
+    tags: ['Distributed Data Structures', 'Trees & Tries'],
+    badgeColor: '#8b5cf6',
+  },
+  {
+    id: 'oa-amzn-2026',
+    company: 'Amazon',
+    title: 'Amazon SDE Assessment Batch #1',
+    role: 'SDE-1 Graduate 2026',
+    category: 'Product Co',
+    duration_mins: 90,
+    questions_count: 2,
+    difficulty: 'Medium-Hard',
+    format: 'HackerRank Proctored Live OA',
+    status: 'UPCOMING',
+    tags: ['Arrays & Hash Tables', 'Space Complexity Constraints'],
+    badgeColor: '#f59e0b',
+  },
+  {
+    id: 'oa-uber-2026',
+    company: 'Uber',
+    title: 'Uber FastTrack Algorithmic Challenge',
+    role: 'Software Engineer II',
+    category: 'Tier-1 Elite',
+    duration_mins: 60,
+    questions_count: 2,
+    difficulty: 'Hard',
+    format: 'Automated Test Suite + Proctoring',
+    status: 'UPCOMING',
+    tags: ['Shortest Paths', 'Concurrency'],
+    badgeColor: '#10b981',
+  },
+]
+
+// 🏛️ TPO Scheduled Placement OA Drives
+const TPO_SCHEDULED_DRIVES = [
+  {
+    id: 'tpo-qualifier-2026',
+    title: 'TNP Mandatory Campus Placement Qualifier 2026',
+    scheduledBy: 'TPO Directorate (Central Placement Cell)',
+    targetBatch: 'B.Tech / Dual Degree 2026',
+    minCgpa: 7.5,
+    duration_mins: 90,
+    cutoffScore: '75% Minimum to unlock Tier-1 applications',
+    scheduleTime: 'Live Today • Open Window',
+    status: 'LIVE_MANDATORY',
+    proctoring: 'Strict Dual-Phase with Live Webcam AI',
+    tags: ['Core DSA', 'OS & Networks', 'FastAPI/Backend'],
+    color: '#06b6d4',
+  },
+  {
+    id: 'tpo-mock-tier1',
+    title: 'Tier-1 Product Companies Mock Placement Drive',
+    scheduledBy: 'Prof. Vikram Malhotra (TPO)',
+    targetBatch: 'Computer Science & IT',
+    minCgpa: 8.0,
+    duration_mins: 120,
+    cutoffScore: '80% Tier-1 Exemption',
+    scheduleTime: 'Tomorrow, 10:00 AM IST',
+    status: 'SCHEDULED',
+    proctoring: 'Full Screen Lock + Tab Monitoring',
+    tags: ['System Design', 'Algorithms', 'SQL'],
+    color: '#8b5cf6',
+  },
+  {
+    id: 'tpo-mass-hiring-pre',
+    title: 'Campus Mass-Hiring Preliminary Diagnostic Test',
+    scheduledBy: 'Training & Placement Office',
+    targetBatch: 'All Engineering Branches',
+    minCgpa: 6.5,
+    duration_mins: 60,
+    cutoffScore: '60% Cutoff',
+    scheduleTime: 'Sept 5, 2026 • 2:00 PM IST',
+    status: 'REGISTRATION_OPEN',
+    proctoring: 'Standard Proctoring',
+    tags: ['Aptitude', 'Logical Reasoning', 'Basics of C++/Python'],
+    color: '#10b981',
+  },
+]
+
+export const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
   const { refreshStudentAttributes } = useAuthStore()
 
-  const [activeTab, setActiveTab] = useState<'skills' | 'coding'>('skills')
-  const [selectedCategory, setSelectedCategory] = useState<string>('All')
+  // Navigation Tabs: 'company_oa' | 'tpo_drives' | 'skill_benchmarks'
+  const [activeTab, setActiveTab] = useState<'company_oa' | 'tpo_drives' | 'skill_benchmarks'>('company_oa')
   const [skillsList, setSkillsList] = useState<SkillTest[]>([])
+  const [selectedCategory, setSelectedCategory] = useState<string>('All')
 
-  // Quiz Taking State
-  const [activeTest, setActiveTest] = useState<SkillTest | null>(null)
-  const [questions, setQuestions] = useState<AssessmentQuestion[]>([])
-  const [currentQuestionIdx, setCurrentQuestionIdx] = useState(0)
-  const [answers, setAnswers] = useState<Record<number, number>>({})
-  const [timeLeft, setTimeLeft] = useState(1200)
-  const [quizSubmitting, setQuizSubmitting] = useState(false)
-  const [quizResult, setQuizResult] = useState<QuizResult | null>(null)
-
-  // Two Phase Coding State
-  const [selectedChallenge, setSelectedChallenge] = useState<any>(null)
-  const [phase, setPhase] = useState<'phase1' | 'phase2'>('phase1')
-  const [pseudocode, setPseudocode] = useState('')
-  const [code, setCode] = useState('')
-  const [codeOutput, setCodeOutput] = useState('')
-  const [isRunningCode, setIsRunningCode] = useState(false)
-  const [isSubmittingCode, setIsSubmittingCode] = useState(false)
-  const [tabSwitches, setTabSwitches] = useState(0)
-  const [integrityScore, setIntegrityScore] = useState(100)
-  const [twoPhaseResult, setTwoPhaseResult] = useState<any>(null)
+  // Proctoring Modal & Active Exam Session State
+  const [pendingTest, setPendingTest] = useState<any | null>(null)
+  const [isPreExamModalOpen, setIsPreExamModalOpen] = useState(false)
+  const [activeExamSession, setActiveExamSession] = useState<any | null>(null)
 
   const loadSkills = async () => {
     try {
@@ -82,20 +178,14 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
             s.skill_tag.toLowerCase() === initialSkillId.toLowerCase()
         )
         if (match) {
-          handleStartTest(match)
+          handleInitiateTest({
+            id: match.id,
+            title: `${match.title} Skill Verification`,
+            type: 'SKILL_BENCHMARK',
+            duration_mins: match.duration_mins,
+            skillTest: match,
+          })
         }
-      }
-    } catch (e) {
-      console.error(e)
-    }
-  }
-
-  const loadChallenges = async () => {
-    try {
-      const list = await assessmentApi.listChallenges()
-      if (list.length > 0) {
-        setSelectedChallenge(list[0])
-        setCode(list[0].starter_code || '')
       }
     } catch (e) {
       console.error(e)
@@ -104,1188 +194,374 @@ const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
 
   useEffect(() => {
     loadSkills()
-    loadChallenges()
   }, [])
 
-  useEffect(() => {
-    const handleVisibilityChange = () => {
-      if (document.hidden) {
-        setTabSwitches((prev) => {
-          const updated = prev + 1
-          setIntegrityScore(Math.max(0, 100 - updated * 15))
-          return updated
-        })
-      }
-    }
-
-    window.addEventListener('visibilitychange', handleVisibilityChange)
-    return () => window.removeEventListener('visibilitychange', handleVisibilityChange)
-  }, [])
-
-  useEffect(() => {
-    if (!activeTest || quizResult) return
-    const timer = setInterval(() => {
-      setTimeLeft((prev) => {
-        if (prev <= 1) {
-          clearInterval(timer)
-          handleSubmitQuiz()
-          return 0
-        }
-        return prev - 1
-      })
-    }, 1000)
-    return () => clearInterval(timer)
-  }, [activeTest, quizResult, answers])
-
-  const handleStartTest = async (test: SkillTest) => {
-    try {
-      const qs = await assessmentApi.getQuestions(test.id)
-      setActiveTest(test)
-      setQuestions(qs)
-      setCurrentQuestionIdx(0)
-      setAnswers({})
-      setTimeLeft(test.duration_mins * 60)
-      setQuizResult(null)
-    } catch (e) {
-      alert('Could not start assessment.')
-    }
+  const handleInitiateTest = (testConfig: any) => {
+    setPendingTest(testConfig)
+    setIsPreExamModalOpen(true)
   }
 
-  const handleSelectOption = (questionId: number, optionIdx: number) => {
-    setAnswers({ ...answers, [questionId]: optionIdx })
+  const handleLaunchExamConfirmed = () => {
+    setIsPreExamModalOpen(false)
+    setActiveExamSession(pendingTest)
   }
 
-  const handleSubmitQuiz = async () => {
-    if (!activeTest) return
-    setQuizSubmitting(true)
-    try {
-      const result = await assessmentApi.submitQuiz(activeTest.id, {
-        answers,
-        time_taken_seconds: activeTest.duration_mins * 60 - timeLeft,
-      })
-      setQuizResult(result)
-      await refreshStudentAttributes()
-      await loadSkills()
-    } catch (e) {
-      alert('Failed to submit assessment.')
-    } finally {
-      setQuizSubmitting(false)
-    }
+  const handleExamCompleted = () => {
+    setActiveExamSession(null)
+    setPendingTest(null)
+    refreshStudentAttributes()
   }
 
-  const handleRunPythonCode = async () => {
-    if (!selectedChallenge) return
-    setIsRunningCode(true)
-    try {
-      const res = await assessmentApi.runCode(selectedChallenge.id, {
-        code,
-        language: 'python',
-      })
-      setCodeOutput(res.output)
-    } catch (e: any) {
-      setCodeOutput(e.response?.data?.detail || 'Execution error.')
-    } finally {
-      setIsRunningCode(false)
-    }
-  }
-
-  const handleSubmitTwoPhase = async () => {
-    if (!selectedChallenge) return
-    setIsSubmittingCode(true)
-    try {
-      const res = await assessmentApi.submitTwoPhase(selectedChallenge.id, {
-        phase1_pseudocode: pseudocode,
-        phase2_code: code,
-        tab_switch_count: tabSwitches,
-      })
-      setTwoPhaseResult(res)
-    } catch (e) {
-      alert('Submission failed.')
-    } finally {
-      setIsSubmittingCode(false)
-    }
-  }
-
-  const formatTimer = (seconds: number) => {
-    const m = Math.floor(seconds / 60)
-    const s = seconds % 60
-    return `${m}:${s < 10 ? '0' : ''}${s}`
-  }
-
-  const categories = [
-    'All',
-    'Core CS',
-    'Software Engineering',
-    'Programming Languages',
-    'Artificial Intelligence',
-    'Hardware & Systems',
-    'Infrastructure & Security',
-  ]
-  const filteredSkills =
-    selectedCategory === 'All'
-      ? skillsList
-      : skillsList.filter((s) =>
-          s.category.toLowerCase().includes(selectedCategory.toLowerCase())
-        )
-
-  if (activeTest && !quizResult) {
-    const currentQ = questions[currentQuestionIdx]
-    const answeredCount = Object.keys(answers).length
-    const progressPct =
-      questions.length > 0 ? (answeredCount / questions.length) * 100 : 0
-
+  // --- IF FULLSCREEN EXAM IS ACTIVE: RENDER ISOLATED EXAM SESSION VIEW ---
+  if (activeExamSession) {
     return (
-      <div>
-        <div
-          className="card-surface"
-          style={{
-            padding: '1.25rem 2rem',
-            borderRadius: '12px',
-            marginBottom: '1.5rem',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: '1rem',
-          }}
-        >
-          <div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span
-                style={{
-                  fontSize: '0.75rem',
-                  padding: '0.2rem 0.5rem',
-                  borderRadius: '4px',
-                  backgroundColor: `${activeTest.color}20`,
-                  color: activeTest.color,
-                  fontWeight: 700,
-                }}
-              >
-                {activeTest.skill_tag}
-              </span>
-              <h2 style={{ fontSize: '1.25rem', fontWeight: 700 }}>
-                {activeTest.title}
-              </h2>
-            </div>
-            <p
-              style={{
-                fontSize: '0.8rem',
-                color: 'var(--text-secondary)',
-                marginTop: '0.2rem',
-              }}
-            >
-              Skill Verification Exam • Answer {questions.length} questions for
-              Beginner (50%+), Intermediate (70%+), or Expert (85%+)
-            </p>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '1.5rem' }}>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '0.5rem',
-                padding: '0.5rem 1rem',
-                borderRadius: '8px',
-                backgroundColor:
-                  timeLeft < 300
-                    ? 'rgba(239, 68, 68, 0.15)'
-                    : 'var(--bg-base)',
-                border: '1px solid var(--border-surface)',
-                color: timeLeft < 300 ? '#EF4444' : 'var(--text-primary)',
-              }}
-            >
-              <Clock style={{ width: '18px', height: '18px' }} />
-              <span
-                style={{
-                  fontFamily: 'monospace',
-                  fontSize: '1.1rem',
-                  fontWeight: 700,
-                }}
-              >
-                {formatTimer(timeLeft)}
-              </span>
-            </div>
-
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={handleSubmitQuiz}
-              disabled={quizSubmitting}
-              style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
-            >
-              <Send style={{ width: '16px', height: '16px' }} />
-              {quizSubmitting ? 'Evaluating...' : 'Submit Assessment'}
-            </button>
-          </div>
-        </div>
-
-        <div
-          style={{
-            width: '100%',
-            height: '6px',
-            backgroundColor: 'var(--bg-surface)',
-            borderRadius: '3px',
-            marginBottom: '1.5rem',
-            overflow: 'hidden',
-          }}
-        >
-          <div
-            style={{
-              width: `${progressPct}%`,
-              height: '100%',
-              backgroundColor: 'var(--accent-primary)',
-              transition: 'width 0.3s ease',
-            }}
-          />
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'minmax(0, 1fr) 280px',
-            gap: '1.5rem',
-          }}
-        >
-          <div
-            className="card-surface"
-            style={{ padding: '2rem', borderRadius: '14px' }}
-          >
-            {currentQ ? (
-              <div>
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    marginBottom: '1rem',
-                  }}
-                >
-                  <span
-                    style={{
-                      fontSize: '0.85rem',
-                      fontWeight: 700,
-                      color: 'var(--accent-primary)',
-                    }}
-                  >
-                    QUESTION {currentQuestionIdx + 1} OF {questions.length}
-                  </span>
-                  <span
-                    style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}
-                  >
-                    Difficulty: {currentQ.difficulty || 'Medium'}
-                  </span>
-                </div>
-
-                <h3
-                  style={{
-                    fontSize: '1.15rem',
-                    lineHeight: 1.6,
-                    marginBottom: '1.5rem',
-                    fontWeight: 600,
-                  }}
-                >
-                  {currentQ.question}
-                </h3>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '0.85rem',
-                    marginBottom: '2rem',
-                  }}
-                >
-                  {currentQ.options.map((opt, idx) => {
-                    const isSelected = answers[currentQ.id] === idx
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => handleSelectOption(currentQ.id, idx)}
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '1rem',
-                          padding: '1rem 1.25rem',
-                          borderRadius: '10px',
-                          border: isSelected
-                            ? '2px solid var(--accent-primary)'
-                            : '1px solid var(--border-surface)',
-                          backgroundColor: isSelected
-                            ? 'rgba(139, 92, 246, 0.12)'
-                            : 'var(--bg-base)',
-                          color: isSelected
-                            ? 'var(--text-primary)'
-                            : 'var(--text-secondary)',
-                          textAlign: 'left',
-                          cursor: 'pointer',
-                          transition: 'all 0.2s ease',
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: '28px',
-                            height: '28px',
-                            borderRadius: '50%',
-                            border: isSelected
-                              ? '2px solid var(--accent-primary)'
-                              : '1px solid var(--border-surface)',
-                            backgroundColor: isSelected
-                              ? 'var(--accent-primary)'
-                              : 'transparent',
-                            color: isSelected ? 'white' : 'var(--text-secondary)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            fontSize: '0.8rem',
-                            fontWeight: 700,
-                            flexShrink: 0,
-                          }}
-                        >
-                          {String.fromCharCode(65 + idx)}
-                        </div>
-                        <span style={{ fontSize: '0.95rem', lineHeight: 1.4 }}>
-                          {opt}
-                        </span>
-                      </button>
-                    )
-                  })}
-                </div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() =>
-                      setCurrentQuestionIdx(
-                        Math.max(0, currentQuestionIdx - 1)
-                      )
-                    }
-                    disabled={currentQuestionIdx === 0}
-                  >
-                    ← Previous
-                  </button>
-
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={() => {
-                      if (currentQuestionIdx < questions.length - 1) {
-                        setCurrentQuestionIdx(currentQuestionIdx + 1)
-                      } else {
-                        handleSubmitQuiz()
-                      }
-                    }}
-                  >
-                    {currentQuestionIdx < questions.length - 1
-                      ? 'Next Question →'
-                      : 'Finish & Submit'}
-                  </button>
-                </div>
-              </div>
-            ) : null}
-          </div>
-
-          <div
-            className="card-surface"
-            style={{
-              padding: '1.5rem',
-              borderRadius: '14px',
-              height: 'fit-content',
-            }}
-          >
-            <h4
-              style={{
-                fontSize: '0.95rem',
-                fontWeight: 700,
-                marginBottom: '1rem',
-              }}
-            >
-              Question Palette
-            </h4>
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(4, 1fr)',
-                gap: '0.5rem',
-                marginBottom: '1.5rem',
-              }}
-            >
-              {questions.map((q, i) => {
-                const isAnswered = answers[q.id] !== undefined
-                const isCurrent = currentQuestionIdx === i
-                return (
-                  <button
-                    key={q.id}
-                    type="button"
-                    onClick={() => setCurrentQuestionIdx(i)}
-                    style={{
-                      height: '40px',
-                      borderRadius: '8px',
-                      border: isCurrent
-                        ? '2px solid var(--accent-primary)'
-                        : '1px solid var(--border-surface)',
-                      backgroundColor: isAnswered
-                        ? 'rgba(16, 185, 129, 0.2)'
-                        : 'var(--bg-base)',
-                      color: isAnswered
-                        ? '#10B981'
-                        : isCurrent
-                        ? 'var(--accent-primary)'
-                        : 'var(--text-secondary)',
-                      fontWeight: 700,
-                      cursor: 'pointer',
-                    }}
-                  >
-                    {i + 1}
-                  </button>
-                )
-              })}
-            </div>
-
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => setActiveTest(null)}
-              style={{ width: '100%', fontSize: '0.8rem' }}
-            >
-              Exit Test
-            </button>
-          </div>
-        </div>
-      </div>
+      <ExamSessionView
+        testId={activeExamSession.id}
+        testTitle={activeExamSession.title}
+        testType={activeExamSession.type}
+        companyName={activeExamSession.company}
+        durationMins={activeExamSession.duration_mins}
+        skillTest={activeExamSession.skillTest}
+        challengeData={activeExamSession.challengeData}
+        onFinish={handleExamCompleted}
+      />
     )
   }
 
-  if (quizResult) {
-    const isExpert = quizResult.verified_level === 'EXPERT'
-    const isIntermediate = quizResult.verified_level === 'INTERMEDIATE'
-
-    return (
-      <div style={{ maxWidth: '850px', margin: '0 auto' }}>
-        <div
-          className="card-surface"
-          style={{
-            padding: '2.5rem',
-            borderRadius: '16px',
-            marginBottom: '2rem',
-            textAlign: 'center',
-          }}
-        >
-          <div
-            style={{
-              width: '80px',
-              height: '80px',
-              borderRadius: '50%',
-              backgroundColor: quizResult.verified_level
-                ? 'rgba(16, 185, 129, 0.15)'
-                : 'rgba(239, 68, 68, 0.15)',
-              color: quizResult.verified_level ? '#10B981' : '#EF4444',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              margin: '0 auto 1.25rem',
-            }}
-          >
-            {quizResult.verified_level ? (
-              <Award style={{ width: '42px', height: '42px' }} />
-            ) : (
-              <AlertTriangle style={{ width: '42px', height: '42px' }} />
-            )}
-          </div>
-
-          <h2
-            style={{
-              fontSize: '2rem',
-              fontWeight: 800,
-              marginBottom: '0.5rem',
-            }}
-          >
-            {quizResult.verified_level
-              ? `${quizResult.skill_tag} Verified!`
-              : 'Assessment Completed'}
-          </h2>
-          <p
-            style={{
-              color: 'var(--text-secondary)',
-              fontSize: '1rem',
-              maxWidth: '550px',
-              margin: '0 auto 1.5rem',
-            }}
-          >
-            {quizResult.feedback}
-          </p>
-
-          <div
-            style={{
-              display: 'flex',
-              justifyContent: 'center',
-              gap: '2rem',
-              marginBottom: '2rem',
-            }}
-          >
-            <div
-              style={{
-                padding: '1rem 1.5rem',
-                backgroundColor: 'var(--bg-base)',
-                borderRadius: '10px',
-                border: '1px solid var(--border-surface)',
-              }}
-            >
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                Score
-              </p>
-              <p
-                style={{
-                  fontSize: '1.75rem',
-                  fontWeight: 800,
-                  color: 'var(--accent-primary)',
-                }}
-              >
-                {quizResult.score} / {quizResult.total_questions}
-              </p>
-            </div>
-            <div
-              style={{
-                padding: '1rem 1.5rem',
-                backgroundColor: 'var(--bg-base)',
-                borderRadius: '10px',
-                border: '1px solid var(--border-surface)',
-              }}
-            >
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                Accuracy
-              </p>
-              <p
-                style={{
-                  fontSize: '1.75rem',
-                  fontWeight: 800,
-                  color: '#06B6D4',
-                }}
-              >
-                {quizResult.percentage}%
-              </p>
-            </div>
-            <div
-              style={{
-                padding: '1rem 1.5rem',
-                backgroundColor: 'var(--bg-base)',
-                borderRadius: '10px',
-                border: '1px solid var(--border-surface)',
-              }}
-            >
-              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
-                Verified Tier
-              </p>
-              <p
-                style={{
-                  fontSize: '1.25rem',
-                  fontWeight: 800,
-                  color: isExpert
-                    ? '#F59E0B'
-                    : isIntermediate
-                    ? '#8B5CF6'
-                    : '#10B981',
-                  marginTop: '0.35rem',
-                }}
-              >
-                {quizResult.verified_level || 'Not Verified'}
-              </p>
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'center', gap: '1rem' }}>
-            <button
-              type="button"
-              className="btn-primary"
-              onClick={() => {
-                setQuizResult(null)
-                setActiveTest(null)
-              }}
-            >
-              Back to Skill Catalog
-            </button>
-            <button
-              type="button"
-              className="btn-secondary"
-              onClick={() => {
-                if (activeTest) handleStartTest(activeTest)
-              }}
-            >
-              <RotateCcw
-                style={{
-                  width: '15px',
-                  height: '15px',
-                  marginRight: '0.4rem',
-                }}
-              />
-              Reattempt Test
-            </button>
-          </div>
-        </div>
-
-        <h3
-          style={{
-            fontSize: '1.35rem',
-            fontWeight: 700,
-            marginBottom: '1rem',
-          }}
-        >
-          Question Review & Explanations
-        </h3>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          {quizResult.explanations.map((exp, idx) => (
-            <div
-              key={idx}
-              className="card-surface"
-              style={{
-                padding: '1.25rem 1.5rem',
-                borderRadius: '10px',
-                borderLeft: exp.is_correct
-                  ? '4px solid #10B981'
-                  : '4px solid #EF4444',
-              }}
-            >
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.5rem',
-                  marginBottom: '0.5rem',
-                }}
-              >
-                {exp.is_correct ? (
-                  <CheckCircle2
-                    style={{ width: '18px', height: '18px', color: '#10B981' }}
-                  />
-                ) : (
-                  <XCircle
-                    style={{ width: '18px', height: '18px', color: '#EF4444' }}
-                  />
-                )}
-                <h4 style={{ fontWeight: 600, fontSize: '0.95rem' }}>
-                  Question {idx + 1}: {exp.question}
-                </h4>
-              </div>
-              <p
-                style={{
-                  fontSize: '0.85rem',
-                  color: 'var(--text-secondary)',
-                  marginTop: '0.35rem',
-                }}
-              >
-                <strong>Explanation:</strong> {exp.explanation}
-              </p>
-            </div>
-          ))}
-        </div>
-      </div>
-    )
-  }
+  const categories = ['All', 'Languages', 'Frameworks', 'Core Systems', 'Data & AI']
+  const filteredSkills = skillsList.filter((s) => {
+    if (selectedCategory === 'All') return true
+    return s.category.toLowerCase().includes(selectedCategory.toLowerCase())
+  })
 
   return (
-    <div>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          marginBottom: '1.5rem',
-          flexWrap: 'wrap',
-          gap: '1rem',
-        }}
-      >
+    <div className="space-y-6">
+      {/* Pre-Exam Proctoring Verification Modal */}
+      {isPreExamModalOpen && pendingTest && (
+        <PreExamProctoringModal
+          testTitle={pendingTest.title}
+          testType={
+            pendingTest.type === 'COMPANY_OA'
+              ? 'Company Online Assessment'
+              : pendingTest.type === 'TPO_DRIVE'
+              ? 'TPO Placement Drive'
+              : 'Skill Benchmark Verification'
+          }
+          durationMins={pendingTest.duration_mins}
+          onStartExam={handleLaunchExamConfirmed}
+          onCancel={() => setIsPreExamModalOpen(false)}
+        />
+      )}
+
+      {/* Page Title & Context Header */}
+      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800/80 pb-5">
         <div>
-          <h1 style={{ fontSize: '2rem', fontWeight: 'bold' }}>
-            Skills & Assessments Hub
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-400 mb-2">
+            <ShieldAlert className="h-3.5 w-3.5" />
+            SECURE PROCTORED OA & VERIFICATION HUB
+          </div>
+          <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
+            Online Assessments & Skill Benchmarks
           </h1>
-          <p style={{ color: 'var(--text-secondary)' }}>
-            Take calibrated tests to verify skill tiers: Beginner (50%+),
-            Intermediate (70%+), Expert (85%+)
+          <p className="text-xs text-zinc-400 mt-1 max-w-2xl">
+            Take company-specific hiring rounds, TPO-scheduled campus placement tests, and precision skill verification assessments.
           </p>
         </div>
 
-        <div
-          style={{
-            display: 'flex',
-            gap: '0.5rem',
-            backgroundColor: 'var(--bg-surface)',
-            padding: '0.25rem',
-            borderRadius: '8px',
-            border: '1px solid var(--border-surface)',
-          }}
-        >
+        {/* Tab Navigation Pill Group */}
+        <div className="flex items-center rounded-xl border border-zinc-800 bg-zinc-900/90 p-1 shadow-inner">
           <button
             type="button"
-            className={activeTab === 'skills' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => setActiveTab('skills')}
-            style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}
+            onClick={() => setActiveTab('company_oa')}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+              activeTab === 'company_oa'
+                ? 'bg-sky-600 text-white shadow-md'
+                : 'text-zinc-400 hover:text-white'
+            }`}
           >
-            Skill Tests ({skillsList.length})
+            <Building className="h-3.5 w-3.5" />
+            Company OA Rounds ({COMPANY_OAS.length})
           </button>
+
           <button
             type="button"
-            className={activeTab === 'coding' ? 'btn-primary' : 'btn-secondary'}
-            onClick={() => setActiveTab('coding')}
-            style={{ padding: '0.5rem 1rem', fontSize: '0.875rem' }}
+            onClick={() => setActiveTab('tpo_drives')}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+              activeTab === 'tpo_drives'
+                ? 'bg-sky-600 text-white shadow-md'
+                : 'text-zinc-400 hover:text-white'
+            }`}
           >
-            Two-Phase Coding Challenge
+            <GraduationCap className="h-3.5 w-3.5" />
+            TPO Scheduled Drives ({TPO_SCHEDULED_DRIVES.length})
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setActiveTab('skill_benchmarks')}
+            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+              activeTab === 'skill_benchmarks'
+                ? 'bg-sky-600 text-white shadow-md'
+                : 'text-zinc-400 hover:text-white'
+            }`}
+          >
+            <Award className="h-3.5 w-3.5" />
+            Skill Verification ({skillsList.length})
           </button>
         </div>
       </div>
 
-      {activeTab === 'skills' ? (
-        <div>
-          <div
-            style={{
-              display: 'flex',
-              gap: '0.5rem',
-              overflowX: 'auto',
-              paddingBottom: '0.5rem',
-              marginBottom: '1.5rem',
-            }}
-          >
+      {/* ========================================================= */}
+      {/* 1. COMPANY-SPECIFIC OA ROUNDS                             */}
+      {/* ========================================================= */}
+      {activeTab === 'company_oa' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <Building className="h-4 w-4 text-sky-400" />
+              Live & Scheduled Company Online Assessments
+            </h2>
+            <span className="text-xs text-zinc-400">Strict Dual-Phase Anti-Cheat Enabled</span>
+          </div>
+
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {COMPANY_OAS.map((oa) => (
+              <div
+                key={oa.id}
+                className="group relative flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-zinc-900/80 p-5 shadow-lg transition-all duration-300 hover:border-sky-500/40 hover:bg-zinc-900"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <span
+                        className="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+                        style={{ backgroundColor: oa.badgeColor }}
+                      >
+                        {oa.company}
+                      </span>
+                      <h3 className="mt-2 text-base font-bold text-white group-hover:text-sky-400 transition-colors">
+                        {oa.title}
+                      </h3>
+                      <p className="text-xs text-zinc-400 mt-0.5">{oa.role}</p>
+                    </div>
+
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                        oa.status === 'ACTIVE_NOW'
+                          ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
+                          : 'border border-zinc-700 bg-zinc-800 text-zinc-400'
+                      }`}
+                    >
+                      {oa.status === 'ACTIVE_NOW' && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      )}
+                      {oa.status === 'ACTIVE_NOW' ? 'LIVE NOW' : 'UPCOMING'}
+                    </span>
+                  </div>
+
+                  <div className="mt-3.5 flex flex-wrap gap-1.5">
+                    {oa.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[11px] font-medium text-zinc-300"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-2 gap-2 border-t border-zinc-800/80 pt-3 text-xs text-zinc-400">
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5 text-sky-400" />
+                      Duration: <strong className="text-white">{oa.duration_mins} mins</strong>
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Code2 className="h-3.5 w-3.5 text-purple-400" />
+                      {oa.questions_count} Coding Problems
+                    </span>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    handleInitiateTest({
+                      id: oa.id,
+                      title: oa.title,
+                      type: 'COMPANY_OA',
+                      company: oa.company,
+                      duration_mins: oa.duration_mins,
+                    })
+                  }
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-sky-500 active:scale-95 shadow-sky-600/20"
+                >
+                  <Play className="h-3.5 w-3.5 fill-current" />
+                  Enter Proctored Exam Lobby
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* 2. TPO SCHEDULED PLACEMENT DRIVES                         */}
+      {/* ========================================================= */}
+      {activeTab === 'tpo_drives' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold text-white flex items-center gap-2">
+              <GraduationCap className="h-4 w-4 text-cyan-400" />
+              TPO Directorate Scheduled Placement Qualifiers
+            </h2>
+            <span className="text-xs text-cyan-400 font-semibold">Official University Exams</span>
+          </div>
+
+          <div className="space-y-4">
+            {TPO_SCHEDULED_DRIVES.map((drive) => (
+              <div
+                key={drive.id}
+                className="rounded-xl border border-zinc-800/90 bg-zinc-900/80 p-5 shadow-lg flex flex-col justify-between md:flex-row md:items-center gap-5 transition-all hover:border-cyan-500/40"
+              >
+                <div className="space-y-2 flex-1">
+                  <div className="flex items-center gap-2.5">
+                    <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-xs font-bold text-cyan-400">
+                      {drive.scheduleTime}
+                    </span>
+                    <span className="text-xs text-zinc-400 font-medium">
+                      Min CGPA: <strong className="text-white">{drive.minCgpa}</strong>
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg font-bold text-white">{drive.title}</h3>
+                  <p className="text-xs text-zinc-400">{drive.scheduledBy} • Eligible Batch: <strong className="text-zinc-200">{drive.targetBatch}</strong></p>
+
+                  <div className="flex flex-wrap gap-1.5 pt-1">
+                    {drive.tags.map((t) => (
+                      <span key={t} className="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
+                        {t}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex flex-col items-start md:items-end gap-3 min-w-[200px]">
+                  <div className="text-left md:text-right text-xs">
+                    <p className="text-zinc-400 font-semibold">{drive.cutoffScore}</p>
+                    <p className="text-[11px] text-cyan-400 font-medium">{drive.proctoring}</p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleInitiateTest({
+                        id: drive.id,
+                        title: drive.title,
+                        type: 'TPO_DRIVE',
+                        duration_mins: drive.duration_mins,
+                      })
+                    }
+                    className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-cyan-600 px-6 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-cyan-500 active:scale-95 shadow-cyan-600/20"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-current" />
+                    Start Campus Qualifier OA
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* 3. SKILL VERIFICATION BENCHMARKS                          */}
+      {/* ========================================================= */}
+      {activeTab === 'skill_benchmarks' && (
+        <div className="space-y-4">
+          {/* Category Filter Pills */}
+          <div className="flex flex-wrap gap-2">
             {categories.map((cat) => (
               <button
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                style={{
-                  padding: '0.45rem 0.9rem',
-                  borderRadius: '9999px',
-                  border:
-                    selectedCategory === cat
-                      ? '1px solid var(--accent-primary)'
-                      : '1px solid var(--border-surface)',
-                  backgroundColor:
-                    selectedCategory === cat
-                      ? 'rgba(139, 92, 246, 0.15)'
-                      : 'var(--bg-surface)',
-                  color:
-                    selectedCategory === cat
-                      ? 'var(--accent-primary)'
-                      : 'var(--text-secondary)',
-                  fontSize: '0.8rem',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                }}
+                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                  selectedCategory === cat
+                    ? 'bg-purple-600 text-white font-bold shadow-sm'
+                    : 'border border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:text-white'
+                }`}
               >
                 {cat}
               </button>
             ))}
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
-              gap: '1.25rem',
-            }}
-          >
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filteredSkills.map((test) => {
-              const IconComp = ICON_MAP[test.icon] || Code2
-              const hasBadge = !!test.user_verified_level
-
+              const Icon = ICON_MAP[test.icon] || Code2
               return (
                 <div
                   key={test.id}
-                  className="card-surface"
-                  style={{
-                    padding: '1.5rem',
-                    borderRadius: '12px',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    justifyContent: 'space-between',
-                  }}
+                  className="group flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-zinc-900/80 p-5 shadow-lg transition-all duration-300 hover:border-purple-500/40 hover:bg-zinc-900"
                 >
                   <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'flex-start',
-                        marginBottom: '1rem',
-                      }}
-                    >
+                    <div className="flex items-center justify-between">
                       <div
+                        className="flex h-10 w-10 items-center justify-center rounded-xl font-bold"
                         style={{
-                          width: '46px',
-                          height: '46px',
-                          borderRadius: '10px',
-                          backgroundColor: `${test.color}20`,
+                          backgroundColor: `${test.color}15`,
                           color: test.color,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
+                          border: `1px solid ${test.color}30`,
                         }}
                       >
-                        <IconComp style={{ width: '24px', height: '24px' }} />
+                        <Icon className="h-5 w-5" />
                       </div>
 
-                      {hasBadge ? (
-                        <span
-                          style={{
-                            fontSize: '0.75rem',
-                            padding: '0.25rem 0.65rem',
-                            borderRadius: '9999px',
-                            fontWeight: 700,
-                            backgroundColor:
-                              test.user_verified_level === 'EXPERT'
-                                ? 'rgba(245, 158, 11, 0.15)'
-                                : test.user_verified_level === 'INTERMEDIATE'
-                                ? 'rgba(139, 92, 246, 0.15)'
-                                : 'rgba(16, 185, 129, 0.15)',
-                            color:
-                              test.user_verified_level === 'EXPERT'
-                                ? '#F59E0B'
-                                : test.user_verified_level === 'INTERMEDIATE'
-                                ? '#8B5CF6'
-                                : '#10B981',
-                            border: `1px solid ${
-                              test.user_verified_level === 'EXPERT'
-                                ? 'rgba(245, 158, 11, 0.4)'
-                                : test.user_verified_level === 'INTERMEDIATE'
-                                ? 'rgba(139, 92, 246, 0.4)'
-                                : 'rgba(16, 185, 129, 0.4)'
-                            }`,
-                          }}
-                        >
-                          ★ Verified: {test.user_verified_level}
+                      {test.user_verified_level ? (
+                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400">
+                          Verified: {test.user_verified_level}
                         </span>
                       ) : (
-                        <span
-                          style={{
-                            fontSize: '0.75rem',
-                            color: 'var(--text-secondary)',
-                            padding: '0.2rem 0.5rem',
-                            borderRadius: '4px',
-                            backgroundColor: 'var(--bg-base)',
-                          }}
-                        >
+                        <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-0.5 text-[10px] font-bold text-zinc-400">
                           Unverified
                         </span>
                       )}
                     </div>
 
-                    <h3
-                      style={{
-                        fontSize: '1.15rem',
-                        fontWeight: 700,
-                        marginBottom: '0.35rem',
-                      }}
-                    >
+                    <h3 className="mt-3 text-sm font-bold text-white group-hover:text-purple-400 transition-colors">
                       {test.title}
                     </h3>
-                    <p
-                      style={{
-                        fontSize: '0.85rem',
-                        color: 'var(--text-secondary)',
-                        lineHeight: 1.5,
-                        marginBottom: '1.25rem',
-                      }}
-                    >
+                    <p className="mt-1 text-xs text-zinc-400 line-clamp-2">
                       {test.description}
                     </p>
                   </div>
 
-                  <div>
-                    <div
-                      style={{
-                        display: 'flex',
-                        gap: '1rem',
-                        fontSize: '0.78rem',
-                        color: 'var(--text-secondary)',
-                        marginBottom: '1.25rem',
-                        borderTop: '1px solid var(--border-surface)',
-                        paddingTop: '0.75rem',
-                      }}
-                    >
-                      <span
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '0.35rem',
-                        }}
-                      >
-                        <Clock style={{ width: '14px', height: '14px' }} />{' '}
-                        {test.duration_mins} mins
-                      </span>
-                      <span>•</span>
-                      <span>{test.questions_count} MCQs</span>
+                  <div className="mt-5 border-t border-zinc-800/80 pt-3">
+                    <div className="flex items-center justify-between text-xs text-zinc-400 mb-3">
+                      <span>{test.duration_mins} mins</span>
+                      <span>{test.questions_count} Questions</span>
                     </div>
 
                     <button
                       type="button"
-                      className="btn-primary"
-                      onClick={() => handleStartTest(test)}
-                      style={{
-                        width: '100%',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        gap: '0.4rem',
-                        fontSize: '0.875rem',
-                      }}
+                      onClick={() =>
+                        handleInitiateTest({
+                          id: test.id,
+                          title: `${test.title} Benchmark Test`,
+                          type: 'SKILL_BENCHMARK',
+                          duration_mins: test.duration_mins,
+                          skillTest: test,
+                        })
+                      }
+                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-purple-600 py-2 text-xs font-bold text-white shadow-md transition-all hover:bg-purple-500 active:scale-95"
                     >
-                      {hasBadge
-                        ? 'Level Up Assessment →'
-                        : 'Start Verification Test →'}
+                      <Sparkles className="h-3.5 w-3.5" />
+                      Take Proctored Verification
                     </button>
                   </div>
                 </div>
               )
             })}
-          </div>
-        </div>
-      ) : (
-        <div>
-          <div style={{ display: 'flex', gap: '1rem', marginBottom: '1.5rem' }}>
-            <button
-              type="button"
-              className={phase === 'phase1' ? 'btn-primary' : 'btn-secondary'}
-              onClick={() => setPhase('phase1')}
-            >
-              Phase 1: Pseudocode & Logic
-            </button>
-            <button
-              type="button"
-              className={phase === 'phase2' ? 'btn-primary' : 'btn-secondary'}
-              onClick={() => setPhase('phase2')}
-            >
-              Phase 2: Live Python Code
-            </button>
-          </div>
-
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr) 320px',
-              gap: '1.5rem',
-            }}
-          >
-            <div>
-              {phase === 'phase1' ? (
-                <div
-                  className="card-surface"
-                  style={{ padding: '1.5rem', borderRadius: '12px' }}
-                >
-                  <h3
-                    style={{
-                      fontSize: '1.2rem',
-                      fontWeight: 700,
-                      marginBottom: '0.5rem',
-                    }}
-                  >
-                    Phase 1: Algorithm & Pseudocode Design
-                  </h3>
-                  <p
-                    style={{
-                      fontSize: '0.85rem',
-                      color: 'var(--text-secondary)',
-                      marginBottom: '1rem',
-                    }}
-                  >
-                    Outline your time/space complexity and step-by-step logic.
-                  </p>
-
-                  <Editor
-                    height="380px"
-                    language="plaintext"
-                    theme="vs-dark"
-                    value={pseudocode}
-                    onChange={(val) => setPseudocode(val || '')}
-                    options={{ fontSize: 14, minimap: { enabled: false } }}
-                  />
-
-                  <button
-                    type="button"
-                    className="btn-primary"
-                    onClick={() => setPhase('phase2')}
-                    style={{ marginTop: '1rem' }}
-                  >
-                    Proceed to Phase 2 (Code Editor) →
-                  </button>
-                </div>
-              ) : (
-                <div
-                  className="card-surface"
-                  style={{ padding: '1.5rem', borderRadius: '12px' }}
-                >
-                  <div
-                    style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      marginBottom: '1rem',
-                    }}
-                  >
-                    <h3 style={{ fontSize: '1.2rem', fontWeight: 700 }}>
-                      Phase 2: Python Code Editor
-                    </h3>
-                    <button
-                      type="button"
-                      className="btn-secondary"
-                      onClick={handleRunPythonCode}
-                      disabled={isRunningCode}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.4rem',
-                      }}
-                    >
-                      <Play style={{ width: '16px', height: '16px' }} />
-                      {isRunningCode ? 'Running...' : 'Run Code'}
-                    </button>
-                  </div>
-
-                  <Editor
-                    height="380px"
-                    language="python"
-                    theme="vs-dark"
-                    value={code}
-                    onChange={(val) => setCode(val || '')}
-                    options={{ fontSize: 14, minimap: { enabled: false } }}
-                  />
-                </div>
-              )}
-            </div>
-
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '1rem',
-              }}
-            >
-              <div
-                className="card-surface"
-                style={{ padding: '1.25rem', borderRadius: '12px' }}
-              >
-                <h4
-                  style={{
-                    fontSize: '0.9rem',
-                    fontWeight: 700,
-                    marginBottom: '0.5rem',
-                  }}
-                >
-                  Terminal Output
-                </h4>
-                <pre
-                  style={{
-                    backgroundColor: 'var(--bg-base)',
-                    padding: '0.75rem',
-                    borderRadius: '8px',
-                    fontSize: '0.8rem',
-                    minHeight: '120px',
-                    maxHeight: '180px',
-                    overflowY: 'auto',
-                    fontFamily: 'monospace',
-                    color: '#10B981',
-                  }}
-                >
-                  {codeOutput || 'Click "Run Code" to test execution'}
-                </pre>
-              </div>
-
-              <div
-                className="card-surface"
-                style={{ padding: '1.25rem', borderRadius: '12px' }}
-              >
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '0.5rem',
-                    marginBottom: '0.75rem',
-                  }}
-                >
-                  <Shield
-                    style={{
-                      width: '20px',
-                      height: '20px',
-                      color: integrityScore >= 75 ? '#10B981' : '#EF4444',
-                    }}
-                  />
-                  <h4 style={{ fontSize: '0.95rem', fontWeight: 700 }}>
-                    Proctoring Monitor
-                  </h4>
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: '0.85rem',
-                    marginBottom: '0.4rem',
-                  }}
-                >
-                  <span style={{ color: 'var(--text-secondary)' }}>
-                    Tab Switches:
-                  </span>
-                  <strong
-                    style={{
-                      color:
-                        tabSwitches > 2 ? '#EF4444' : 'var(--text-primary)',
-                    }}
-                  >
-                    {tabSwitches} / 3 strikes
-                  </strong>
-                </div>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    fontSize: '0.85rem',
-                    marginBottom: '0.5rem',
-                  }}
-                >
-                  <span style={{ color: 'var(--text-secondary)' }}>
-                    Integrity Score:
-                  </span>
-                  <strong
-                    style={{
-                      color: integrityScore >= 75 ? '#10B981' : '#EF4444',
-                    }}
-                  >
-                    {integrityScore}%
-                  </strong>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={handleSubmitTwoPhase}
-                disabled={isSubmittingCode}
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  gap: '0.5rem',
-                }}
-              >
-                <Send style={{ width: '16px', height: '16px' }} />
-                {isSubmittingCode ? 'Submitting...' : 'Submit Solution'}
-              </button>
-
-              {twoPhaseResult && (
-                <div
-                  style={{
-                    padding: '0.85rem',
-                    backgroundColor: 'rgba(16, 185, 129, 0.15)',
-                    border: '1px solid rgba(16, 185, 129, 0.3)',
-                    borderRadius: '8px',
-                    color: '#10B981',
-                    fontSize: '0.85rem',
-                  }}
-                >
-                  ✓ {twoPhaseResult.message}
-                </div>
-              )}
-            </div>
           </div>
         </div>
       )}

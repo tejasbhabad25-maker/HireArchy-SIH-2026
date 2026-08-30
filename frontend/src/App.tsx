@@ -39,15 +39,20 @@ function App() {
   }
 
   return (
-    <div className={themeClass} style={{ display: 'flex', minHeight: '100vh', backgroundColor: 'var(--bg-base)', color: 'var(--text-primary)' }}>
-      {/* Sidebar Navigation */}
+    <div className="flex min-h-screen bg-zinc-950 text-white font-sans selection:bg-sky-500/30 selection:text-sky-200">
+      {/* 2-Column Structure: Fixed-width Left Sidebar */}
       <Sidebar currentPage={currentPage} onNavigate={handleNavigate} />
 
-      {/* Main Content Area */}
-      <div style={{ marginLeft: '250px', flex: 1, minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-        <Header />
+      {/* Main Fluid Scrollable Content Area */}
+      <div className="ml-[260px] flex min-h-screen flex-1 flex-col bg-zinc-950">
+        <Header
+          onSearch={(query) => console.log('Search:', query)}
+          onCreateNew={() => handleNavigate('jobs')}
+          onFilter={() => handleNavigate('analytics')}
+          onExport={() => alert('Exporting placement ecosystem report...')}
+        />
 
-        <main style={{ flex: 1, padding: '2rem 2.5rem', maxWidth: '1400px', width: '100%', margin: '0 auto' }}>
+        <main className="w-full max-w-7xl flex-1 px-6 py-6 sm:px-8 sm:py-8 mx-auto">
           {currentPage === 'dashboard' && <DashboardPage onNavigate={handleNavigate} />}
           {currentPage === 'profile' && <StudentProfilePage onNavigateToTest={(skillId) => handleNavigate('assessments', skillId)} />}
           {currentPage === 'jobs' && <JobsPage />}
@@ -62,4 +67,4 @@ function App() {
   )
 }
 
-export default App
+export default App

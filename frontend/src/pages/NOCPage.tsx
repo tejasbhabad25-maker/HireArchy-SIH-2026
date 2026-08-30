@@ -134,7 +134,7 @@ const NOCPage: React.FC = () => {
                       <td style={{ padding: '1.25rem 1.5rem' }}>
                         <div style={{ fontWeight: 600 }}>{noc.student_name || 'Aarav Sharma'}</div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontFamily: 'monospace' }}>
-                          {noc.id} • {noc.student_branch || 'CSE'}
+                          {noc.id} * {noc.student_branch || 'CSE'}
                         </div>
                       </td>
 
@@ -253,7 +253,7 @@ const NOCPage: React.FC = () => {
                 <Award style={{ width: '32px', height: '32px' }} />
               </div>
               <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Digital No Objection Certificate</h2>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Office of Placement & Training • HireArchy University</p>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>Office of Placement & Training * HireArchy University</p>
             </div>
 
             <div style={{ fontSize: '0.95rem', lineHeight: 1.7, marginBottom: '2rem' }}>

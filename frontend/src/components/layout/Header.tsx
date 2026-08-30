@@ -1,147 +1,94 @@
 import React from 'react'
-import { Bell, Search, LogOut, UserCheck } from 'lucide-react'
+import {
+  Bell,
+  Search,
+  LogOut,
+  Settings,
+  Sparkles,
+} from 'lucide-react'
 import { useAuthStore } from '../../stores/authStore'
 
 interface HeaderProps {
   onSearch?: (query: string) => void
+  onCreateNew?: () => void
+  onExport?: () => void
+  onFilter?: () => void
 }
 
 const ROLE_COLORS: Record<string, string> = {
-  STUDENT: '#8B5CF6',
-  TPO: '#F59E0B',
-  COMPANY: '#06B6D4',
-  ACADEMICIAN: '#10B981',
+  STUDENT: '#8b5cf6', // Royal Purple
+  TPO: '#06b6d4',     // Cyan
+  COMPANY: '#10b981', // Mint Emerald
+  ACADEMICIAN: '#f59e0b', // Amber
 }
 
-const Header: React.FC<HeaderProps> = ({ onSearch }) => {
+export const Header: React.FC<HeaderProps> = ({
+  onSearch,
+}) => {
   const { user, logout } = useAuthStore()
-
-  const roleColor = user?.role ? (ROLE_COLORS[user.role] || '#8B5CF6') : '#8B5CF6'
+  const roleColor = user?.role ? ROLE_COLORS[user.role] || '#8b5cf6' : '#8b5cf6'
 
   return (
-    <header style={{
-      backgroundColor: 'var(--bg-surface)',
-      borderBottom: '1px solid var(--border-surface)',
-      padding: '1rem 2rem',
-      display: 'flex',
-      alignItems: 'center',
-      justifyContent: 'space-between',
-      position: 'sticky',
-      top: 0,
-      zIndex: 20,
-    }}>
-      <div style={{ flex: 1, maxWidth: '420px', position: 'relative' }}>
-        <Search style={{
-          position: 'absolute',
-          left: '12px',
-          top: '50%',
-          transform: 'translateY(-50%)',
-          color: 'var(--text-secondary)',
-          width: '18px',
-          height: '18px',
-        }} />
-        <input
-          type="text"
-          placeholder="Search jobs, skills, candidates..."
-          onChange={(e) => onSearch && onSearch(e.target.value)}
-          className="input-field"
-          style={{ paddingLeft: '38px', paddingRight: '12px', height: '40px', fontSize: '0.875rem' }}
-        />
+    <header className="sticky top-0 z-40 flex h-16 w-full items-center justify-between border-b border-zinc-800/80 bg-zinc-950/80 px-6 backdrop-blur-md">
+      {/* Search Bar */}
+      <div className="flex flex-1 items-center gap-4 max-w-md">
+        <div className="relative w-full">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400" />
+          <input
+            type="text"
+            placeholder="Search jobs, skills, verified drives..."
+            onChange={(e) => onSearch && onSearch(e.target.value)}
+            className="w-full rounded-xl border border-zinc-800 bg-zinc-900/90 pl-10 pr-4 py-2 text-xs text-white placeholder-zinc-500 transition-all focus:border-purple-500 focus:bg-zinc-900 focus:outline-none focus:ring-1 focus:ring-purple-500 shadow-inner"
+          />
+        </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
-        {/* Role Badge */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <span style={{
-            fontSize: '0.75rem',
-            padding: '0.25rem 0.65rem',
-            borderRadius: '9999px',
-            fontWeight: 700,
-            backgroundColor: `${roleColor}20`,
+      {/* Right side items */}
+      <div className="flex items-center gap-4">
+        {/* Role Pill */}
+        <span
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold font-mono tracking-wide"
+          style={{
+            backgroundColor: `${roleColor}18`,
             color: roleColor,
-            border: `1px solid ${roleColor}40`,
-          }}>
-            ● {user?.role || 'STUDENT'}
-          </span>
-        </div>
-
-        {/* Notification Bell */}
-        <button
-          type="button"
-          style={{
-            position: 'relative',
-            padding: '0.5rem',
-            backgroundColor: 'transparent',
-            border: 'none',
-            cursor: 'pointer',
-            color: 'var(--text-secondary)',
-            display: 'flex',
-            alignItems: 'center',
+            borderColor: `${roleColor}35`,
           }}
         >
-          <Bell style={{ width: '18px', height: '18px' }} />
-          <span style={{
-            position: 'absolute',
-            top: '4px',
-            right: '4px',
-            width: '7px',
-            height: '7px',
-            backgroundColor: '#10B981',
-            borderRadius: '50%',
-          }} />
-        </button>
+          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: roleColor }} />
+          {user?.role || 'STUDENT'}
+        </span>
 
-        {/* User Avatar & Name */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
-          <div style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '50%',
-            background: 'linear-gradient(135deg, var(--accent-primary), var(--accent-secondary))',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            fontWeight: 'bold',
-            color: 'white',
-            fontSize: '0.9rem',
-          }}>
-            {user?.full_name?.charAt(0).toUpperCase() || 'U'}
-          </div>
-
-          <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1.2 }}>
-            <span style={{ fontSize: '0.875rem', fontWeight: 600 }}>{user?.full_name || 'User'}</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>{user?.email}</span>
-          </div>
-        </div>
-
-        {/* Logout Button */}
+        {/* Notifications Icon */}
         <button
           type="button"
-          onClick={logout}
-          title="Sign Out"
-          style={{
-            background: 'transparent',
-            border: '1px solid var(--border-surface)',
-            borderRadius: '8px',
-            padding: '0.45rem',
-            color: 'var(--text-secondary)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'all 0.2s ease',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.color = '#EF4444'
-            e.currentTarget.style.borderColor = '#EF4444'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.color = 'var(--text-secondary)'
-            e.currentTarget.style.borderColor = 'var(--border-surface)'
-          }}
+          title="Notifications"
+          className="relative p-2 text-zinc-400 hover:text-white transition-colors rounded-lg hover:bg-zinc-900"
         >
-          <LogOut style={{ width: '16px', height: '16px' }} />
+          <Bell className="h-4.5 w-4.5" />
+          <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-zinc-950" />
         </button>
+
+        {/* User Info & Logout */}
+        <div className="flex items-center gap-3 pl-3 border-l border-zinc-800">
+          <div className="flex items-center gap-2.5">
+            <div className="h-8 w-8 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center font-bold text-white text-xs shadow-sm">
+              {user?.full_name?.charAt(0).toUpperCase() || 'U'}
+            </div>
+            <div className="hidden lg:flex flex-col text-left leading-tight">
+              <span className="text-xs font-bold text-white">{user?.full_name || 'User'}</span>
+              <span className="text-[11px] text-zinc-400">{user?.email}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={logout}
+            title="Sign Out"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-zinc-800 text-zinc-400 transition-all hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-400"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
+        </div>
       </div>
     </header>
   )

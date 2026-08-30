@@ -1,3 +1,7 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 * {
   margin: 0;
   padding: 0;
@@ -5,15 +9,16 @@
 }
 
 :root {
-  --bg-base: #121417;
-  --bg-surface: #1B1E23;
-  --border-surface: #292E37;
+  --bg-base: #181A1D;
+  --bg-surface: #20242A;
+  --border-surface: #2D323B;
   --text-primary: #FFFFFF;
-  --text-secondary: #9BA3AF;
+  --text-secondary: #A0A6B2;
   --accent-primary: #8B5CF6;
   --accent-secondary: #EC4899;
   --accent-hover: #A78BFA;
   --border-tint: #7C3AED;
+  --glow: rgba(139, 92, 246, 0.15);
 }
 
 /* 🎓 STUDENT: Royal Purple & Vibrant Pink */
@@ -34,13 +39,13 @@
   --glow: rgba(6, 182, 212, 0.15);
 }
 
-/* 🏢 COMPANY: Precision Emerald & Mint */
+/* 🏢 COMPANY: Cyber Cyan (Recruiter Workspace) */
 .theme-company, .theme-mint {
-  --accent-primary: #10B981;
-  --accent-secondary: #059669;
-  --accent-hover: #34D399;
-  --border-tint: #047857;
-  --glow: rgba(16, 185, 129, 0.15);
+  --accent-primary: #06B6D4;
+  --accent-secondary: #0891B2;
+  --accent-hover: #22D3EE;
+  --border-tint: #0E766E;
+  --glow: rgba(6, 182, 212, 0.15);
 }
 
 /* 📚 ACADEMICIAN: Solar Amber & Warm Gold */
@@ -53,12 +58,66 @@
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   background-color: var(--bg-base);
   color: var(--text-primary);
   min-height: 100vh;
 }
 
+/* Custom Scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #181A1D; 
+}
+::-webkit-scrollbar-thumb {
+  background: #36343a; 
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #494551; 
+}
+
+/* Glassmorphism & Atmospheric Shadows */
+.glass-card {
+  background: rgba(32, 36, 42, 0.75);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(63, 69, 82, 0.5);
+}
+
+.ambient-shadow {
+  box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.6);
+}
+
+.neon-gradient {
+  background: linear-gradient(to right, #8B5CF6, #EC4899);
+}
+
+.neon-text {
+  background: linear-gradient(to right, #8B5CF6, #EC4899);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Student-specific Styles */
+.student-gradient-border {
+  border-top: 2px solid;
+  border-image: linear-gradient(to right, #cfbcff, #ffdf93) 1;
+}
+
+.student-glow {
+  box-shadow: 0 0 15px rgba(207, 188, 255, 0.1);
+}
+
+.student-text-gradient {
+  background: linear-gradient(to right, #cfbcff, #ffdf93);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Base Utility Classes */
 .card-surface {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-surface);
