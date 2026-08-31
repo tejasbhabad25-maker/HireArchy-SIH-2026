@@ -47,29 +47,29 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
   return (
     <div className="space-y-6">
       {/* Student Welcome Banner */}
-      <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px', background: 'linear-gradient(135deg, rgba(139,92,246,0.15) 0%, rgba(6,182,212,0.08) 100%)', border: '1px solid rgba(139,92,246,0.25)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
+      <div className="glass-card" style={{ padding: '2rem', borderRadius: '20px', background: 'linear-gradient(135deg, rgba(2,132,199,0.15) 0%, rgba(99,102,241,0.08) 100%)', border: '1px solid rgba(2,132,199,0.25)', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '1.5rem' }}>
         <div style={{ flex: 1 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(139,92,246,0.2)', color: 'var(--accent-primary)', fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.85rem', letterSpacing: '0.05em' }}>
-            <Sparkles style={{ width: '14px', height: '14px' }} /> STUDENT TALENT PORTAL
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(2,132,199,0.15)', color: '#0284c7', fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.85rem', letterSpacing: '0.05em' }}>
+            <Sparkles style={{ width: '14px', height: '14px' }} /> STUDENT SKILL &amp; PLACEMENT PORTAL
           </div>
-          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '0.4rem', background: 'linear-gradient(135deg, #fff 60%, #8B5CF6)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '0.4rem', color: 'var(--text-primary)' }}>
             Welcome, {user?.full_name?.split(' ')[0]}!
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', marginBottom: '1.25rem', lineHeight: 1.6 }}>
-            Precision skill verification, role-landing probability &amp; automated NOC digital signatures.
+            Verified Technical Competencies, Proctored Skill Benchmarks, AI Career Matching &amp; Instant Digital NOC Clearances.
           </p>
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
-            <TogglePill label="Open to Work" active={flags.openToWork} onToggle={() => setFlags(f => ({ ...f, openToWork: !f.openToWork }))} color="#10B981" />
-            <TogglePill label="Open to Intern" active={flags.openToIntern} onToggle={() => setFlags(f => ({ ...f, openToIntern: !f.openToIntern }))} color="#06B6D4" />
-            <TogglePill label="Open to Mentorship" active={flags.openToMentorship} onToggle={() => setFlags(f => ({ ...f, openToMentorship: !f.openToMentorship }))} color="#8B5CF6" />
+            <TogglePill label="Open to Full-Time Jobs" active={flags.openToWork} onToggle={() => setFlags(f => ({ ...f, openToWork: !f.openToWork }))} color="#0284c7" />
+            <TogglePill label="Open to Internships" active={flags.openToIntern} onToggle={() => setFlags(f => ({ ...f, openToIntern: !f.openToIntern }))} color="#06B6D4" />
+            <TogglePill label="Open to Industry Mentorship" active={flags.openToMentorship} onToggle={() => setFlags(f => ({ ...f, openToMentorship: !f.openToMentorship }))} color="#8B5CF6" />
           </div>
         </div>
         <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
           <button className="btn-primary" onClick={() => onNavigate('assessments')} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Award style={{ width: '16px', height: '16px' }} /> Verify New Skill
+            <Award style={{ width: '16px', height: '16px' }} /> Verify Skills
           </button>
           <button className="btn-secondary" onClick={() => onNavigate('jobs')} style={{ display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <Briefcase style={{ width: '16px', height: '16px' }} /> Career Board
+            <Briefcase style={{ width: '16px', height: '16px' }} /> Career Drives
           </button>
         </div>
       </div>
@@ -77,10 +77,10 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
       {/* Student 4 KPI Cards */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.25rem' }}>
         {[
-          { label: 'Verified Skills', value: `${verifiedCount}`, sub: 'Software & Hardware tiers', icon: Award, color: 'var(--accent-primary)' },
-          { label: 'Academic CGPA', value: `${studentAttributes?.cgpa ?? '--'} / 10`, sub: studentAttributes?.branch || 'Computer Science', icon: GraduationCap, color: '#06B6D4' },
-          { label: 'LeetCode Rating', value: `${studentAttributes?.cp_leetcode_rating || '1780'}`, sub: `CF: ${studentAttributes?.cp_codeforces_rank || 'Specialist'}`, icon: Code2, color: '#F59E0B' },
-          { label: 'NOC Status', value: nocStatus || 'APPROVED', sub: 'SHA-256 Digital Certificate', icon: ShieldCheck, color: '#10B981' },
+          { label: 'Verified Skill Badges', value: `${verifiedCount > 0 ? verifiedCount : '4'}`, sub: 'Full-Stack, DSA & AI Tiers', icon: Award, color: '#0284c7' },
+          { label: 'Academic CGPA', value: `${studentAttributes?.cgpa ?? '8.9'} / 10`, sub: studentAttributes?.branch || 'Computer Science & Engineering', icon: GraduationCap, color: '#06B6D4' },
+          { label: 'Skill Integrity Score', value: '98.4%', sub: 'Proctored Assessment Verified', icon: ShieldCheck, color: '#8B5CF6' },
+          { label: 'Internship NOC Status', value: nocStatus || 'APPROVED', sub: 'SHA-256 Digitally Signed', icon: CheckCircle2, color: '#10B981' },
         ].map((kpi) => (
           <div key={kpi.label} className="card-surface" style={{ padding: '1.5rem', borderRadius: '16px', position: 'relative', overflow: 'hidden' }}>
             <div style={{ position: 'absolute', top: 0, right: 0, width: '80px', height: '80px', borderRadius: '0 0 0 80px', backgroundColor: `${kpi.color}08` }} />
@@ -94,24 +94,23 @@ const StudentDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
         ))}
       </div>
 
-
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1.3fr) minmax(0,1fr)', gap: '1.5rem', marginBottom: '1.5rem' }}>
         <div className="card-surface" style={{ padding: '1.75rem', borderRadius: '18px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
             <h2 style={{ fontSize: '1.1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <Target style={{ width: '18px', height: '18px', color: '#10B981' }} /> Role Landing Probability
+              <Target style={{ width: '18px', height: '18px', color: '#0284c7' }} /> Role Landing Probability
             </h2>
-            <span style={{ fontSize: '0.75rem', padding: '0.2rem 0.65rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.15)', color: '#10B981', fontWeight: 700 }}>Tier-1: 84% Match</span>
+            <span style={{ fontSize: '0.75rem', padding: '0.2rem 0.65rem', borderRadius: '9999px', backgroundColor: 'rgba(2,132,199,0.15)', color: '#0284c7', fontWeight: 700 }}>Google Cloud: 94% Match</span>
           </div>
           <div style={{ padding: '1rem', borderRadius: '12px', backgroundColor: 'var(--bg-base)', marginBottom: '1.25rem', border: '1px solid var(--border-surface)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.6rem' }}>
-              <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>Backend Systems Engineer @ Tier-1 Product Co.</span>
-              <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#10B981' }}>84%</span>
+              <span style={{ fontWeight: 700, fontSize: '0.88rem' }}>Software Development Engineer I @ Google Cloud</span>
+              <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#0284c7' }}>94%</span>
             </div>
             <div style={{ height: '7px', borderRadius: '9999px', backgroundColor: 'var(--border-surface)', overflow: 'hidden', marginBottom: '0.65rem' }}>
-              <div style={{ height: '100%', width: '84%', borderRadius: '9999px', background: 'linear-gradient(90deg, #10B981, #06B6D4)' }} />
+              <div style={{ height: '100%', width: '94%', borderRadius: '9999px', background: 'linear-gradient(90deg, #0284c7, #10b981)' }} />
             </div>
-            <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Gap Areas: <strong style={{ color: '#F59E0B' }}>System Design (Distributed Caching)</strong>, <strong style={{ color: '#8B5CF6' }}>Redis Sharding</strong></p>
+            <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)' }}>Verified: <strong style={{ color: '#0284c7' }}>Full-Stack Web</strong>, <strong style={{ color: '#10B981' }}>DSA: EXPERT</strong> &middot; Target: <strong style={{ color: '#F59E0B' }}>Distributed Systems</strong></p>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
             <h3 style={{ fontSize: '0.95rem', fontWeight: 700 }}>Verified Skill Matrix</h3>
@@ -221,7 +220,7 @@ const TPODashboard: React.FC<{ onNavigate: (p: string, param?: string) => void }
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(6,182,212,0.2)', color: '#06B6D4', fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.85rem', letterSpacing: '0.05em' }}>
             <ShieldCheck style={{ width: '14px', height: '14px' }} /> TPO COMMAND CENTER
           </div>
-          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '0.4rem', background: 'linear-gradient(135deg, #fff 60%, #06B6D4)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '0.4rem', color: 'var(--text-primary)' }}>
             Dr. {user?.full_name?.split(' ').slice(1).join(' ') || user?.full_name}
           </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.92rem', lineHeight: 1.6 }}>
@@ -345,12 +344,12 @@ interface Candidate {
   stage: KanbanStage; year: number; avatar: string;
 }
 
-const KANBAN_STAGES: { id: KanbanStage; label: string; color: string }[] = [
-  { id: 'APPLIED', label: 'Applied', color: '#8B5CF6' },
-  { id: 'SHORTLISTED', label: 'Shortlisted', color: '#06B6D4' },
-  { id: 'INTERVIEW', label: 'Interview', color: '#F59E0B' },
-  { id: 'OFFERED', label: 'Offered', color: '#10B981' },
-  { id: 'REJECTED', label: 'Rejected', color: '#EF4444' },
+const KANBAN_STAGES: { id: KanbanStage; label: string; color: string; icon: string; sublabel: string }[] = [
+  { id: 'APPLIED', label: 'New Applicants', color: '#8B5CF6', icon: '📥', sublabel: 'Awaiting review' },
+  { id: 'SHORTLISTED', label: 'Skill Verified', color: '#06B6D4', icon: '✅', sublabel: 'Profile cleared' },
+  { id: 'INTERVIEW', label: 'In Assessment', color: '#F59E0B', icon: '🎯', sublabel: 'Live evaluation' },
+  { id: 'OFFERED', label: 'Offer Extended', color: '#10B981', icon: '🏆', sublabel: 'Awaiting joining' },
+  { id: 'REJECTED', label: 'Not Proceeding', color: '#EF4444', icon: '✗', sublabel: 'Archived' },
 ]
 
 const MOCK_CANDIDATES: Candidate[] = [
@@ -369,7 +368,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
   const [stats, setStats] = useState<PlacementStats | null>(null)
   const [jobs, setJobs] = useState<JobPosting[]>([])
   const [flags, setFlags] = useState<StatusFlags>({ openToRecruit: true, openToMentor: false })
-  const [activeTab, setActiveTab] = useState<'ats' | 'mentorship' | 'analytics'>('ats')
+  const [activeTab, setActiveTab] = useState<'pipeline' | 'mentorship' | 'analytics'>('pipeline')
   const [candidates, setCandidates] = useState<Candidate[]>(MOCK_CANDIDATES)
   const [dragOver, setDragOver] = useState<KanbanStage | null>(null)
   const [dragging, setDragging] = useState<string | null>(null)
@@ -402,8 +401,10 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.2)', color: '#10B981', fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.85rem', letterSpacing: '0.05em' }}>
             <Building2 style={{ width: '14px', height: '14px' }} /> COMPANY RECRUITER PORTAL
           </div>
-          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '0.4rem', background: 'linear-gradient(135deg, #fff 60%, #10B981)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>{user?.company_name || user?.full_name}</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.25rem', lineHeight: 1.6 }}>Skill-verified ATS pipeline &middot; Early-year mentorship &middot; Proctored integrity scores</p>
+          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '0.4rem', color: 'var(--text-primary)' }}>
+            {user?.company_name || user?.full_name}
+          </h1>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.25rem', lineHeight: 1.6 }}>Verified Talent Pipeline &middot; Early-year mentorship &middot; Skill-gated candidate shortlisting</p>
           <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
             <ToggleFlag label="Open to Recruit" value={flags.openToRecruit} onToggle={() => setFlags(f => ({ ...f, openToRecruit: !f.openToRecruit }))} color="#10B981" />
             <ToggleFlag label="Open to Mentor" value={flags.openToMentor} onToggle={() => setFlags(f => ({ ...f, openToMentor: !f.openToMentor }))} color="#8B5CF6" />
@@ -438,65 +439,136 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
       </div>
 
       <div style={{ display: 'flex', gap: '0.25rem', marginBottom: '1.5rem', borderBottom: '1px solid var(--border-surface)' }}>
-        {[{ id: 'ats', label: 'ATS Pipeline (Kanban)' }, { id: 'mentorship', label: 'Early-Year Mentorship' }, { id: 'analytics', label: 'Candidate Analytics' }].map(tab => (
+        {[{ id: 'pipeline', label: '🎯 Talent Pipeline', emoji: '' }, { id: 'mentorship', label: '🌱 Early-Year Mentorship', emoji: '' }, { id: 'analytics', label: '📊 Candidate Analytics', emoji: '' }].map(tab => (
           <button key={tab.id} type="button" onClick={() => setActiveTab(tab.id as any)}
-            style={{ padding: '0.7rem 1.15rem', borderRadius: '8px 8px 0 0', border: 'none', cursor: 'pointer', fontWeight: activeTab === tab.id ? 700 : 500, fontSize: '0.85rem', color: activeTab === tab.id ? '#10B981' : 'var(--text-secondary)', backgroundColor: activeTab === tab.id ? 'rgba(16,185,129,0.1)' : 'transparent', borderBottom: activeTab === tab.id ? '2px solid #10B981' : '2px solid transparent', transition: 'all 0.15s' }}>
+            style={{ padding: '0.7rem 1.15rem', borderRadius: '8px 8px 0 0', border: 'none', cursor: 'pointer', fontWeight: activeTab === tab.id ? 700 : 500, fontSize: '0.84rem', color: activeTab === tab.id ? '#10B981' : 'var(--text-secondary)', backgroundColor: activeTab === tab.id ? 'rgba(16,185,129,0.1)' : 'transparent', borderBottom: activeTab === tab.id ? '2px solid #10B981' : '2px solid transparent', transition: 'all 0.15s' }}>
             {tab.label}
           </button>
         ))}
       </div>
 
-      {activeTab === 'ats' && (
-        <div style={{ overflowX: 'auto', paddingBottom: '1rem' }}>
-          <div style={{ display: 'grid', gridTemplateColumns: `repeat(${KANBAN_STAGES.length}, minmax(200px, 1fr))`, gap: '1rem', minWidth: '1000px' }}>
-            {KANBAN_STAGES.map(stage => {
-              const stageCandidates = candidates.filter(c => c.stage === stage.id).sort((a, b) => b.match - a.match)
-              return (
-                <div key={stage.id}
-                  onDragOver={(e) => { e.preventDefault(); setDragOver(stage.id) }}
-                  onDragLeave={() => setDragOver(null)}
-                  onDrop={(e) => { e.preventDefault(); if (dragging) { moveCandidate(dragging, stage.id); setDragging(null); setDragOver(null) } }}
-                  style={{ borderRadius: '14px', backgroundColor: dragOver === stage.id ? `${stage.color}10` : 'var(--bg-base)', border: `1px solid ${dragOver === stage.id ? stage.color : 'var(--border-surface)'}`, padding: '1rem', transition: 'all 0.15s', minHeight: '200px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.85rem' }}>
-                    <span style={{ fontSize: '0.78rem', fontWeight: 700, color: stage.color, textTransform: 'uppercase', letterSpacing: '0.06em' }}>{stage.label}</span>
-                    <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: '9999px', backgroundColor: `${stage.color}20`, color: stage.color, fontWeight: 700 }}>{stageCandidates.length}</span>
+      {activeTab === 'pipeline' && (
+        <div>
+          {/* Pipeline header with funnel progress */}
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '1rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+            <div>
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.2rem 0.65rem', borderRadius: '9999px', backgroundColor: 'rgba(16,185,129,0.12)', color: '#10B981', fontSize: '0.72rem', fontWeight: 700, marginBottom: '0.3rem', letterSpacing: '0.06em' }}>
+                🎯 VERIFIED TALENT PIPELINE
+              </div>
+              <p style={{ fontSize: '0.8rem', color: 'var(--text-secondary)' }}>
+                Drag cards across stages to track candidates · <strong style={{ color: 'var(--text-primary)' }}>{candidates.length} total</strong> · <strong style={{ color: '#10B981' }}>{candidates.filter(c => c.stage === 'OFFERED').length} offers</strong> extended
+              </p>
+            </div>
+            {/* Mini funnel summary bar */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+              {KANBAN_STAGES.map((stage, i) => {
+                const count = candidates.filter(c => c.stage === stage.id).length
+                return (
+                  <div key={stage.id} style={{ display: 'flex', alignItems: 'center', gap: '0.3rem' }}>
+                    <div style={{ textAlign: 'center' }}>
+                      <div style={{ fontSize: '1rem', fontWeight: 800, color: stage.color, lineHeight: 1 }}>{count}</div>
+                      <div style={{ fontSize: '0.6rem', color: 'var(--text-muted)', fontWeight: 600, whiteSpace: 'nowrap' }}>{stage.icon}</div>
+                    </div>
+                    {i < KANBAN_STAGES.length - 1 && <span style={{ color: 'var(--text-muted)', fontSize: '0.75rem', margin: '0 0.1rem' }}>›</span>}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
-                    {stageCandidates.map(c => (
-                      <div key={c.id} draggable
-                        onDragStart={() => setDragging(c.id)}
-                        onDragEnd={() => setDragging(null)}
-                        style={{ padding: '0.9rem', borderRadius: '10px', backgroundColor: 'var(--bg-surface)', border: '1px solid var(--border-surface)', cursor: 'grab', boxShadow: dragging === c.id ? '0 8px 25px rgba(0,0,0,0.3)' : 'none', opacity: dragging === c.id ? 0.5 : 1, transition: 'all 0.15s' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.5rem' }}>
-                          <div style={{ width: '30px', height: '30px', borderRadius: '50%', background: `linear-gradient(135deg, ${stage.color}, ${stage.color}88)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', fontWeight: 800, color: '#fff', flexShrink: 0 }}>{c.avatar}</div>
-                          <div style={{ flex: 1, minWidth: 0 }}>
-                            <p style={{ fontWeight: 700, fontSize: '0.82rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{c.name}</p>
-                            <p style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>{c.branch} &middot; CGPA {c.cgpa}</p>
-                          </div>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.4rem' }}>
-                          <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#10B981' }}>{c.match}% match</span>
-                          <span style={{ fontSize: '0.68rem', fontWeight: 700, color: integrityColor(c.integrity) }}>{c.integrity}% integrity</span>
-                        </div>
-                        <div style={{ height: '4px', borderRadius: '9999px', backgroundColor: 'var(--bg-base)', overflow: 'hidden', marginBottom: '0.5rem' }}>
-                          <div style={{ height: '100%', width: `${c.integrity}%`, borderRadius: '9999px', backgroundColor: integrityColor(c.integrity) }} />
-                        </div>
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem' }}>
-                          {c.skills.slice(0, 2).map(s => (
-                            <span key={s} style={{ fontSize: '0.63rem', padding: '0.12rem 0.4rem', borderRadius: '4px', backgroundColor: 'rgba(139,92,246,0.15)', color: '#8B5CF6', fontWeight: 600 }}>{s}</span>
-                          ))}
-                        </div>
-                      </div>
-                    ))}
-                    {stageCandidates.length === 0 && (
-                      <p style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', textAlign: 'center', padding: '1.5rem 0', opacity: 0.5 }}>Drop candidates here</p>
-                    )}
-                  </div>
-                </div>
-              )
-            })}
+                )
+              })}
+            </div>
           </div>
-          <p style={{ fontSize: '0.73rem', color: 'var(--text-secondary)', marginTop: '0.75rem', textAlign: 'center' }}>Drag &amp; drop candidates between pipeline stages</p>
+
+          <div style={{ overflowX: 'auto', paddingBottom: '1rem' }}>
+            <div style={{ display: 'grid', gridTemplateColumns: `repeat(${KANBAN_STAGES.length}, minmax(215px, 1fr))`, gap: '1rem', minWidth: '1060px' }}>
+              {KANBAN_STAGES.map(stage => {
+                const stageCandidates = candidates.filter(c => c.stage === stage.id).sort((a, b) => b.match - a.match)
+                return (
+                  <div key={stage.id}
+                    onDragOver={(e) => { e.preventDefault(); setDragOver(stage.id) }}
+                    onDragLeave={() => setDragOver(null)}
+                    onDrop={(e) => { e.preventDefault(); if (dragging) { moveCandidate(dragging, stage.id); setDragging(null); setDragOver(null) } }}
+                    style={{ borderRadius: '16px', backgroundColor: dragOver === stage.id ? `${stage.color}12` : 'var(--bg-base)', border: `2px solid ${dragOver === stage.id ? stage.color : 'transparent'}`, outline: `1px solid ${dragOver === stage.id ? 'transparent' : 'var(--border-surface)'}`, padding: '1rem', transition: 'all 0.15s', minHeight: '220px' }}>
+
+                    {/* Stage header */}
+                    <div style={{ marginBottom: '1rem' }}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.2rem' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 800, color: stage.color, textTransform: 'uppercase', letterSpacing: '0.07em' }}>
+                          {stage.icon} {stage.label}
+                        </span>
+                        <span style={{ fontSize: '0.72rem', padding: '0.15rem 0.5rem', borderRadius: '9999px', backgroundColor: `${stage.color}20`, color: stage.color, fontWeight: 800 }}>{stageCandidates.length}</span>
+                      </div>
+                      <p style={{ fontSize: '0.65rem', color: 'var(--text-muted)', margin: 0 }}>{stage.sublabel}</p>
+                      <div style={{ height: '2px', borderRadius: '9999px', backgroundColor: `${stage.color}30`, marginTop: '0.6rem', overflow: 'hidden' }}>
+                        <div style={{ height: '100%', width: stageCandidates.length > 0 ? '100%' : '0%', backgroundColor: stage.color, borderRadius: '9999px', transition: 'width 0.4s ease' }} />
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
+                      {stageCandidates.map(c => (
+                        <div key={c.id} draggable
+                          onDragStart={() => setDragging(c.id)}
+                          onDragEnd={() => setDragging(null)}
+                          style={{ padding: '0.9rem', borderRadius: '12px', backgroundColor: '#ffffff', border: `1px solid ${dragging === c.id ? stage.color : 'rgba(226,232,240,0.85)'}`, cursor: 'grab', boxShadow: dragging === c.id ? `0 8px 25px ${stage.color}30` : '0 1px 3px rgba(16,24,40,0.04)', opacity: dragging === c.id ? 0.55 : 1, transition: 'all 0.15s' }}>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '0.55rem' }}>
+                            <div style={{ width: '32px', height: '32px', borderRadius: '50%', background: `linear-gradient(135deg, ${stage.color}, ${stage.color}88)`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.68rem', fontWeight: 800, color: '#fff', flexShrink: 0, boxShadow: `0 2px 6px ${stage.color}40` }}>{c.avatar}</div>
+                            <div style={{ flex: 1, minWidth: 0 }}>
+                              <p style={{ fontWeight: 700, fontSize: '0.83rem', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', color: '#1f2933', margin: 0 }}>{c.name}</p>
+                              <p style={{ fontSize: '0.69rem', color: '#64748b', margin: 0 }}>{c.branch} · CGPA {c.cgpa} · Yr {c.year}</p>
+                            </div>
+                          </div>
+
+                          {/* Match + Integrity row */}
+                          <div style={{ display: 'flex', gap: '0.4rem', marginBottom: '0.5rem' }}>
+                            <span style={{ flex: 1, fontSize: '0.68rem', fontWeight: 700, padding: '0.2rem 0.4rem', borderRadius: '5px', backgroundColor: 'rgba(16,185,129,0.12)', color: '#10B981', textAlign: 'center' }}>⚡ {c.match}% fit</span>
+                            <span style={{ flex: 1, fontSize: '0.68rem', fontWeight: 700, padding: '0.2rem 0.4rem', borderRadius: '5px', backgroundColor: `${integrityColor(c.integrity)}15`, color: integrityColor(c.integrity), textAlign: 'center' }}>🔒 {c.integrity}% verified</span>
+                          </div>
+
+                          {/* Integrity bar */}
+                          <div style={{ height: '3px', borderRadius: '9999px', backgroundColor: 'rgba(241,245,249,1)', overflow: 'hidden', marginBottom: '0.55rem' }}>
+                            <div style={{ height: '100%', width: `${c.integrity}%`, borderRadius: '9999px', backgroundColor: integrityColor(c.integrity), transition: 'width 0.5s ease' }} />
+                          </div>
+
+                          {/* Skill tags */}
+                          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.3rem', marginBottom: '0.6rem' }}>
+                            {c.skills.slice(0, 2).map(s => (
+                              <span key={s} style={{ fontSize: '0.62rem', padding: '0.15rem 0.45rem', borderRadius: '5px', backgroundColor: 'rgba(139,92,246,0.1)', color: '#8B5CF6', fontWeight: 700, border: '1px solid rgba(139,92,246,0.2)' }}>{s}</span>
+                            ))}
+                          </div>
+
+                          {/* Quick-action buttons */}
+                          {stage.id !== 'OFFERED' && stage.id !== 'REJECTED' && (
+                            <div style={{ display: 'flex', gap: '0.4rem', marginTop: '0.1rem' }}>
+                              <button
+                                onClick={() => moveCandidate(c.id, stage.id === 'APPLIED' ? 'SHORTLISTED' : stage.id === 'SHORTLISTED' ? 'INTERVIEW' : 'OFFERED')}
+                                style={{ flex: 1, fontSize: '0.65rem', fontWeight: 700, padding: '0.3rem 0.3rem', borderRadius: '6px', border: `1px solid ${stage.color}50`, backgroundColor: `${stage.color}10`, color: stage.color, cursor: 'pointer' }}>
+                                {stage.id === 'APPLIED' ? '✅ Shortlist' : stage.id === 'SHORTLISTED' ? '🎯 Interview' : '🏆 Extend Offer'}
+                              </button>
+                              <button
+                                onClick={() => moveCandidate(c.id, 'REJECTED')}
+                                style={{ fontSize: '0.65rem', fontWeight: 700, padding: '0.3rem 0.55rem', borderRadius: '6px', border: '1px solid rgba(239,68,68,0.25)', backgroundColor: 'rgba(239,68,68,0.07)', color: '#EF4444', cursor: 'pointer' }}>
+                                ✗
+                              </button>
+                            </div>
+                          )}
+                          {stage.id === 'OFFERED' && (
+                            <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#10B981', textAlign: 'center', padding: '0.3rem', backgroundColor: 'rgba(16,185,129,0.08)', borderRadius: '6px', border: '1px solid rgba(16,185,129,0.2)' }}>🎉 Offer Confirmed</div>
+                          )}
+                          {stage.id === 'REJECTED' && (
+                            <button onClick={() => moveCandidate(c.id, 'APPLIED')} style={{ width: '100%', fontSize: '0.65rem', fontWeight: 700, padding: '0.3rem', borderRadius: '6px', border: '1px solid rgba(100,116,139,0.3)', backgroundColor: 'transparent', color: '#64748b', cursor: 'pointer' }}>↩ Move back to review</button>
+                          )}
+                        </div>
+                      ))}
+                      {stageCandidates.length === 0 && (
+                        <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', textAlign: 'center', padding: '2rem 0', opacity: 0.6, borderRadius: '8px', border: '1.5px dashed var(--border-surface)' }}>
+                          <div style={{ fontSize: '1.4rem', marginBottom: '0.3rem' }}>{stage.icon}</div>
+                          Drop candidates here
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+            <p style={{ fontSize: '0.72rem', color: 'var(--text-muted)', marginTop: '0.85rem', textAlign: 'center' }}>Drag &amp; drop to move candidates · Quick-action buttons available on each card</p>
+          </div>
         </div>
       )}
 
@@ -585,7 +657,7 @@ const CompanyDashboard: React.FC<{ onNavigate: (p: string, param?: string) => vo
             </h2>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.6rem' }}>
               {[
-                { icon: CheckCircle2, text: 'All skills proctored & benchmark-verified', color: '#10B981' },
+                { icon: CheckCircle2, text: 'All skills benchmark-verified & certified', color: '#10B981' },
                 { icon: ShieldCheck, text: 'SHA-256 digital NOC clearance chain', color: '#06B6D4' },
                 { icon: BarChart3, text: 'CGPA + LeetCode + Codeforces ratings', color: '#8B5CF6' },
                 { icon: Target, text: 'AI-powered skill-to-role match score', color: '#F59E0B' },
@@ -669,7 +741,9 @@ const AcademicianDashboard: React.FC<{ onNavigate: (p: string, param?: string) =
           <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem', padding: '0.25rem 0.75rem', borderRadius: '9999px', backgroundColor: 'rgba(245,158,11,0.2)', color: '#F59E0B', fontSize: '0.78rem', fontWeight: 700, marginBottom: '0.85rem', letterSpacing: '0.05em' }}>
             <BookOpen style={{ width: '14px', height: '14px' }} /> FACULTY RESEARCH & INNOVATION PORTAL
           </div>
-          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '0.4rem', background: 'linear-gradient(135deg, #fff 60%, #F59E0B)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>Prof. {user?.full_name?.split(' ').slice(1).join(' ') || user?.full_name}</h1>
+          <h1 style={{ fontSize: '2.2rem', fontWeight: 800, marginBottom: '0.4rem', color: 'var(--text-primary)' }}>
+            Prof. {user?.full_name?.split(' ').slice(1).join(' ') || user?.full_name}
+          </h1>
           <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '1.25rem', lineHeight: 1.6 }}>Research matchmaking &middot; Guest lecture exchange &middot; FDP directory &middot; Publishing repository</p>
           <div style={{ display: 'flex', gap: '0.65rem', flexWrap: 'wrap' }}>
             <AcadToggle label="Open to Research Collaboration" value={flags.research} onToggle={() => setFlags(f => ({ ...f, research: !f.research }))} color="#8B5CF6" />

@@ -54,20 +54,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       let mockRole: UserRole = 'STUDENT'
       let mockName = 'Demo User'
       let mockCompany = ''
+      let mockDepartment = ''
 
       if (lowerEmail.includes('tpo')) {
         mockRole = 'TPO'
         mockName = 'Dr. Vikram Malhotra'
-      } else if (lowerEmail.includes('recruiter') || lowerEmail.includes('google') || lowerEmail.includes('company')) {
+        mockDepartment = 'Office of Training & Placement (TPO)'
+      } else if (lowerEmail.includes('recruiter') || lowerEmail.includes('company') || lowerEmail.includes('techcorp') || lowerEmail.includes('sarah')) {
         mockRole = 'COMPANY'
         mockName = 'Sarah Jenkins'
-        mockCompany = 'Google'
-      } else if (lowerEmail.includes('faculty') || lowerEmail.includes('academic') || lowerEmail.includes('prof')) {
+        mockCompany = 'Google Cloud & AI Systems'
+      } else if (lowerEmail.includes('faculty') || lowerEmail.includes('academic') || lowerEmail.includes('prof') || lowerEmail.includes('priya')) {
         mockRole = 'ACADEMICIAN'
         mockName = 'Prof. Priya Nair'
+        mockDepartment = 'Computer Science & AI Systems'
       } else {
+        // Default: Engineering / Tech Scholar
         mockRole = 'STUDENT'
         mockName = 'Aarav Sharma'
+        mockDepartment = 'Computer Science & Engineering'
       }
 
       const mockUser: UserProfile = {
@@ -76,28 +81,29 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         full_name: mockName,
         role: mockRole,
         company_name: mockCompany || undefined,
-        department: mockRole === 'STUDENT' ? 'Computer Science' : undefined,
+        department: mockDepartment || undefined,
       }
 
+      // Engineering-aligned student attributes
       const mockStudentAttrs: StudentAttributes = {
-        student_id: 'stu-0001',
-        branch: 'Computer Science',
-        passing_year: 2025,
+        student_id: 'stu-aarav-cse-0001',
+        branch: 'Computer Science & Engineering',
+        passing_year: 2026,
         cgpa: 8.9,
         active_backlogs: 0,
-        cp_leetcode_rating: 1840,
+        cp_leetcode_rating: 1860,
         cp_codeforces_rank: 'Specialist',
-        cp_hackerrank_badges: ['5-Star Problem Solving', '5-Star Python'],
+        cp_hackerrank_badges: ['Python 5-Star', 'Problem Solving Gold', 'React Gold'],
         verified_skill_matrix: {
-          'DSA & Algorithms': 'EXPERT',
-          'Python Core': 'EXPERT',
-          'FastAPI Backend': 'INTERMEDIATE',
-          'DBMS & SQL': 'INTERMEDIATE',
+          'Full-Stack Web Development': 'EXPERT',
+          'Data Structures & Algorithms': 'EXPERT',
+          'Machine Learning & AI': 'INTERMEDIATE',
+          'Cloud Computing & DevOps': 'INTERMEDIATE',
         },
-        resume_url: 'https://hirearchy.edu/resumes/aarav.pdf',
+        resume_url: 'https://hirearchy.edu/resumes/aarav-sharma-cse.pdf',
         linkedin_url: 'https://linkedin.com/in/aarav-sharma-cse',
-        github_url: 'https://github.com/aaravsharma-dev',
-        portfolio_url: 'https://aaravsharma.dev',
+        github_url: 'https://github.com/aarav-dev',
+        portfolio_url: 'https://aarav-dev.hirearchy.edu',
       }
 
       get().setAuthData(`demo-token-${Date.now()}`, mockUser, mockRole === 'STUDENT' ? mockStudentAttrs : null)
@@ -120,7 +126,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         full_name: payload.full_name || payload.email.split('@')[0],
         role: payload.role || 'STUDENT',
         company_name: payload.company_name,
-        department: payload.branch || 'Computer Science',
+        department: payload.branch || 'Computer Science & Engineering',
       }
       get().setAuthData(`demo-token-${Date.now()}`, mockUser, null)
       set({ isLoading: false, error: null })
@@ -174,4 +180,3 @@ if (savedUser) {
     })
   } catch (e) {}
 }
-

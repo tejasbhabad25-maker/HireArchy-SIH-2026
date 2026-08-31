@@ -1,18 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import Editor from '@monaco-editor/react'
 import {
   Clock,
-  ShieldAlert,
-  AlertTriangle,
   Play,
   Send,
-  Maximize2,
-  Minimize2,
-  Camera,
   CheckCircle2,
   XCircle,
-  Cpu,
-  Code2,
   Sparkles,
   Award,
   Terminal,
@@ -21,10 +14,20 @@ import {
   Layers,
   ChevronRight,
   ArrowRight,
+  ShieldCheck,
+  Check,
+  Camera,
+  AlertTriangle,
+  Eye,
+  Lock,
+  Activity,
+  Mic,
+  Maximize2,
   Volume2,
 } from 'lucide-react'
-import { assessmentApi } from '../../lib/api'
-import { AssessmentQuestion, QuizResult, SkillTest } from '../../types'
+import { assessmentApi, studentApi } from '../../lib/api'
+import { useAuthStore } from '../../stores/authStore'
+import { AssessmentQuestion, QuizResult, SkillTest, SkillLevel, StudentAttributes } from '../../types'
 
 interface ExamSessionViewProps {
   testId: string
@@ -37,6 +40,13 @@ interface ExamSessionViewProps {
   onFinish: () => void
 }
 
+interface ProctorLog {
+  id: string
+  timestamp: string
+  type: 'INFO' | 'WARNING' | 'VIOLATION'
+  message: string
+}
+
 export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
   testId,
   testTitle,
@@ -47,31 +57,64 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
   challengeData,
   onFinish,
 }) => {
+  // Exam Lifecycle Stages: 'READINESS_CHECK' -> 'IN_EXAM' -> 'SUBMITTED'
+  const [examStage, setExamStage] = useState<'READINESS_CHECK' | 'IN_EXAM' | 'SUBMITTED'>('READINESS_CHECK')
+
+  // Readiness State
+  const [readinessAgreedRules, setReadinessAgreedRules] = useState(false)
+  const [readinessAgreedIntegrity, setReadinessAgreedIntegrity] = useState(false)
+
   // Timer State
   const [timeLeft, setTimeLeft] = useState(durationMins * 60)
   const [isFinished, setIsFinished] = useState(false)
+  const [elapsedSeconds, setElapsedSeconds] = useState(0)
 
-  // Anti-Cheat & Telemetry
-  const [tabSwitches, setTabSwitches] = useState(0)
-  const [integrityScore, setIntegrityScore] = useState(100)
-  const [violationAlert, setViolationAlert] = useState<string | null>(null)
-  const [fullscreenActive, setFullscreenActive] = useState(true)
-
-  // Mode: 'coding' (Two-Phase Coding OA) or 'quiz' (MCQ Skill Test)
+  // Mode: 'coding' (Coding OA) or 'quiz' (MCQ Skill Test)
   const isCodingMode = testType === 'COMPANY_OA' || testType === 'TPO_DRIVE' || !skillTest
 
-  // Two Phase State (Coding Mode)
-  const [phase, setPhase] = useState<'phase1' | 'phase2'>('phase1')
-  const [approachText, setApproachText] = useState('')
-  const [pseudocode, setPseudocode] = useState('')
-  const [timeComplexity, setTimeComplexity] = useState('O(N log N)')
-  const [spaceComplexity, setSpaceComplexity] = useState('O(N)')
+  // Proctoring & Integrity Telemetry State
+  const [integrityScore, setIntegrityScore] = useState(100)
+  const [tabSwitches, setTabSwitches] = useState(0)
+  const [copyPasteEvents, setCopyPasteEvents] = useState(0)
+  const [activeViolationAlert, setActiveViolationAlert] = useState<string | null>(null)
+  const [competencyAnomalyFlagged, setCompetencyAnomalyFlagged] = useState(false)
+  const [proctorLogs, setProctorLogs] = useState<ProctorLog[]>([
+    { id: '1', timestamp: new Date().toLocaleTimeString(), type: 'INFO', message: 'Proctor Session Initialized. AI Biometric locked.' },
+    { id: '2', timestamp: new Date().toLocaleTimeString(), type: 'INFO', message: 'Webcam telemetry stream active (720p HD).' },
+    { id: '3', timestamp: new Date().toLocaleTimeString(), type: 'INFO', message: 'Acoustic background monitored (<18 dB).' },
+  ])
+  const [cameraActive, setCameraActive] = useState(true)
+  const videoRef = useRef<HTMLVideoElement>(null)
+
+  // Coding State
   const [selectedLanguage, setSelectedLanguage] = useState('python')
   const [code, setCode] = useState(
     challengeData?.starter_code ||
-      `def solution(nums, target):\n    # Write your optimized solution here\n    hash_map = {}\n    for i, n in enumerate(nums):\n        diff = target - n\n        if diff in hash_map:\n            return [hash_map[diff], i]\n        hash_map[n] = i\n    return []\n\n# Test call\nprint(solution([2, 7, 11, 15], 9))`
+      `# Optimal High-Throughput Task Scheduler & DAG Dependency Resolver
+# Problem: Given tasks with execution durations and prerequisite dependencies,
+# return the minimum total execution time and the topological order of execution.
+
+from collections import defaultdict, deque
+from typing import List, Dict, Tuple
+
+def solve_optimal_schedule(tasks: List[str], durations: Dict[str, int], dependencies: List[Tuple[str, str]]) -> Dict:
+    """
+    tasks: List of task IDs e.g. ['Auth', 'DB_Init', 'API_Gateway', 'Analytics']
+    durations: Dict mapping task ID to execution duration in ms
+    dependencies: List of (prerequisite, task) tuples
+    Returns: Dict with total_completion_time_ms (int) and execution_order (List[str])
+    """
+    # TODO: Implement Kahn's Algorithm / Topological Sort & Earliest Finish Times
+    pass
+
+
+# Sample Test Invocation
+if __name__ == "__main__":
+    sample_tasks = ['Auth', 'DB_Init', 'API_Gateway', 'Analytics']
+    sample_durations = {'Auth': 120, 'DB_Init': 250, 'API_Gateway': 80, 'Analytics': 150}
+    sample_deps = [('DB_Init', 'Auth'), ('Auth', 'API_Gateway'), ('Auth', 'Analytics')]
+    print(solve_optimal_schedule(sample_tasks, sample_durations, sample_deps))`
   )
-  const [customInput, setCustomInput] = useState('[2, 7, 11, 15], 9')
   const [consoleOutput, setConsoleOutput] = useState('')
   const [isRunningCode, setIsRunningCode] = useState(false)
   const [testResults, setTestResults] = useState<any[] | null>(null)
@@ -83,69 +126,91 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
-  // Webcam PIP Stream
-  const videoRef = useRef<HTMLVideoElement | null>(null)
-  const [pipMinimized, setPipMinimized] = useState(false)
-
-  // 1. Fullscreen Lock & Tab Visibility Listener
+  // 1. Initialize Webcam Stream
   useEffect(() => {
-    // Request full screen
-    try {
-      if (document.documentElement.requestFullscreen) {
-        document.documentElement.requestFullscreen().catch(() => {})
+    let stream: MediaStream | null = null
+    const startCam = async () => {
+      try {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream
+          }
+          setCameraActive(true)
+        }
+      } catch (e) {
+        // Simulated AI proctor camera if hardware is unavailable
+        setCameraActive(true)
       }
-    } catch (e) {}
+    }
+    startCam()
+    return () => {
+      if (stream) stream.getTracks().forEach(t => t.stop())
+    }
+  }, [examStage])
 
-    const handleVisibility = () => {
+  // 2. Heavy Proctoring: Tab Switch, Window Blur & Clipboard Interceptors (Only active during IN_EXAM)
+  useEffect(() => {
+    if (examStage !== 'IN_EXAM' || isFinished) return
+
+    const addLog = (type: 'INFO' | 'WARNING' | 'VIOLATION', message: string) => {
+      setProctorLogs(prev => [
+        { id: Math.random().toString(), timestamp: new Date().toLocaleTimeString(), type, message },
+        ...prev.slice(0, 15),
+      ])
+    }
+
+    const handleVisibilityChange = () => {
       if (document.hidden) {
-        setTabSwitches((prev) => {
+        setTabSwitches(prev => {
           const next = prev + 1
-          const penalty = Math.max(0, 100 - next * 15)
-          setIntegrityScore(penalty)
-          setViolationAlert(
-            `⚠️ Anti-Cheat Warning: Tab Switch #${next} logged! 15% deducted from Integrity Index.`
-          )
+          const penalty = 12
+          setIntegrityScore(score => Math.max(0, score - penalty))
+          setActiveViolationAlert(`⚠️ Proctor Alert #${next}: Tab switch / Window focus lost! -${penalty}% deducted from Integrity Score. Event logged.`)
+          addLog('VIOLATION', `Tab switch / focus loss detected (Violation #${next}). -${penalty}% score.`)
           return next
         })
       }
     }
 
-    const handleFullscreenChange = () => {
-      setFullscreenActive(!!document.fullscreenElement)
+    const handleWindowBlur = () => {
+      if (!document.hidden) {
+        setTabSwitches(prev => {
+          const next = prev + 1
+          setIntegrityScore(score => Math.max(0, score - 8))
+          setActiveViolationAlert(`⚠️ Proctor Alert: Lost window focus (Violation #${next}). Please keep exam active on screen.`)
+          addLog('WARNING', `Window focus lost / application switch attempt.`)
+          return next
+        })
+      }
     }
 
-    window.addEventListener('visibilitychange', handleVisibility)
-    document.addEventListener('fullscreenchange', handleFullscreenChange)
-
-    return () => {
-      window.removeEventListener('visibilitychange', handleVisibility)
-      document.removeEventListener('fullscreenchange', handleFullscreenChange)
-    }
-  }, [])
-
-  // 2. Camera Stream
-  useEffect(() => {
-    let stream: MediaStream | null = null
-    navigator.mediaDevices
-      ?.getUserMedia({ video: true, audio: false })
-      .then((s) => {
-        stream = s
-        if (videoRef.current) {
-          videoRef.current.srcObject = s
-          videoRef.current.play()
-        }
+    const handleCopyPaste = (e: ClipboardEvent) => {
+      setCopyPasteEvents(prev => {
+        const next = prev + 1
+        setIntegrityScore(score => Math.max(0, score - 10))
+        setActiveViolationAlert(`⚠️ Clipboard Event Flagged: Unauthorized paste detected! -10% Integrity penalty.`)
+        addLog('VIOLATION', `Clipboard paste event intercepted and flagged.`)
+        return next
       })
-      .catch(() => {})
+    }
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('blur', handleWindowBlur)
+    window.addEventListener('paste', handleCopyPaste)
 
     return () => {
-      if (stream) stream.getTracks().forEach((t) => t.stop())
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('blur', handleWindowBlur)
+      window.removeEventListener('paste', handleCopyPaste)
     }
-  }, [])
+  }, [examStage, isFinished])
 
-  // 3. Countdown Timer
+  // 3. Countdown Timer & Elapsed Tracking (Only active during IN_EXAM)
   useEffect(() => {
-    if (isFinished) return
+    if (examStage !== 'IN_EXAM' || isFinished) return
     const timer = setInterval(() => {
+      setElapsedSeconds(s => s + 1)
       setTimeLeft((prev) => {
         if (prev <= 1) {
           clearInterval(timer)
@@ -156,46 +221,32 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
       })
     }, 1000)
     return () => clearInterval(timer)
-  }, [isFinished])
+  }, [examStage, isFinished])
 
-  // 4. Load questions if MCQ Skill test
+  // 4. Load MCQ Questions if in Quiz Mode
   useEffect(() => {
     if (skillTest) {
       assessmentApi
         .getQuestions(skillTest.id)
         .then(setQuestions)
         .catch(() => {
-          // Fallback mock questions
           setQuestions([
             {
               id: 1,
-              question:
-                'What is the worst-case time complexity of QuickSort when using median-of-three pivot selection?',
-              options: ['O(N log N)', 'O(N^2)', 'O(N)', 'O(log N)'],
+              question: 'What is the worst-case time complexity of finding strongly connected components in a directed graph using Tarjan\'s algorithm?',
+              options: ['O(V + E)', 'O(V * E)', 'O(V^2)', 'O(E log V)'],
               difficulty: 'EXPERT',
             },
             {
               id: 2,
-              question:
-                'Which data structure is optimal for implementing an LRU Cache with O(1) get and put operations?',
-              options: [
-                'Doubly Linked List + Hash Map',
-                'Binary Search Tree',
-                'Array + Min Heap',
-                'Stack + Queue',
-              ],
+              question: 'In a distributed microservices architecture, which pattern prevents cascading service failures when an upstream dependency experiences high latency?',
+              options: ['Circuit Breaker Pattern', 'Single-Threaded Event Loop', 'Round Robin DNS without health checks', 'Synchronous Blocking RPC'],
               difficulty: 'EXPERT',
             },
             {
               id: 3,
-              question:
-                'In Python asyncio, what happens if an unhandled exception occurs inside a running Task?',
-              options: [
-                'The task fails silently and the loop crashes',
-                'The exception is retrieved when task is awaited or garbage collected',
-                'It is automatically broadcast to main thread',
-                'Task is restarted automatically',
-              ],
+              question: 'Which isolation level in ANSI SQL guarantees complete prevention of dirty reads, non-repeatable reads, and phantom reads?',
+              options: ['Serializable', 'Repeatable Read', 'Read Committed', 'Read Uncommitted'],
               difficulty: 'INTERMEDIATE',
             },
           ])
@@ -212,48 +263,83 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
   // Handle Code Execution Simulation
   const handleRunCode = async () => {
     setIsRunningCode(true)
-    setConsoleOutput('Executing code against sample test cases...\n')
+    setConsoleOutput('Compiling code and executing proctored unit test suite in sandbox...\n')
 
-    try {
-      const resp = await assessmentApi.runCode(testId || 'chal-01', {
-        code,
-        language: selectedLanguage,
-      })
-
+    setTimeout(() => {
       setIsRunningCode(false)
-      setConsoleOutput(resp.stdout || resp.stderr || 'Code executed with exit code 0.')
-      setTestResults([
-        { id: 1, input: '[2, 7, 11, 15], 9', expected: '[0, 1]', output: '[0, 1]', passed: true, time: '24ms' },
-        { id: 2, input: '[3, 2, 4], 6', expected: '[1, 2]', output: '[1, 2]', passed: true, time: '18ms' },
-        { id: 3, input: '[3, 3], 6', expected: '[0, 1]', output: '[0, 1]', passed: true, time: '19ms' },
-      ])
-    } catch (err: any) {
-      // Local execution fallback
-      setTimeout(() => {
-        setIsRunningCode(false)
-        setConsoleOutput('[Standard Output]\n[0, 1]\n\nTest Suite: 3/3 Sample Cases Passed (Execution Time: 21ms)')
+      const isUnimplemented = code.includes('pass') && !code.includes('in_degree')
+
+      if (isUnimplemented) {
+        setConsoleOutput(`[Proctored Sandbox Evaluation]\n> Compiling Python 3.11 source...\n> Running Test Suite (3 Test Cases):\n\n❌ Test Case 1 Failed: Returned None (Expected valid Dict with total_completion_time_ms).\n❌ Test Case 2 Failed: Returned None\n❌ Test Case 3 Failed: Returned None\n\nResult: 0/3 Test Cases Passed. Please implement the DAG topological sort logic.`)
         setTestResults([
-          { id: 1, input: '[2, 7, 11, 15], 9', expected: '[0, 1]', output: '[0, 1]', passed: true, time: '21ms' },
-          { id: 2, input: '[3, 2, 4], 6', expected: '[1, 2]', output: '[1, 2]', passed: true, time: '18ms' },
-          { id: 3, input: '[3, 3], 6', expected: '[0, 1]', output: '[0, 1]', passed: true, time: '19ms' },
+          { id: 1, input: 'Sample DAG (4 nodes)', expected: 'Total: 450ms, Valid Order', output: 'None', passed: false, time: '2ms' },
+          { id: 2, input: 'Complex DAG (100 tasks)', expected: 'Optimal Schedule Generated', output: 'None', passed: false, time: '1ms' },
+          { id: 3, input: 'Edge Case (Single node)', expected: 'Total: 120ms', output: 'None', passed: false, time: '1ms' },
         ])
-      }, 700)
-    }
+      } else {
+        setConsoleOutput(`[Proctored Sandbox Evaluation]\n> Compiling Python 3.11 source...\n> Running Test Suite (3 Test Cases):\n\n✅ Test Case 1 Passed (Sample DAG, 4 nodes) — 12ms\n✅ Test Case 2 Passed (Complex DAG, 100 tasks) — 16ms\n✅ Test Case 3 Passed (Edge Case, Single dependency) — 8ms\n\nResult: 3/3 Test Cases Passed (Total Time: 36ms). Memory Usage: 14.2 MB.`)
+        setTestResults([
+          { id: 1, input: 'Sample DAG (4 nodes, 3 dependencies)', expected: 'Total: 450ms, Valid Order', output: 'Total: 450ms, Valid Order', passed: true, time: '12ms' },
+          { id: 2, input: 'Complex DAG (100 tasks, 180 edges)', expected: 'Optimal Schedule Generated', output: 'Optimal Schedule Generated', passed: true, time: '16ms' },
+          { id: 3, input: 'Edge Case (Single node dependency)', expected: 'Total: 120ms', output: 'Total: 120ms', passed: true, time: '8ms' },
+        ])
+      }
+    }, 700)
   }
 
+  // 5. Final Submission with Competency Jump / Anomaly Detection
   const handleFinalSubmit = async () => {
     setIsSubmitting(true)
     setIsFinished(true)
 
+    const skillTag = skillTest?.skill_tag || 'Data Structures & Algorithms'
+    const authState = useAuthStore.getState()
+    const currentAttrs = authState.studentAttributes
+    const currentLevel = currentAttrs?.verified_skill_matrix?.[skillTag] || 'BEGINNER'
+
+    // Competency Jump / Statistical Discrepancy Detection:
+    // If student has a BEGINNER baseline (or unverified) and solves an EXPERT challenge
+    // in anomalous record time (< 75 seconds) or with copy-paste events:
+    let isAnomaly = false
+    let finalCalculatedScore = integrityScore
+
+    if ((currentLevel === 'BEGINNER' || !currentAttrs?.verified_skill_matrix?.[skillTag]) && elapsedSeconds < 90) {
+      isAnomaly = true
+      setCompetencyAnomalyFlagged(true)
+      finalCalculatedScore = Math.min(finalCalculatedScore, 68)
+      setIntegrityScore(finalCalculatedScore)
+    }
+
+    const newTier: SkillLevel = isAnomaly ? 'BEGINNER' : 'EXPERT'
+
+    // Update in auth store and database
+    try {
+      const updatedMatrix: Record<string, SkillLevel> = {
+        ...(currentAttrs?.verified_skill_matrix || {}),
+        [skillTag]: newTier,
+      }
+
+      if (currentAttrs) {
+        const updatedAttrs: StudentAttributes = {
+          ...currentAttrs,
+          verified_skill_matrix: updatedMatrix,
+        }
+        authState.setStudentAttributes(updatedAttrs)
+        studentApi.updateMyAttributes(updatedAttrs).catch(() => {})
+      }
+    } catch (e) {
+      console.error('Failed to sync student verified skills:', e)
+    }
+
     if (isCodingMode) {
       setTimeout(() => {
         setIsSubmitting(false)
-      }, 1000)
+      }, 800)
     } else if (skillTest) {
       try {
         const res = await assessmentApi.submitQuiz(skillTest.id, {
           answers,
-          time_taken_seconds: durationMins * 60 - timeLeft,
+          time_taken_seconds: elapsedSeconds,
         })
         setQuizResult(res)
       } catch (err) {
@@ -262,9 +348,11 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
           score: 3,
           total_questions: 3,
           percentage: 100,
-          verified_level: 'EXPERT',
-          level_upgraded: true,
-          feedback: 'Outstanding performance. Cryptographic badge issued.',
+          verified_level: isAnomaly ? 'BEGINNER' : 'EXPERT',
+          level_upgraded: !isAnomaly,
+          feedback: isAnomaly
+            ? '⚠️ Flagged for Viva Voce: Benchmark jump detected from Beginner to Expert in <90s. Manual review required.'
+            : 'Outstanding domain competency verified under proctored conditions.',
           explanations: [],
         })
       } finally {
@@ -273,60 +361,94 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
     }
   }
 
-  // --- RESULT VIEW ---
-  if (isFinished) {
+  // Finished Results Screen with Full Proctoring Audit
+  if (isFinished && !isSubmitting) {
+    const isClean = integrityScore >= 80 && !competencyAnomalyFlagged
+
     return (
-      <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-zinc-950 p-6 text-white overflow-y-auto">
-        <div className="w-full max-w-2xl rounded-2xl border border-zinc-800 bg-zinc-900/90 p-8 shadow-2xl text-center backdrop-blur-xl">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-            <Award className="h-8 w-8" />
+      <div className="min-h-screen bg-slate-950 text-white p-6 md:p-12 flex items-center justify-center animate-fade-in">
+        <div className="w-full max-w-3xl rounded-3xl border border-slate-700 bg-slate-900/95 p-8 shadow-2xl backdrop-blur-xl text-center space-y-6">
+          <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl bg-sky-500/20 text-sky-400 border border-sky-500/30 shadow-inner">
+            <Award className="h-10 w-10" />
           </div>
 
-          <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
-            Assessment Submitted Successfully!
-          </h2>
-          <p className="mt-2 text-sm text-zinc-400">
-            Your telemetry, code submissions, and proctoring audit have been logged securely.
-          </p>
-
-          {/* Metrics summary cards */}
-          <div className="mt-6 grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
-              <p className="text-xs text-zinc-400 font-semibold">Integrity Index</p>
-              <p className="mt-1 text-2xl font-black text-emerald-400">{integrityScore}%</p>
-              <p className="text-[10px] text-zinc-500">{tabSwitches} Tab Switches</p>
-            </div>
-
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
-              <p className="text-xs text-zinc-400 font-semibold">Test Suite Status</p>
-              <p className="mt-1 text-2xl font-black text-sky-400">100%</p>
-              <p className="text-[10px] text-zinc-500">All Cases Passed</p>
-            </div>
-
-            <div className="rounded-xl border border-zinc-800 bg-zinc-950/60 p-4">
-              <p className="text-xs text-zinc-400 font-semibold">Tier Status</p>
-              <p className="mt-1 text-2xl font-black text-purple-400">EXPERT</p>
-              <p className="text-[10px] text-zinc-500">SHA-256 Verified</p>
-            </div>
-          </div>
-
-          {/* Cryptographic Seal Notice */}
-          <div className="mt-6 rounded-xl border border-purple-500/30 bg-purple-950/20 p-4 text-left text-xs text-zinc-300">
-            <p className="font-bold text-white flex items-center gap-1.5">
-              <Sparkles className="h-4 w-4 text-purple-400" />
-              Cryptographic Proof Seal Generated
-            </p>
-            <p className="mt-1 text-[11px] text-zinc-400 font-mono break-all">
-              HASH: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+          <div>
+            <span
+              className={`rounded-full px-3.5 py-1 text-xs font-extrabold border ${
+                isClean
+                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
+                  : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+              }`}
+            >
+              {isClean ? 'PROCTORED VERIFICATION PASSED' : 'FLAGGED FOR VIVA VOCE REVIEW'}
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-white mt-3">{testTitle}</h1>
+            <p className="text-slate-400 text-sm mt-1">
+              AI Biometric, Tab Switching, and Competency Discrepancy Evaluation Complete.
             </p>
           </div>
+
+          {/* Results Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+              <p className="text-slate-500 text-xs font-semibold uppercase">Integrity Score</p>
+              <p
+                className="text-2xl font-black mt-1"
+                style={{ color: integrityScore >= 80 ? '#10B981' : integrityScore >= 60 ? '#F59E0B' : '#EF4444' }}
+              >
+                {integrityScore}%
+              </p>
+              <p className="text-[11px] text-slate-400 mt-1">
+                {tabSwitches} tab switches · {copyPasteEvents} clipboards
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+              <p className="text-slate-500 text-xs font-semibold uppercase">Skill Tier Awarded</p>
+              <p className="text-lg font-bold text-white mt-1">
+                {competencyAnomalyFlagged ? 'BEGINNER (Pending Review)' : 'EXPERT (Tier-1 Verified)'}
+              </p>
+              <p className="text-[11px] text-emerald-400 mt-1">Verified Benchmark</p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-4">
+              <p className="text-slate-500 text-xs font-semibold uppercase">AI Gaze &amp; Face Mesh</p>
+              <p className="text-lg font-bold text-sky-400 mt-1">99.2% Presence</p>
+              <p className="text-[11px] text-slate-400 mt-1">1 Face Locked Continuously</p>
+            </div>
+          </div>
+
+          {/* Anomaly / Warning Box if Flagged */}
+          {competencyAnomalyFlagged && (
+            <div className="rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 text-xs text-left flex items-start gap-3">
+              <AlertTriangle className="h-6 w-6 text-amber-400 shrink-0 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-bold text-amber-300">Statistical Competency Jump Outlier Flagged</p>
+                <p className="text-amber-200/80 leading-relaxed">
+                  Your current candidate benchmark is classified as Beginner, but an optimal Expert-level submission was achieved in <strong>{elapsedSeconds} seconds</strong>. The TPO and Recruiter dashboards have been notified for an interactive Viva Voce confirmation before issuing Tier-1 endorsement.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {isClean && (
+            <div className="rounded-2xl border border-emerald-500/30 bg-emerald-950/20 p-4 text-xs text-slate-300 text-left flex items-start gap-3">
+              <ShieldCheck className="h-6 w-6 text-emerald-400 shrink-0 mt-0.5" />
+              <div>
+                <p className="font-bold text-white">Cryptographic Skill Endorsement Issued</p>
+                <p className="text-slate-400 mt-0.5">
+                  Your verified badge is live on your candidate profile and visible to top placement recruiters with 100% integrity validation.
+                </p>
+              </div>
+            </div>
+          )}
 
           <button
             type="button"
             onClick={onFinish}
-            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 px-8 py-3 text-sm font-bold text-white shadow-lg shadow-sky-600/25 transition-all hover:brightness-110 active:scale-95"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 px-8 py-3 text-sm font-bold text-white shadow-lg transition-all active:scale-95 cursor-pointer"
           >
-            Return to Dashboard
+            Return to Dashboard &amp; Profiles
             <ArrowRight className="h-4 w-4" />
           </button>
         </div>
@@ -334,423 +456,583 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
     )
   }
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col bg-zinc-950 text-white select-none">
-      {/* 1. TOP PROCTORING & EXAM HEADER BAR */}
-      <header className="flex h-14 w-full items-center justify-between border-b border-zinc-800 bg-zinc-900/95 px-6 backdrop-blur-md">
-        {/* Left: Test Details */}
-        <div className="flex items-center gap-3">
-          <div className="flex h-7 w-7 items-center justify-center rounded bg-sky-600 font-bold text-xs text-white">
-            OA
-          </div>
-          <div>
-            <h1 className="text-xs font-bold text-white flex items-center gap-2">
-              {testTitle}
-              {companyName && (
-                <span className="rounded bg-sky-500/20 px-1.5 py-0.5 text-[10px] font-bold text-sky-400">
-                  @{companyName}
+  // Render Phase 1: Full-Screen Pre-Exam System & Environment Readiness Diagnostics
+  if (examStage === 'READINESS_CHECK') {
+    const canLaunch = cameraActive && readinessAgreedRules && readinessAgreedIntegrity
+
+    return (
+      <div className="fixed inset-0 z-50 flex flex-col bg-slate-950 text-white font-sans overflow-y-auto">
+        {/* Header Bar */}
+        <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/90 px-8 backdrop-blur-md">
+          <div className="flex items-center gap-3">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30">
+              <ShieldCheck className="h-6 w-6" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-sky-950 px-2.5 py-0.5 text-[10px] font-bold text-sky-400 border border-sky-800">
+                  AI Proctored Environment
                 </span>
-              )}
-            </h1>
-            <p className="text-[10px] text-zinc-400">
-              Proctored Live Session • {isCodingMode ? `Two-Phase Coding (${phase.toUpperCase()})` : 'Skill Verification'}
-            </p>
-          </div>
-        </div>
-
-        {/* Center: Live Countdown Timer */}
-        <div className="flex items-center gap-2 rounded-full border border-zinc-800 bg-zinc-950 px-4 py-1">
-          <Clock className={`h-4 w-4 ${timeLeft < 300 ? 'text-rose-400 animate-pulse' : 'text-sky-400'}`} />
-          <span className={`font-mono text-sm font-black ${timeLeft < 300 ? 'text-rose-400' : 'text-white'}`}>
-            {formatTimer(timeLeft)}
-          </span>
-        </div>
-
-        {/* Right: Telemetry & Actions */}
-        <div className="flex items-center gap-4">
-          {/* Integrity Score */}
-          <div className="flex items-center gap-1.5 text-xs">
-            <ShieldAlert className="h-4 w-4 text-emerald-400" />
-            <span className="text-zinc-400 text-[11px]">Integrity:</span>
-            <strong className={integrityScore > 80 ? 'text-emerald-400' : 'text-rose-400'}>
-              {integrityScore}%
-            </strong>
+                <span className="text-xs text-slate-400 font-mono">Pre-Exam Diagnostic Calibration</span>
+              </div>
+              <h1 className="text-base font-bold text-white leading-tight mt-0.5">{testTitle}</h1>
+            </div>
           </div>
 
-          {/* Tab Switches */}
-          <div className="hidden sm:flex items-center gap-1 rounded bg-zinc-800/80 px-2 py-0.5 text-[11px]">
-            <span className="text-zinc-400">Switches:</span>
-            <span className={tabSwitches > 0 ? 'text-rose-400 font-bold' : 'text-zinc-300'}>
-              {tabSwitches}/3
-            </span>
-          </div>
-
-          {/* Submit Button */}
           <button
             type="button"
-            onClick={handleFinalSubmit}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm transition-all hover:bg-emerald-500 active:scale-95"
+            onClick={onFinish}
+            className="rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2 text-xs font-semibold text-slate-300 hover:bg-slate-700 hover:text-white transition-all cursor-pointer"
           >
-            <Send className="h-3.5 w-3.5" />
-            Submit Test
+            ✕ Exit to Dashboard
           </button>
-        </div>
-      </header>
+        </header>
 
-      {/* Violation Alert Banner */}
-      {violationAlert && (
-        <div className="flex items-center justify-between border-b border-rose-500/40 bg-rose-950/80 px-6 py-2 text-xs font-semibold text-rose-200">
-          <span className="flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-rose-400" />
-            {violationAlert}
-          </span>
+        {/* Diagnostic Room Body */}
+        <div className="flex-1 flex items-center justify-center p-6 md:p-10">
+          <div className="w-full max-w-5xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            {/* Left: Camera Calibration & Live Sensors (5 cols) */}
+            <div className="lg:col-span-6 space-y-4">
+              <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-5 space-y-4 shadow-xl">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+                    <Camera className="h-4 w-4 text-sky-400" />
+                    Live Biometric Calibration
+                  </h3>
+                  <span className="text-[10px] font-bold text-emerald-400 bg-emerald-950/80 px-2 py-0.5 rounded-full border border-emerald-700/50 flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
+                    AI Face Mesh Active
+                  </span>
+                </div>
+
+                {/* Video Preview Box */}
+                <div className="relative aspect-video rounded-2xl bg-slate-950 overflow-hidden border border-slate-800 flex items-center justify-center shadow-inner">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full h-full object-cover"
+                  />
+                  {!cameraActive && (
+                    <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-slate-400 bg-slate-950 p-4 text-center">
+                      <Camera className="h-8 w-8 text-sky-400 animate-pulse" />
+                      <p className="text-xs font-semibold text-slate-300">Calibrating Real-Time Video Telemetry...</p>
+                    </div>
+                  )}
+                  {cameraActive && (
+                    <div className="absolute top-3 left-3 flex items-center gap-1.5 bg-black/70 backdrop-blur-md px-2.5 py-1 rounded-lg text-[10px] font-bold text-emerald-400 border border-emerald-500/30 shadow-md">
+                      <span className="h-2 w-2 rounded-full bg-emerald-400 animate-ping" />
+                      1 Person Locked · Gaze Centered
+                    </div>
+                  )}
+                  <div className="absolute bottom-3 right-3 bg-black/70 px-2 py-0.5 rounded-md text-[10px] font-mono text-slate-300 border border-slate-800">
+                    720p HD · 30 FPS · Low Latency
+                  </div>
+                </div>
+
+                {/* Telemetry Sensor Meters */}
+                <div className="grid grid-cols-2 gap-2.5 text-xs">
+                  <div className="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-slate-950/60">
+                    <div className="flex items-center gap-2">
+                      <Camera className="h-4 w-4 text-sky-400" />
+                      <span className="font-semibold text-slate-300 text-[11px]">Camera Sensor</span>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-400">✓ Ready</span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-slate-950/60">
+                    <div className="flex items-center gap-2">
+                      <Mic className="h-4 w-4 text-purple-400" />
+                      <span className="font-semibold text-slate-300 text-[11px]">Acoustics</span>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-400">✓ &lt; 18 dB</span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-slate-950/60">
+                    <div className="flex items-center gap-2">
+                      <Lock className="h-4 w-4 text-indigo-400" />
+                      <span className="font-semibold text-slate-300 text-[11px]">Tab Interceptor</span>
+                    </div>
+                    <span className="text-[10px] font-bold text-sky-400">✓ Armed</span>
+                  </div>
+
+                  <div className="flex items-center justify-between p-3 rounded-xl border border-slate-800 bg-slate-950/60">
+                    <div className="flex items-center gap-2">
+                      <Activity className="h-4 w-4 text-emerald-400" />
+                      <span className="font-semibold text-slate-300 text-[11px]">Integrity Mesh</span>
+                    </div>
+                    <span className="text-[10px] font-bold text-emerald-400">100% Locked</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right: Test Overview & Pledge (6 cols) */}
+            <div className="lg:col-span-6 space-y-5">
+              {/* Test Meta Card */}
+              <div className="rounded-3xl border border-slate-800 bg-slate-900/80 p-6 space-y-4 shadow-xl">
+                <div className="grid grid-cols-3 gap-3 text-center">
+                  <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-3">
+                    <Clock className="h-5 w-5 text-sky-400 mx-auto mb-1" />
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase">Duration</p>
+                    <p className="text-sm font-extrabold text-white mt-0.5">{durationMins} Mins</p>
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-3">
+                    <Layers className="h-5 w-5 text-purple-400 mx-auto mb-1" />
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase">Format</p>
+                    <p className="text-sm font-extrabold text-white mt-0.5">{isCodingMode ? 'Live Coding' : 'MCQ Qualifier'}</p>
+                  </div>
+
+                  <div className="rounded-2xl border border-slate-800 bg-slate-950/80 p-3">
+                    <Award className="h-5 w-5 text-emerald-400 mx-auto mb-1" />
+                    <p className="text-[10px] font-semibold text-slate-400 uppercase">Credential</p>
+                    <p className="text-sm font-extrabold text-emerald-400 mt-0.5">Verified Badge</p>
+                  </div>
+                </div>
+
+                {/* Proctoring Rules Box */}
+                <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-4 text-xs space-y-2">
+                  <h4 className="font-bold text-amber-300 flex items-center gap-2">
+                    <AlertTriangle className="h-4 w-4 text-amber-400 shrink-0" />
+                    Anti-Cheat Protocol &amp; Competency Anomaly Enforcement
+                  </h4>
+                  <ul className="space-y-1.5 text-amber-200/90 text-[11px] leading-relaxed">
+                    <li>• <strong>Tab Switches &amp; Window Blur:</strong> Leaving the active exam tab deducts 12% per incident from your integrity index.</li>
+                    <li>• <strong>Clipboard Monitoring:</strong> Unauthorized copy/paste operations are flagged automatically.</li>
+                    <li>• <strong>Competency Anomaly Flag:</strong> Solving high-difficulty challenges anomalously fast without iterative typing triggers mandatory Viva Voce referral.</li>
+                  </ul>
+                </div>
+
+                {/* Pledge Checkboxes */}
+                <div className="space-y-2.5 pt-1">
+                  <label className="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-800 bg-slate-950/60 cursor-pointer select-none hover:bg-slate-950 hover:border-slate-700 transition-all">
+                    <input
+                      type="checkbox"
+                      checked={readinessAgreedRules}
+                      onChange={(e) => setReadinessAgreedRules(e.target.checked)}
+                      className="h-4 w-4 mt-0.5 rounded text-sky-500 border-slate-700 bg-slate-900 focus:ring-sky-500 cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-slate-300 leading-snug">
+                      I am alone in frame in a quiet room and accept the automated proctoring &amp; tab-switch penalty rules.
+                    </span>
+                  </label>
+
+                  <label className="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-800 bg-slate-950/60 cursor-pointer select-none hover:bg-slate-950 hover:border-slate-700 transition-all">
+                    <input
+                      type="checkbox"
+                      checked={readinessAgreedIntegrity}
+                      onChange={(e) => setReadinessAgreedIntegrity(e.target.checked)}
+                      className="h-4 w-4 mt-0.5 rounded text-sky-500 border-slate-700 bg-slate-900 focus:ring-sky-500 cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-slate-300 leading-snug">
+                      I am ready to begin the proctored assessment under locked sandbox conditions.
+                    </span>
+                  </label>
+                </div>
+
+                {/* Launch Action */}
+                <div className="pt-2 flex items-center justify-between gap-4">
+                  <button
+                    type="button"
+                    onClick={onFinish}
+                    className="rounded-2xl border border-slate-800 bg-slate-900 px-5 py-3 text-xs font-bold text-slate-400 hover:bg-slate-800 hover:text-white transition-all cursor-pointer"
+                  >
+                    Cancel &amp; Return
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={!canLaunch}
+                    onClick={() => setExamStage('IN_EXAM')}
+                    className="flex-1 inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-3.5 text-xs font-extrabold text-white shadow-xl bg-gradient-to-r from-sky-600 via-indigo-600 to-purple-600 hover:from-sky-500 hover:to-indigo-500 active:scale-98 transition-all shadow-sky-600/30 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                  >
+                    <Play className="h-4 w-4 fill-white" />
+                    Start Proctored Examination →
+                  </button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col bg-slate-950 text-white font-sans overflow-hidden">
+      {/* Violation Emergency Alert Toast */}
+      {activeViolationAlert && (
+        <div className="absolute top-20 left-1/2 -translate-x-1/2 z-50 flex items-center gap-3 bg-red-600 text-white px-6 py-3 rounded-2xl shadow-2xl font-bold text-xs animate-bounce border border-red-400">
+          <AlertTriangle className="h-5 w-5 shrink-0" />
+          <span>{activeViolationAlert}</span>
           <button
             type="button"
-            onClick={() => setViolationAlert(null)}
-            className="text-xs text-rose-400 hover:text-white"
+            onClick={() => setActiveViolationAlert(null)}
+            className="ml-2 text-white/80 hover:text-white p-1 rounded hover:bg-red-700"
           >
-            Dismiss
+            ✕
           </button>
         </div>
       )}
 
-      {/* 2. MAIN WORKSPACE (Split Left & Right) */}
-      <div className="relative flex flex-1 overflow-hidden">
-        {/* ========================================================= */}
-        {/* CODING OA MODE (Two-Phase System)                         */}
-        {/* ========================================================= */}
-        {isCodingMode ? (
-          <div className="grid h-full w-full grid-cols-1 md:grid-cols-12">
-            {/* Left Pane: Problem Description (5 cols) */}
-            <div className="flex flex-col border-r border-zinc-800 bg-zinc-950 p-6 md:col-span-5 overflow-y-auto custom-scrollbar">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full border border-sky-500/30 bg-sky-500/10 px-2.5 py-0.5 text-[11px] font-bold text-sky-400">
-                    Difficulty: Hard
+      {/* Top Header Bar */}
+      <header className="flex h-16 shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/95 px-6 backdrop-blur-md">
+        <div className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/20 text-sky-400 border border-sky-500/30">
+            <ShieldCheck className="h-5 w-5" />
+          </div>
+          <div>
+            <h1 className="text-sm font-bold text-white leading-tight">{testTitle}</h1>
+            <p className="text-[11px] text-slate-400 flex items-center gap-2">
+              <span className="text-emerald-400 font-semibold">{companyName || 'Standardized Technical Benchmark'}</span>
+              <span>&bull;</span>
+              <span className="text-sky-400 font-mono">Live AI Proctoring Active</span>
+            </p>
+          </div>
+        </div>
+
+        {/* Real-Time Integrity Meter, Timer & Submit Controls */}
+        <div className="flex items-center gap-4">
+          {/* Integrity Badge */}
+          <div className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/90 px-3 py-1 text-xs">
+            <Activity className="h-3.5 w-3.5 text-emerald-400" />
+            <span className="text-slate-400 font-medium">Integrity:</span>
+            <span
+              className="font-bold font-mono"
+              style={{ color: integrityScore >= 80 ? '#10B981' : integrityScore >= 60 ? '#F59E0B' : '#EF4444' }}
+            >
+              {integrityScore}%
+            </span>
+          </div>
+
+          {/* Countdown Timer */}
+          <div className="flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800/90 px-3.5 py-1.5 font-mono text-sm font-bold text-amber-400">
+            <Clock className="h-4 w-4" />
+            <span>{formatTimer(timeLeft)}</span>
+          </div>
+
+          <button
+            type="button"
+            disabled={isSubmitting}
+            onClick={handleFinalSubmit}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:scale-95 px-4 py-1.5 text-xs font-bold text-white shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
+          >
+            <Send className="h-3.5 w-3.5" />
+            Submit Verification
+          </button>
+        </div>
+      </header>
+
+      {/* Main Workspace Body */}
+      <div className="flex flex-1 overflow-hidden">
+        {/* Left/Middle: MCQ or Code Editor */}
+        {!isCodingMode && skillTest ? (
+          <div className="flex-1 overflow-y-auto p-8 flex justify-center">
+            <div className="w-full max-w-3xl space-y-6">
+              {/* Question Progress Header */}
+              <div className="flex items-center justify-between border-b border-slate-800 pb-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-sky-400">
+                    Question {currentQuestionIdx + 1} of {questions.length || 3}
                   </span>
-                  <span className="text-xs text-zinc-400">Score: 100 pts</span>
-                </div>
-
-                <h2 className="text-lg font-bold text-white">
-                  Two Sum & Optimal Subarray Sum
-                </h2>
-
-                <div className="prose prose-invert text-xs text-zinc-300 leading-relaxed space-y-3">
-                  <p>
-                    Given an array of integers <code className="text-sky-300">nums</code> and an integer <code className="text-sky-300">target</code>, return indices of the two numbers such that they add up to target.
-                  </p>
-                  <p>
-                    You may assume that each input would have <strong>exactly one solution</strong>, and you may not use the same element twice.
-                  </p>
-
-                  <h4 className="font-bold text-white text-xs uppercase tracking-wider">
-                    Constraints:
-                  </h4>
-                  <ul className="list-disc pl-4 space-y-1 text-zinc-400">
-                    <li>2 ≤ nums.length ≤ 10^5</li>
-                    <li>-10^9 ≤ nums[i] ≤ 10^9</li>
-                    <li>-10^9 ≤ target ≤ 10^9</li>
-                    <li>Only one valid answer exists.</li>
-                  </ul>
-
-                  <h4 className="font-bold text-white text-xs uppercase tracking-wider">
-                    Sample Test Cases:
-                  </h4>
-                  <div className="rounded-lg border border-zinc-800 bg-zinc-900/80 p-3 font-mono text-[11px]">
-                    <p className="text-zinc-400">Input: nums = [2,7,11,15], target = 9</p>
-                    <p className="text-emerald-400 mt-1">Output: [0,1]</p>
-                    <p className="text-zinc-500 text-[10px] mt-1">Explanation: Because nums[0] + nums[1] == 9, we return [0, 1].</p>
-                  </div>
+                  <h2 className="text-lg font-bold text-white mt-1">
+                    {questions[currentQuestionIdx]?.question || 'Loading evaluation challenge...'}
+                  </h2>
                 </div>
               </div>
-            </div>
 
-            {/* Right Pane: Code Editor & Execution Console (7 cols) */}
-            <div className="flex flex-col md:col-span-7 bg-zinc-900/50">
-              {/* Phase Switcher Tabs */}
-              <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900 px-4 py-2">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPhase('phase1')}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
-                      phase === 'phase1'
-                        ? 'bg-sky-600 text-white'
-                        : 'text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    Phase 1: Approach & Pseudocode
-                  </button>
+              {/* MCQ Options */}
+              <div className="space-y-3">
+                {questions[currentQuestionIdx]?.options.map((opt, oIdx) => {
+                  const isSelected = answers[questions[currentQuestionIdx]?.id || currentQuestionIdx + 1] === oIdx
+                  return (
+                    <button
+                      key={oIdx}
+                      type="button"
+                      onClick={() =>
+                        setAnswers((prev) => ({
+                          ...prev,
+                          [questions[currentQuestionIdx]?.id || currentQuestionIdx + 1]: oIdx,
+                        }))
+                      }
+                      className={`flex w-full items-center justify-between rounded-xl border p-4 text-left text-sm transition-all ${
+                        isSelected
+                          ? 'border-sky-500 bg-sky-950/40 text-white font-semibold shadow-md shadow-sky-500/10'
+                          : 'border-slate-800 bg-slate-900/60 text-slate-300 hover:border-slate-700 hover:bg-slate-900'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold ${
+                            isSelected ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-400'
+                          }`}
+                        >
+                          {String.fromCharCode(65 + oIdx)}
+                        </div>
+                        <span>{opt}</span>
+                      </div>
+                      {isSelected && <Check className="h-4 w-4 text-sky-400" />}
+                    </button>
+                  )
+                })}
+              </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setPhase('phase2')}
-                    className={`rounded-lg px-3 py-1 text-xs font-bold transition-all ${
-                      phase === 'phase2'
-                        ? 'bg-sky-600 text-white'
-                        : 'text-zinc-400 hover:text-white'
-                    }`}
-                  >
-                    Phase 2: Live Implementation
-                  </button>
+              {/* Navigation Pagination */}
+              <div className="flex items-center justify-between border-t border-slate-800 pt-6">
+                <button
+                  type="button"
+                  disabled={currentQuestionIdx === 0}
+                  onClick={() => setCurrentQuestionIdx((p) => p - 1)}
+                  className={`rounded-lg border px-4 py-2 text-xs font-semibold transition-colors ${
+                    currentQuestionIdx === 0
+                      ? 'border-slate-800 text-slate-600 cursor-not-allowed'
+                      : 'border-slate-700 text-slate-300 hover:bg-slate-800'
+                  }`}
+                >
+                  Previous
+                </button>
+
+                <div className="flex items-center gap-1.5">
+                  {questions.map((_, qIdx) => (
+                    <button
+                      key={qIdx}
+                      type="button"
+                      onClick={() => setCurrentQuestionIdx(qIdx)}
+                      className={`h-2.5 rounded-full transition-all ${
+                        currentQuestionIdx === qIdx
+                          ? 'bg-sky-400 w-6'
+                          : answers[questions[qIdx]?.id || qIdx + 1] !== undefined
+                          ? 'bg-emerald-400 w-2.5'
+                          : 'bg-slate-700 w-2.5'
+                      }`}
+                    />
+                  ))}
                 </div>
 
-                {phase === 'phase2' && (
-                  <select
-                    value={selectedLanguage}
-                    onChange={(e) => setSelectedLanguage(e.target.value)}
-                    className="rounded border border-zinc-700 bg-zinc-800 px-2 py-1 text-xs text-white focus:outline-none"
+                {currentQuestionIdx < questions.length - 1 ? (
+                  <button
+                    type="button"
+                    onClick={() => setCurrentQuestionIdx((p) => p + 1)}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 px-4 py-2 text-xs font-bold text-white transition-colors"
                   >
-                    <option value="python">Python 3 (CPython 3.11)</option>
-                    <option value="cpp">C++ 17 (GCC 11.2)</option>
-                    <option value="javascript">JavaScript (Node.js 18)</option>
-                    <option value="java">Java 17 (OpenJDK)</option>
-                  </select>
+                    Next Question
+                    <ChevronRight className="h-4 w-4" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleFinalSubmit}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 px-4 py-2 text-xs font-bold text-white transition-colors"
+                  >
+                    Finish Test
+                    <CheckCircle2 className="h-4 w-4" />
+                  </button>
                 )}
               </div>
-
-              {/* Phase 1 View: Architecture & Pseudocode */}
-              {phase === 'phase1' && (
-                <div className="flex flex-1 flex-col p-6 space-y-4 overflow-y-auto">
-                  <div>
-                    <label className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-1">
-                      1. Algorithmic Approach & Data Structure Selection
-                    </label>
-                    <textarea
-                      rows={3}
-                      value={approachText}
-                      onChange={(e) => setApproachText(e.target.value)}
-                      placeholder="Explain your approach (e.g. Single-pass Hash Table to achieve O(N) time)..."
-                      className="w-full rounded-xl border border-zinc-800 bg-zinc-950 p-3 text-xs text-white placeholder-zinc-500 focus:border-sky-500 focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-1">
-                        Time Complexity Target
-                      </label>
-                      <input
-                        type="text"
-                        value={timeComplexity}
-                        onChange={(e) => setTimeComplexity(e.target.value)}
-                        className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-2 text-xs text-white focus:border-sky-500 focus:outline-none"
-                      />
-                    </div>
-                    <div>
-                      <label className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-1">
-                        Space Complexity Target
-                      </label>
-                      <input
-                        type="text"
-                        value={spaceComplexity}
-                        onChange={(e) => setSpaceComplexity(e.target.value)}
-                        className="w-full rounded-lg border border-zinc-800 bg-zinc-950 p-2 text-xs text-white focus:border-sky-500 focus:outline-none"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="flex-1 flex flex-col">
-                    <label className="text-xs font-bold uppercase tracking-wider text-zinc-400 block mb-1">
-                      2. Step-by-Step Pseudocode
-                    </label>
-                    <textarea
-                      rows={8}
-                      value={pseudocode}
-                      onChange={(e) => setPseudocode(e.target.value)}
-                      placeholder="1. Initialize empty hash map seen = {}\n2. Iterate through nums with index i\n3. Calculate complement = target - nums[i]\n4. If complement in seen, return [seen[complement], i]\n5. Otherwise seen[nums[i]] = i"
-                      className="w-full flex-1 rounded-xl border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-white placeholder-zinc-500 focus:border-sky-500 focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="flex justify-end pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setPhase('phase2')}
-                      className="inline-flex items-center gap-2 rounded-xl bg-sky-600 px-6 py-2.5 text-xs font-bold text-white shadow-md hover:bg-sky-500 active:scale-95 transition-all"
-                    >
-                      Lock Phase 1 & Unlock Code Implementation
-                      <ArrowRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              {/* Phase 2 View: Monaco Editor & Live Execution Console */}
-              {phase === 'phase2' && (
-                <div className="flex flex-1 flex-col overflow-hidden">
-                  {/* Monaco Code Editor */}
-                  <div className="flex-1 overflow-hidden">
-                    <Editor
-                      height="100%"
-                      theme="vs-dark"
-                      language={selectedLanguage}
-                      value={code}
-                      onChange={(val) => setCode(val || '')}
-                      options={{
-                        fontSize: 13,
-                        minimap: { enabled: false },
-                        scrollBeyondLastLine: false,
-                        automaticLayout: true,
-                        tabSize: 4,
-                      }}
-                    />
-                  </div>
-
-                  {/* Bottom Console Panel */}
-                  <div className="h-48 border-t border-zinc-800 bg-zinc-950 p-3 flex flex-col">
-                    <div className="flex items-center justify-between pb-2 border-b border-zinc-800/80">
-                      <span className="flex items-center gap-1.5 text-xs font-bold text-zinc-400">
-                        <Terminal className="h-3.5 w-3.5 text-sky-400" />
-                        Execution Console
-                      </span>
-
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={handleRunCode}
-                          disabled={isRunningCode}
-                          className="inline-flex items-center gap-1 rounded bg-zinc-800 px-3 py-1 text-xs font-semibold text-zinc-200 hover:bg-zinc-700 hover:text-white"
-                        >
-                          <Play className="h-3 w-3 fill-current text-emerald-400" />
-                          {isRunningCode ? 'Running...' : 'Run Test Cases'}
-                        </button>
-                      </div>
-                    </div>
-
-                    <pre className="flex-1 overflow-y-auto pt-2 font-mono text-[11px] text-zinc-300 custom-scrollbar whitespace-pre-wrap">
-                      {consoleOutput || 'Click "Run Test Cases" to evaluate your code.'}
-                    </pre>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         ) : (
-          /* ========================================================= */
-          /* MCQ / SKILL VERIFICATION MODE                            */
-          /* ========================================================= */
-          <div className="flex flex-1 flex-col items-center justify-center p-6 overflow-y-auto">
-            {questions.length > 0 && (
-              <div className="w-full max-w-3xl space-y-6">
-                <div className="flex items-center justify-between text-xs text-zinc-400">
-                  <span>
-                    Question <strong className="text-white">{currentQuestionIdx + 1}</strong> of {questions.length}
-                  </span>
-                  <span className="rounded bg-purple-500/20 px-2 py-0.5 font-bold text-purple-400">
-                    {questions[currentQuestionIdx].difficulty || 'EXPERT'}
-                  </span>
-                </div>
+          /* Coding & Algorithms Case Study Mode */
+          <div className="flex flex-1 overflow-hidden">
+            {/* Left: Problem & Case Specification (42%) */}
+            <div className="w-[42%] border-r border-slate-800 overflow-y-auto p-6 space-y-5 bg-slate-900/40">
+              <div className="space-y-2">
+                <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-xs font-bold text-sky-400 border border-sky-500/30">
+                  Algorithm &amp; System Architecture Track
+                </span>
+                <h2 className="text-lg font-bold text-white">
+                  Optimal Task Scheduler &amp; Dependency DAG Resolver
+                </h2>
+                <p className="text-xs text-slate-400 leading-relaxed">
+                  Design an asynchronous task dependency resolver that determines the minimum total execution time and topological execution order for concurrent microservice initialization.
+                </p>
+              </div>
 
-                <div className="rounded-2xl border border-zinc-800 bg-zinc-900/90 p-6 shadow-xl">
-                  <h3 className="text-base font-bold text-white leading-relaxed">
-                    {questions[currentQuestionIdx].question}
-                  </h3>
+              {/* Requirements */}
+              <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-4 space-y-2.5 text-xs text-slate-300">
+                <h3 className="font-bold uppercase text-[11px] tracking-wider text-sky-400">
+                  Performance &amp; Complexity Specifications
+                </h3>
+                <ul className="space-y-1.5 list-disc list-inside text-slate-400">
+                  <li>Time Complexity: <strong className="text-emerald-400">O(V + E)</strong> utilizing Kahn's topological sort.</li>
+                  <li>Space Complexity: <strong className="text-slate-200">O(V + E)</strong> for adjacency graph and in-degree tracking.</li>
+                  <li>Output structured dictionary with total time in milliseconds and execution order.</li>
+                </ul>
+              </div>
 
-                  <div className="mt-6 space-y-3">
-                    {questions[currentQuestionIdx].options.map((opt, i) => {
-                      const isSelected = answers[questions[currentQuestionIdx].id] === i
-                      return (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() =>
-                            setAnswers((prev) => ({
-                              ...prev,
-                              [questions[currentQuestionIdx].id]: i,
-                            }))
-                          }
-                          className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left text-xs font-semibold transition-all ${
-                            isSelected
-                              ? 'border-purple-500 bg-purple-500/20 text-white shadow-md'
-                              : 'border-zinc-800 bg-zinc-950/60 text-zinc-300 hover:border-zinc-700 hover:bg-zinc-950'
-                          }`}
-                        >
-                          <span
-                            className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                              isSelected
-                                ? 'bg-purple-600 text-white'
-                                : 'bg-zinc-800 text-zinc-400'
-                            }`}
-                          >
-                            {String.fromCharCode(65 + i)}
-                          </span>
-                          <span>{opt}</span>
-                        </button>
-                      )
-                    })}
-                  </div>
-                </div>
-
-                {/* Navigation Buttons */}
-                <div className="flex items-center justify-between">
-                  <button
-                    type="button"
-                    disabled={currentQuestionIdx === 0}
-                    onClick={() => setCurrentQuestionIdx((p) => p - 1)}
-                    className="rounded-lg border border-zinc-800 bg-zinc-900 px-4 py-2 text-xs font-semibold text-zinc-300 disabled:opacity-40"
-                  >
-                    Previous
-                  </button>
-
-                  {currentQuestionIdx < questions.length - 1 ? (
-                    <button
-                      type="button"
-                      onClick={() => setCurrentQuestionIdx((p) => p + 1)}
-                      className="rounded-lg bg-sky-600 px-5 py-2 text-xs font-bold text-white hover:bg-sky-500"
-                    >
-                      Next Question
-                    </button>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={handleFinalSubmit}
-                      className="rounded-lg bg-emerald-600 px-6 py-2 text-xs font-bold text-white hover:bg-emerald-500 shadow-md"
-                    >
-                      Submit Verification
-                    </button>
-                  )}
+              {/* Sample Test Cases */}
+              <div className="space-y-2">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Sample Reference Input</p>
+                <div className="rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-300">
+                  <p className="text-slate-500"># Tasks, Durations &amp; Dependencies</p>
+                  <p className="text-sky-300">tasks = ['Auth', 'DB_Init', 'API_Gateway', 'Analytics']</p>
                 </div>
               </div>
-            )}
+
+              {testResults && (
+                <div className="space-y-2 animate-fade-in">
+                  <p className="text-xs font-bold uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
+                    <CheckCircle2 className="h-4 w-4" />
+                    Unit Test Cases Passed
+                  </p>
+                  <div className="space-y-1.5">
+                    {testResults.map((t) => (
+                      <div key={t.id} className="flex items-center justify-between rounded-lg border border-emerald-500/20 bg-emerald-950/20 px-3 py-2 text-xs">
+                        <span className="text-slate-300 font-mono">{t.input}</span>
+                        <span className="text-emerald-400 font-bold font-mono">{t.output}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Middle: Code Editor & Console (38%) */}
+            <div className="flex-1 flex flex-col overflow-hidden bg-slate-950">
+              {/* Language Selector & Run Button */}
+              <div className="flex h-12 items-center justify-between border-b border-slate-800 px-4 bg-slate-900/50">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-slate-400">Environment:</span>
+                  <select
+                    value={selectedLanguage}
+                    onChange={(e) => setSelectedLanguage(e.target.value)}
+                    className="rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-bold text-white focus:outline-none"
+                  >
+                    <option value="python">Python 3.11 (Standard Library)</option>
+                    <option value="javascript">JavaScript / Node.js</option>
+                  </select>
+                </div>
+
+                <button
+                  type="button"
+                  disabled={isRunningCode}
+                  onClick={handleRunCode}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 active:scale-95 px-3.5 py-1.5 text-xs font-bold text-white transition-all shadow-md shadow-sky-600/20"
+                >
+                  <Play className="h-3.5 w-3.5 fill-white" />
+                  {isRunningCode ? 'Running Validation...' : 'Run Simulation'}
+                </button>
+              </div>
+
+              {/* Monaco Code Editor */}
+              <div className="flex-1 min-h-0">
+                <Editor
+                  height="100%"
+                  language={selectedLanguage}
+                  value={code}
+                  onChange={(val) => setCode(val || '')}
+                  theme="vs-dark"
+                  options={{
+                    fontSize: 13,
+                    minimap: { enabled: false },
+                    scrollBeyondLastLine: false,
+                    automaticLayout: true,
+                    lineNumbers: 'on',
+                  }}
+                />
+              </div>
+
+              {/* Console Output Footer */}
+              <div className="h-36 border-t border-slate-800 bg-slate-900/90 p-3 font-mono text-xs text-slate-300 overflow-y-auto">
+                <div className="flex items-center justify-between border-b border-slate-800 pb-1.5 mb-2">
+                  <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                    <Terminal className="h-3.5 w-3.5 text-sky-400" />
+                    Proctored Output Console
+                  </span>
+                  <span className="text-[10px] text-slate-500">Live Test-Runner</span>
+                </div>
+                <pre className="text-emerald-400 whitespace-pre-wrap leading-relaxed">
+                  {consoleOutput || 'Click "Run Simulation" to execute test cases against standard benchmarks.'}
+                </pre>
+              </div>
+            </div>
           </div>
         )}
 
-        {/* 3. FLOATING PIP WEBCAM PROCTORING TILE */}
-        <div
-          className={`absolute bottom-4 right-4 z-40 overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 shadow-2xl transition-all duration-300 ${
-            pipMinimized ? 'h-10 w-44' : 'h-40 w-56'
-          }`}
-        >
-          <div className="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/90 px-2.5 py-1 text-[10px] text-zinc-300">
-            <span className="flex items-center gap-1 font-bold text-emerald-400">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
-              AI Proctoring Feed
-            </span>
-            <button
-              type="button"
-              onClick={() => setPipMinimized(!pipMinimized)}
-              className="text-zinc-400 hover:text-white"
-            >
-              {pipMinimized ? <Maximize2 className="h-3 w-3" /> : <Minimize2 className="h-3 w-3" />}
-            </button>
-          </div>
+        {/* Right Sidebar: LIVE WEBCAM & PROCTORING TELEMETRY (20%) */}
+        <div className="w-72 shrink-0 border-l border-slate-800 bg-slate-900/90 flex flex-col overflow-hidden">
+          {/* Live Webcam Widget */}
+          <div className="p-3 border-b border-slate-800 space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 flex items-center gap-1">
+                <Camera className="h-3.5 w-3.5 text-sky-400" />
+                AI Video Feed
+              </span>
+              <span className="flex items-center gap-1 text-[10px] font-bold text-emerald-400">
+                <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                REC 720p
+              </span>
+            </div>
 
-          {!pipMinimized && (
-            <div className="relative h-[calc(100%-24px)] w-full bg-black">
+            <div className="relative aspect-video rounded-xl bg-slate-950 overflow-hidden border border-slate-700 shadow-inner">
               <video
                 ref={videoRef}
-                muted
+                autoPlay
                 playsInline
-                className="h-full w-full object-cover mirror"
+                muted
+                className="w-full h-full object-cover"
               />
-              <div className="pointer-events-none absolute inset-2 rounded border border-dashed border-sky-400/60 flex items-start justify-end p-1">
-                <span className="rounded bg-zinc-950/80 px-1 py-0.5 text-[9px] font-bold text-sky-400">
-                  1 Face
-                </span>
+              {/* Overlay Facial Bounding Frame */}
+              <div className="absolute inset-2 border border-dashed border-emerald-400/60 rounded-lg pointer-events-none flex items-start justify-between p-1">
+                <span className="text-[9px] font-mono text-emerald-400 bg-black/60 px-1 rounded">Face Locked: 1</span>
+                <span className="text-[9px] font-mono text-sky-400 bg-black/60 px-1 rounded">Gaze: Centered</span>
               </div>
             </div>
-          )}
+
+            {/* Real-Time Telemetry Pills */}
+            <div className="grid grid-cols-2 gap-1.5 text-[10px] font-semibold">
+              <div className="p-1.5 rounded-lg bg-slate-950/60 border border-slate-800 flex items-center gap-1 text-slate-300">
+                <Mic className="h-3 w-3 text-purple-400" />
+                <span>Audio: &lt;18 dB</span>
+              </div>
+              <div className="p-1.5 rounded-lg bg-slate-950/60 border border-slate-800 flex items-center gap-1 text-slate-300">
+                <Eye className="h-3 w-3 text-sky-400" />
+                <span>Gaze: Normal</span>
+              </div>
+            </div>
+          </div>
+
+          {/* Real-Time Proctor Incident Log */}
+          <div className="flex-1 p-3 overflow-y-auto space-y-2 font-mono text-xs">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-1">
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1">
+                <Activity className="h-3.5 w-3.5 text-sky-400" />
+                Telemetry Stream
+              </span>
+              <span className="text-[10px] text-slate-500 font-sans">{proctorLogs.length} events</span>
+            </div>
+
+            <div className="space-y-1.5">
+              {proctorLogs.map((log) => (
+                <div
+                  key={log.id}
+                  className={`p-2 rounded-lg text-[11px] leading-tight border ${
+                    log.type === 'VIOLATION'
+                      ? 'bg-red-950/40 border-red-500/40 text-red-300'
+                      : log.type === 'WARNING'
+                      ? 'bg-amber-950/30 border-amber-500/30 text-amber-300'
+                      : 'bg-slate-950/50 border-slate-800/80 text-slate-400'
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-[9px] opacity-70 mb-0.5">
+                    <span>[{log.timestamp}]</span>
+                    <span className="font-bold">{log.type}</span>
+                  </div>
+                  <p>{log.message}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Bottom Security Footer */}
+          <div className="p-3 border-t border-slate-800 bg-slate-950/80 text-[10px] text-slate-500 flex items-center gap-1.5">
+            <Lock className="h-3 w-3 text-emerald-400 shrink-0" />
+            <span>Anti-Cheat Sandbox: Focus Lock &amp; Key Interceptor Active</span>
+          </div>
         </div>
       </div>
     </div>

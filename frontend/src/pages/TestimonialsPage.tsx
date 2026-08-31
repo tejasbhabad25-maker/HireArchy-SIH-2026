@@ -14,7 +14,10 @@ import {
   Building,
   GraduationCap,
   Sparkles,
+  Printer,
+  Copy,
 } from 'lucide-react'
+import { printOrDownloadLoR } from '../lib/exportUtils'
 
 interface FacultyTestimonial {
   id: string
@@ -32,10 +35,10 @@ const INITIAL_TESTIMONIALS: FacultyTestimonial[] = [
   {
     id: 'test-1',
     studentName: 'Aarav Sharma',
-    studentId: 'STU-2025-001',
+    studentId: 'STU-CSE-2026-001',
     branch: 'Computer Science & Engineering',
     type: 'LETTER_OF_RECOMMENDATION',
-    skillsMentioned: ['DSA: EXPERT', 'Distributed Systems', 'FastAPI'],
+    skillsMentioned: ['Data Structures & Algorithms: EXPERT', 'Full-Stack Web Development: EXPERT', 'Cloud APIs'],
     content: 'Aarav demonstrated exemplary analytical and problem-solving prowess in the Advanced Algorithm Design lab. He independently optimized our distributed consensus benchmark by 38% and wrote clean, production-grade code. Highly recommended for Senior Software Engineering roles.',
     date: '2026-08-24',
     verifiedBySha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
@@ -43,10 +46,10 @@ const INITIAL_TESTIMONIALS: FacultyTestimonial[] = [
   {
     id: 'test-2',
     studentName: 'Sneha Patel',
-    studentId: 'STU-2025-004',
-    branch: 'Computer Science & Engineering',
+    studentId: 'STU-AIML-2026-004',
+    branch: 'AI & Machine Learning',
     type: 'RESEARCH_COMMENDATION',
-    skillsMentioned: ['Machine Learning: EXPERT', 'PyTorch', 'Computer Vision'],
+    skillsMentioned: ['Machine Learning & AI: EXPERT', 'PyTorch: EXPERT', 'Computer Vision'],
     content: 'Sneha co-authored a Scopus-indexed publication with our research group on transformer attention mechanisms. Her dedication to empirical rigor and mathematical formulations is on par with graduate researchers.',
     date: '2026-08-20',
     verifiedBySha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08',
@@ -54,10 +57,10 @@ const INITIAL_TESTIMONIALS: FacultyTestimonial[] = [
   {
     id: 'test-3',
     studentName: 'Pooja Reddy',
-    studentId: 'STU-2025-006',
-    branch: 'Computer Science & Engineering',
+    studentId: 'STU-IT-2026-006',
+    branch: 'Information Technology',
     type: 'PROJECT_ENDORSEMENT',
-    skillsMentioned: ['Frontend: EXPERT', 'React & TS', 'UI/UX Design'],
+    skillsMentioned: ['React & TypeScript: EXPERT', 'Cloud Computing & DevOps: INTERMEDIATE', 'UI Architecture'],
     content: 'Pooja spearheaded the frontend development for our college research portal. Her mastery of modern state management, high performance rendering, and web accessibility standards is remarkable.',
     date: '2026-08-16',
     verifiedBySha256: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8',
@@ -82,7 +85,7 @@ const TestimonialsPage: React.FC = () => {
     studentId: '',
     branch: 'Computer Science & Engineering',
     type: 'LETTER_OF_RECOMMENDATION' as FacultyTestimonial['type'],
-    skills: 'DSA: EXPERT, System Design',
+    skills: 'Data Structures & Algorithms: EXPERT, Full-Stack Development',
     content: '',
   })
 
@@ -226,18 +229,25 @@ const TestimonialsPage: React.FC = () => {
 
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                   <button
+                    type="button"
                     className="btn-secondary"
-                    style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
-                    onClick={() => showToast(` Copied shareable digital certificate link for ${item.studentName}`)}
+                    style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}
+                    onClick={() => {
+                      navigator.clipboard.writeText(`https://hirearchy.edu/verify/lor/${item.id}?hash=${item.verifiedBySha256}`)
+                      showToast(` Copied cryptographic verification link for ${item.studentName}!`)
+                    }}
                   >
-                    Copy Link
+                    <Copy style={{ width: '13px', height: '13px' }} /> Copy Link
                   </button>
                   <button
+                    type="button"
                     className="btn-primary"
-                    style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem' }}
-                    onClick={() => showToast(` PDF Letter generated for ${item.studentName}`)}
+                    style={{ fontSize: '0.78rem', padding: '0.35rem 0.75rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}
+                    onClick={() => {
+                      printOrDownloadLoR(item)
+                    }}
                   >
-                    Download PDF
+                    <Printer style={{ width: '13px', height: '13px' }} /> Print / Download Official LoR
                   </button>
                 </div>
               </div>
@@ -267,7 +277,7 @@ const TestimonialsPage: React.FC = () => {
                       className="input-field"
                       value={form.studentName}
                       onChange={(e) => setForm({ ...form, studentName: e.target.value })}
-                      placeholder="e.g. Aarav Sharma"
+                      placeholder="e.g. Dr. Aarav Sharma"
                       required
                     />
                   </div>
@@ -278,7 +288,7 @@ const TestimonialsPage: React.FC = () => {
                       className="input-field"
                       value={form.studentId}
                       onChange={(e) => setForm({ ...form, studentId: e.target.value })}
-                      placeholder="e.g. STU-2025-001"
+                      placeholder="e.g. STU-CSE-2026-001"
                     />
                   </div>
                 </div>
@@ -316,7 +326,7 @@ const TestimonialsPage: React.FC = () => {
                     className="input-field"
                     value={form.skills}
                     onChange={(e) => setForm({ ...form, skills: e.target.value })}
-                    placeholder="e.g. DSA: EXPERT, Distributed Systems, Python"
+                    placeholder="e.g. Full-Stack: EXPERT, DSA: EXPERT, Cloud: INTERMEDIATE"
                     required
                   />
                 </div>
@@ -346,3 +356,5 @@ const TestimonialsPage: React.FC = () => {
 }
 
 export default TestimonialsPage
+
+

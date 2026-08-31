@@ -23,15 +23,17 @@ import {
   ArrowRight,
   ShieldAlert,
   Users,
+  Check,
+  ShieldCheck,
 } from 'lucide-react'
 import { assessmentApi } from '../lib/api'
 import { useAuthStore } from '../stores/authStore'
 import { SkillTest } from '../types'
-import PreExamProctoringModal from '../components/assessment/PreExamProctoringModal'
 import ExamSessionView from '../components/assessment/ExamSessionView'
 
 interface AssessmentPageProps {
   initialSkillId?: string | null
+  onExamActiveChange?: (isActive: boolean) => void
 }
 
 const ICON_MAP: Record<string, any> = {
@@ -47,113 +49,113 @@ const ICON_MAP: Record<string, any> = {
   Cloud,
 }
 
-// 🏢 Company-Specific OA Rounds
+// Industry & Tech-Specific Competency Verification Tracks
 const COMPANY_OAS = [
   {
     id: 'oa-google-2026',
-    company: 'Google',
-    title: 'Google Online Assessment 2026',
-    role: 'Software Engineer (SWE Intern & FTE)',
-    category: 'Tier-1 Elite',
-    duration_mins: 90,
+    company: 'Google India',
+    title: 'Distributed Systems & Data Structures OA',
+    role: 'Software Development Engineer I',
+    category: 'Cloud & Systems',
+    duration_mins: 60,
     questions_count: 2,
-    difficulty: 'Hard',
-    format: 'Two-Phase Coding (Approach + Code)',
+    difficulty: 'Advanced',
+    format: 'Live Coding & Complexity Evaluation',
     status: 'ACTIVE_NOW',
-    tags: ['Graph Algorithms', 'Dynamic Programming', 'System Optimization'],
+    tags: ['DSA & Algorithms', 'Dynamic Programming', 'System Design'],
     badgeColor: '#0284c7',
   },
   {
-    id: 'oa-msft-2026',
-    company: 'Microsoft',
-    title: 'Microsoft Systems & Algorithms OA',
-    role: 'SWE Core Engineering',
-    category: 'Tier-1 Elite',
-    duration_mins: 75,
+    id: 'oa-amazon-2026',
+    company: 'Amazon AWS',
+    title: 'Machine Learning & Scalable Data Pipelines OA',
+    role: 'Applied AI & ML Scientist',
+    category: 'AI & Machine Learning',
+    duration_mins: 60,
     questions_count: 2,
-    difficulty: 'Medium-Hard',
-    format: 'Two-Phase Coding (Approach + Code)',
+    difficulty: 'Advanced',
+    format: 'Python ML Models & Transformer Pipelines',
     status: 'ACTIVE_NOW',
-    tags: ['Distributed Data Structures', 'Trees & Tries'],
+    tags: ['Machine Learning', 'PyTorch', 'Data Engineering'],
     badgeColor: '#8b5cf6',
   },
   {
-    id: 'oa-amzn-2026',
-    company: 'Amazon',
-    title: 'Amazon SDE Assessment Batch #1',
-    role: 'SDE-1 Graduate 2026',
-    category: 'Product Co',
-    duration_mins: 90,
-    questions_count: 2,
-    difficulty: 'Medium-Hard',
-    format: 'HackerRank Proctored Live OA',
-    status: 'UPCOMING',
-    tags: ['Arrays & Hash Tables', 'Space Complexity Constraints'],
+    id: 'oa-msft-2026',
+    company: 'Microsoft IDC',
+    title: 'Cloud Infrastructure & API Services OA',
+    role: 'Software Engineering Intern',
+    category: 'Cloud & Systems',
+    duration_mins: 45,
+    questions_count: 20,
+    difficulty: 'Intermediate',
+    format: 'Cloud Architecture & Multi-choice Diagnostics',
+    status: 'ACTIVE_NOW',
+    tags: ['Cloud Computing', 'FastAPI', 'Microservices'],
+    badgeColor: '#06b6d4',
+  },
+  {
+    id: 'oa-goldman-2026',
+    company: 'Goldman Sachs',
+    title: 'Quantitative Algorithms & Low-Latency OA',
+    role: 'Quantitative Systems Associate',
+    category: 'High-Performance Computing',
+    duration_mins: 50,
+    questions_count: 25,
+    difficulty: 'Advanced',
+    format: 'Algorithmic Problem Solving & System Tuning',
+    status: 'ACTIVE_NOW',
+    tags: ['C++ & Concurrency', 'Algorithms', 'Statistical Modeling'],
     badgeColor: '#f59e0b',
   },
   {
-    id: 'oa-uber-2026',
-    company: 'Uber',
-    title: 'Uber FastTrack Algorithmic Challenge',
-    role: 'Software Engineer II',
-    category: 'Tier-1 Elite',
-    duration_mins: 60,
-    questions_count: 2,
-    difficulty: 'Hard',
-    format: 'Automated Test Suite + Proctoring',
-    status: 'UPCOMING',
-    tags: ['Shortest Paths', 'Concurrency'],
+    id: 'oa-tcs-2026',
+    company: 'TCS Research',
+    title: 'Embedded IoT & Systems Architecture Track',
+    role: 'Systems Architecture Lead',
+    category: 'Core Engineering & IoT',
+    duration_mins: 45,
+    questions_count: 15,
+    difficulty: 'Intermediate',
+    format: 'Embedded Systems & Protocol Diagnostics',
+    status: 'ACTIVE_NOW',
+    tags: ['Embedded Systems', 'IoT Protocols', 'C++'],
     badgeColor: '#10b981',
   },
 ]
 
-// 🏛️ TPO Scheduled Placement OA Drives
+// Institutional Scheduled Qualifiers & Benchmarks
 const TPO_SCHEDULED_DRIVES = [
   {
     id: 'tpo-qualifier-2026',
-    title: 'TNP Mandatory Campus Placement Qualifier 2026',
+    title: 'All India Campus Placement Qualifier 2026',
     scheduledBy: 'TPO Directorate (Central Placement Cell)',
-    targetBatch: 'B.Tech / Dual Degree 2026',
-    minCgpa: 7.5,
-    duration_mins: 90,
-    cutoffScore: '75% Minimum to unlock Tier-1 applications',
+    targetBatch: 'B.Tech / B.E / M.Tech / MCA 2026',
+    minCgpa: 7.0,
+    duration_mins: 60,
+    cutoffScore: '70% Minimum to unlock Tier-1 Product & Cloud drives',
     scheduleTime: 'Live Today • Open Window',
     status: 'LIVE_MANDATORY',
-    proctoring: 'Strict Dual-Phase with Live Webcam AI',
-    tags: ['Core DSA', 'OS & Networks', 'FastAPI/Backend'],
-    color: '#06b6d4',
+    credential: 'Central Placement Qualifier Badge',
+    tags: ['DSA & Algorithms', 'Full-Stack Web', 'Machine Learning', 'Aptitude'],
+    color: '#0284c7',
   },
   {
     id: 'tpo-mock-tier1',
-    title: 'Tier-1 Product Companies Mock Placement Drive',
-    scheduledBy: 'Prof. Vikram Malhotra (TPO)',
-    targetBatch: 'Computer Science & IT',
-    minCgpa: 8.0,
-    duration_mins: 120,
-    cutoffScore: '80% Tier-1 Exemption',
-    scheduleTime: 'Tomorrow, 10:00 AM IST',
+    title: 'Product Engineering & Systems Competency Benchmark',
+    scheduledBy: 'Dr. Vikram Malhotra (TPO Head)',
+    targetBatch: 'CSE, IT, AI-ML & ECE Scholars',
+    minCgpa: 7.5,
+    duration_mins: 45,
+    cutoffScore: '75% Pre-Placement Exemption',
+    scheduleTime: 'Active Continuous Evaluation',
     status: 'SCHEDULED',
-    proctoring: 'Full Screen Lock + Tab Monitoring',
-    tags: ['System Design', 'Algorithms', 'SQL'],
+    credential: 'Core Tech Verified Badge',
+    tags: ['Data Structures', 'Database Systems', 'System Design'],
     color: '#8b5cf6',
-  },
-  {
-    id: 'tpo-mass-hiring-pre',
-    title: 'Campus Mass-Hiring Preliminary Diagnostic Test',
-    scheduledBy: 'Training & Placement Office',
-    targetBatch: 'All Engineering Branches',
-    minCgpa: 6.5,
-    duration_mins: 60,
-    cutoffScore: '60% Cutoff',
-    scheduleTime: 'Sept 5, 2026 • 2:00 PM IST',
-    status: 'REGISTRATION_OPEN',
-    proctoring: 'Standard Proctoring',
-    tags: ['Aptitude', 'Logical Reasoning', 'Basics of C++/Python'],
-    color: '#10b981',
   },
 ]
 
-export const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }) => {
+export const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId, onExamActiveChange }) => {
   const { refreshStudentAttributes } = useAuthStore()
 
   // Navigation Tabs: 'company_oa' | 'tpo_drives' | 'skill_benchmarks'
@@ -161,9 +163,7 @@ export const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }
   const [skillsList, setSkillsList] = useState<SkillTest[]>([])
   const [selectedCategory, setSelectedCategory] = useState<string>('All')
 
-  // Proctoring Modal & Active Exam Session State
-  const [pendingTest, setPendingTest] = useState<any | null>(null)
-  const [isPreExamModalOpen, setIsPreExamModalOpen] = useState(false)
+  // Active Exam Session State
   const [activeExamSession, setActiveExamSession] = useState<any | null>(null)
 
   const loadSkills = async () => {
@@ -197,258 +197,242 @@ export const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }
   }, [])
 
   const handleInitiateTest = (testConfig: any) => {
-    setPendingTest(testConfig)
-    setIsPreExamModalOpen(true)
+    setActiveExamSession(testConfig)
+    onExamActiveChange?.(true)
   }
 
-  const handleLaunchExamConfirmed = () => {
-    setIsPreExamModalOpen(false)
-    setActiveExamSession(pendingTest)
-  }
-
-  const handleExamCompleted = () => {
+  const handleSessionFinish = () => {
     setActiveExamSession(null)
-    setPendingTest(null)
-    refreshStudentAttributes()
+    onExamActiveChange?.(false)
+    refreshStudentAttributes?.()
+    loadSkills()
   }
 
-  // --- IF FULLSCREEN EXAM IS ACTIVE: RENDER ISOLATED EXAM SESSION VIEW ---
+  // If in active assessment session, render full-screen interactive view
   if (activeExamSession) {
     return (
       <ExamSessionView
         testId={activeExamSession.id}
         testTitle={activeExamSession.title}
-        testType={activeExamSession.type}
-        companyName={activeExamSession.company}
-        durationMins={activeExamSession.duration_mins}
-        skillTest={activeExamSession.skillTest}
-        challengeData={activeExamSession.challengeData}
-        onFinish={handleExamCompleted}
+        testType={activeExamSession.type || 'COMPANY_OA'}
+        companyName={activeExamSession.company || activeExamSession.scheduledBy}
+        durationMins={activeExamSession.duration_mins || 45}
+        skillTest={activeExamSession.skillTest || null}
+        challengeData={activeExamSession.challengeData || null}
+        onFinish={handleSessionFinish}
       />
     )
   }
 
-  const categories = ['All', 'Languages', 'Frameworks', 'Core Systems', 'Data & AI']
-  const filteredSkills = skillsList.filter((s) => {
-    if (selectedCategory === 'All') return true
-    return s.category.toLowerCase().includes(selectedCategory.toLowerCase())
-  })
+  const categories = ['All', 'Full-Stack & Cloud', 'AI & Machine Learning', 'DSA & Problem Solving', 'DevOps & Systems']
 
   return (
-    <div className="space-y-6">
-      {/* Pre-Exam Proctoring Verification Modal */}
-      {isPreExamModalOpen && pendingTest && (
-        <PreExamProctoringModal
-          testTitle={pendingTest.title}
-          testType={
-            pendingTest.type === 'COMPANY_OA'
-              ? 'Company Online Assessment'
-              : pendingTest.type === 'TPO_DRIVE'
-              ? 'TPO Placement Drive'
-              : 'Skill Benchmark Verification'
-          }
-          durationMins={pendingTest.duration_mins}
-          onStartExam={handleLaunchExamConfirmed}
-          onCancel={() => setIsPreExamModalOpen(false)}
-        />
-      )}
-
-      {/* Page Title & Context Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-zinc-800/80 pb-5">
-        <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-bold text-purple-400 mb-2">
-            <ShieldAlert className="h-3.5 w-3.5" />
-            SECURE PROCTORED OA & VERIFICATION HUB
+    <div className="space-y-8 animate-fade-in pb-12">
+      {/* Top Banner: Skill Verification Header */}
+      <div className="rounded-3xl border border-sky-500/20 bg-gradient-to-br from-white via-sky-50/50 to-indigo-50/40 p-8 shadow-sm">
+        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-500/10 px-3 py-1 text-xs font-bold text-blue-700 border border-blue-500/20">
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Standardized Skill Benchmarking Matrix
+              </span>
+              <span className="text-xs text-slate-500 font-medium">SIH 26044 Assessment Engine</span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+              Skill Verification &amp; Proctored Online Assessments
+            </h1>
+            <p className="text-slate-600 text-sm max-w-2xl leading-relaxed">
+              Standardized domain competency benchmarking with proctored anti-cheat monitoring, dynamic question banks, and auto-evaluated coding challenges. Earn verified badges to automatically boost recruiter matching scores.
+            </p>
           </div>
-          <h1 className="text-2xl font-black tracking-tight text-white sm:text-3xl">
-            Online Assessments & Skill Benchmarks
-          </h1>
-          <p className="text-xs text-zinc-400 mt-1 max-w-2xl">
-            Take company-specific hiring rounds, TPO-scheduled campus placement tests, and precision skill verification assessments.
-          </p>
+
+          <div className="flex items-center gap-3">
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm text-center">
+              <p className="text-2xl font-black text-blue-600">4 Verified</p>
+              <p className="text-xs text-slate-500 font-medium">Earned Badges</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm text-center">
+              <p className="text-2xl font-black text-emerald-600">94% Match</p>
+              <p className="text-xs text-slate-500 font-medium">Avg Drive Fit</p>
+            </div>
+          </div>
         </div>
 
-        {/* Tab Navigation Pill Group */}
-        <div className="flex items-center rounded-xl border border-zinc-800 bg-zinc-900/90 p-1 shadow-inner">
+        {/* 3 Main Tab Selectors */}
+        <div className="mt-8 flex flex-wrap items-center gap-2 border-b border-slate-200/80 pb-3">
           <button
             type="button"
             onClick={() => setActiveTab('company_oa')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
               activeTab === 'company_oa'
-                ? 'bg-sky-600 text-white shadow-md'
-                : 'text-zinc-400 hover:text-white'
+                ? 'bg-slate-900 text-white shadow-md'
+                : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Building className="h-3.5 w-3.5" />
-            Company OA Rounds ({COMPANY_OAS.length})
+            <Building className="h-4 w-4" />
+            Industry Competency Tracks ({COMPANY_OAS.length})
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('tpo_drives')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
               activeTab === 'tpo_drives'
-                ? 'bg-sky-600 text-white shadow-md'
-                : 'text-zinc-400 hover:text-white'
+                ? 'bg-slate-900 text-white shadow-md'
+                : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <GraduationCap className="h-3.5 w-3.5" />
-            TPO Scheduled Drives ({TPO_SCHEDULED_DRIVES.length})
+            <GraduationCap className="h-4 w-4" />
+            Institutional Qualifiers ({TPO_SCHEDULED_DRIVES.length})
           </button>
 
           <button
             type="button"
             onClick={() => setActiveTab('skill_benchmarks')}
-            className={`flex items-center gap-2 rounded-lg px-4 py-2 text-xs font-bold transition-all ${
+            className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition-all ${
               activeTab === 'skill_benchmarks'
-                ? 'bg-sky-600 text-white shadow-md'
-                : 'text-zinc-400 hover:text-white'
+                ? 'bg-slate-900 text-white shadow-md'
+                : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            <Award className="h-3.5 w-3.5" />
-            Skill Verification ({skillsList.length})
+            <Award className="h-4 w-4" />
+            Foundational Skill Badges ({skillsList.length || 6})
           </button>
         </div>
       </div>
 
-      {/* ========================================================= */}
-      {/* 1. COMPANY-SPECIFIC OA ROUNDS                             */}
-      {/* ========================================================= */}
+      {/* Tab 1: Industry Competency Tracks */}
       {activeTab === 'company_oa' && (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <Building className="h-4 w-4 text-sky-400" />
-              Live & Scheduled Company Online Assessments
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Sparkles className="h-5 w-5 text-sky-600" />
+              Enterprise Engineering &amp; Tech OA Evaluations
             </h2>
-            <span className="text-xs text-zinc-400">Strict Dual-Phase Anti-Cheat Enabled</span>
+            <span className="text-xs font-medium text-slate-500">Autonomous evaluation with instant badge issuance</span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {COMPANY_OAS.map((oa) => (
               <div
                 key={oa.id}
-                className="group relative flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-zinc-900/80 p-5 shadow-lg transition-all duration-300 hover:border-sky-500/40 hover:bg-zinc-900"
+                className="group relative rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md hover:border-sky-300 transition-all flex flex-col justify-between"
               >
-                <div>
-                  <div className="flex items-start justify-between gap-2">
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-3">
                     <div>
                       <span
-                        className="inline-block rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white"
+                        className="inline-block rounded-full px-2.5 py-0.5 text-[11px] font-bold text-white mb-2"
                         style={{ backgroundColor: oa.badgeColor }}
                       >
                         {oa.company}
                       </span>
-                      <h3 className="mt-2 text-base font-bold text-white group-hover:text-sky-400 transition-colors">
+                      <h3 className="text-base font-bold text-slate-900 leading-snug group-hover:text-sky-600 transition-colors">
                         {oa.title}
                       </h3>
-                      <p className="text-xs text-zinc-400 mt-0.5">{oa.role}</p>
+                      <p className="text-xs text-slate-500 font-medium mt-0.5">{oa.role}</p>
                     </div>
 
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                        oa.status === 'ACTIVE_NOW'
-                          ? 'border border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
-                          : 'border border-zinc-700 bg-zinc-800 text-zinc-400'
-                      }`}
-                    >
-                      {oa.status === 'ACTIVE_NOW' && (
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping" />
-                      )}
-                      {oa.status === 'ACTIVE_NOW' ? 'LIVE NOW' : 'UPCOMING'}
-                    </span>
+                    <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-semibold text-slate-700 shrink-0">
+                      <Clock className="h-3.5 w-3.5 text-slate-500" />
+                      {oa.duration_mins}m
+                    </div>
                   </div>
 
-                  <div className="mt-3.5 flex flex-wrap gap-1.5">
-                    {oa.tags.map((tag) => (
+                  <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+                    <strong className="text-slate-800">Format:</strong> {oa.format}
+                  </p>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {oa.tags.map((tag, tIdx) => (
                       <span
-                        key={tag}
-                        className="rounded-md border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[11px] font-medium text-zinc-300"
+                        key={tIdx}
+                        className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600"
                       >
-                        {tag}
+                        #{tag}
                       </span>
                     ))}
                   </div>
-
-                  <div className="mt-4 grid grid-cols-2 gap-2 border-t border-zinc-800/80 pt-3 text-xs text-zinc-400">
-                    <span className="flex items-center gap-1">
-                      <Clock className="h-3.5 w-3.5 text-sky-400" />
-                      Duration: <strong className="text-white">{oa.duration_mins} mins</strong>
-                    </span>
-                    <span className="flex items-center gap-1">
-                      <Code2 className="h-3.5 w-3.5 text-purple-400" />
-                      {oa.questions_count} Coding Problems
-                    </span>
-                  </div>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    handleInitiateTest({
-                      id: oa.id,
-                      title: oa.title,
-                      type: 'COMPANY_OA',
-                      company: oa.company,
-                      duration_mins: oa.duration_mins,
-                    })
-                  }
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-sky-600 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-sky-500 active:scale-95 shadow-sky-600/20"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  Enter Proctored Exam Lobby
-                </button>
+                <div className="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <span className="text-xs text-emerald-600 font-bold flex items-center gap-1">
+                    <ShieldCheck className="h-4 w-4" />
+                    Verified Badge Reward
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleInitiateTest({
+                        id: oa.id,
+                        title: oa.title,
+                        type: 'COMPANY_OA',
+                        company: oa.company,
+                        duration_mins: oa.duration_mins,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 px-4 py-2 text-xs font-bold text-white shadow-sm transition-all cursor-pointer"
+                  >
+                    <Play className="h-3.5 w-3.5 fill-white" />
+                    Take Assessment
+                  </button>
+                </div>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* 2. TPO SCHEDULED PLACEMENT DRIVES                         */}
-      {/* ========================================================= */}
+      {/* Tab 2: Institutional Placement Qualifiers */}
       {activeTab === 'tpo_drives' && (
-        <div className="space-y-4">
+        <div className="space-y-6">
           <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold text-white flex items-center gap-2">
-              <GraduationCap className="h-4 w-4 text-cyan-400" />
-              TPO Directorate Scheduled Placement Qualifiers
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <GraduationCap className="h-5 w-5 text-emerald-600" />
+              Central Institutional Benchmark Tests
             </h2>
-            <span className="text-xs text-cyan-400 font-semibold">Official University Exams</span>
+            <span className="text-xs font-medium text-slate-500">Authorized by AIIA Placement Cell</span>
           </div>
 
           <div className="space-y-4">
             {TPO_SCHEDULED_DRIVES.map((drive) => (
               <div
                 key={drive.id}
-                className="rounded-xl border border-zinc-800/90 bg-zinc-900/80 p-5 shadow-lg flex flex-col justify-between md:flex-row md:items-center gap-5 transition-all hover:border-cyan-500/40"
+                className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm hover:shadow-md transition-all flex flex-col md:flex-row items-start md:items-center justify-between gap-6"
               >
-                <div className="space-y-2 flex-1">
-                  <div className="flex items-center gap-2.5">
-                    <span className="rounded-md border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-0.5 text-xs font-bold text-cyan-400">
-                      {drive.scheduleTime}
+                <div className="space-y-3 flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-full bg-emerald-500/10 px-2.5 py-0.5 text-xs font-bold text-emerald-700 border border-emerald-500/20">
+                      {drive.status}
                     </span>
-                    <span className="text-xs text-zinc-400 font-medium">
-                      Min CGPA: <strong className="text-white">{drive.minCgpa}</strong>
-                    </span>
+                    <span className="text-xs text-slate-500 font-medium">{drive.scheduledBy}</span>
                   </div>
 
-                  <h3 className="text-lg font-bold text-white">{drive.title}</h3>
-                  <p className="text-xs text-zinc-400">{drive.scheduledBy} • Eligible Batch: <strong className="text-zinc-200">{drive.targetBatch}</strong></p>
+                  <h3 className="text-base font-bold text-slate-900">{drive.title}</h3>
+
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-600">
+                    <span><strong className="text-slate-800">Target Batch:</strong> {drive.targetBatch}</span>
+                    <span>&bull;</span>
+                    <span><strong className="text-slate-800">Min CGPA:</strong> {drive.minCgpa}</span>
+                    <span>&bull;</span>
+                    <span className="text-sky-600 font-semibold">{drive.scheduleTime}</span>
+                  </div>
 
                   <div className="flex flex-wrap gap-1.5 pt-1">
-                    {drive.tags.map((t) => (
-                      <span key={t} className="rounded border border-zinc-800 bg-zinc-950 px-2 py-0.5 text-[10px] font-semibold text-zinc-300">
+                    {drive.tags.map((t, idx) => (
+                      <span key={idx} className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
                         {t}
                       </span>
                     ))}
                   </div>
                 </div>
 
-                <div className="flex flex-col items-start md:items-end gap-3 min-w-[200px]">
-                  <div className="text-left md:text-right text-xs">
-                    <p className="text-zinc-400 font-semibold">{drive.cutoffScore}</p>
-                    <p className="text-[11px] text-cyan-400 font-medium">{drive.proctoring}</p>
+                <div className="flex flex-col items-end gap-3 shrink-0">
+                  <div className="rounded-xl bg-slate-50 p-3 text-right border border-slate-100">
+                    <p className="text-xs text-slate-500 font-medium">Duration</p>
+                    <p className="text-sm font-bold text-slate-900">{drive.duration_mins} mins</p>
                   </div>
 
                   <button
@@ -458,13 +442,14 @@ export const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }
                         id: drive.id,
                         title: drive.title,
                         type: 'TPO_DRIVE',
+                        company: drive.scheduledBy,
                         duration_mins: drive.duration_mins,
                       })
                     }
-                    className="flex w-full md:w-auto items-center justify-center gap-2 rounded-xl bg-cyan-600 px-6 py-2.5 text-xs font-bold text-white shadow-md transition-all hover:bg-cyan-500 active:scale-95 shadow-cyan-600/20"
+                    className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-95 px-5 py-2.5 text-xs font-bold text-white shadow-md shadow-emerald-600/20 transition-all cursor-pointer"
                   >
-                    <Play className="h-3.5 w-3.5 fill-current" />
-                    Start Campus Qualifier OA
+                    <Play className="h-3.5 w-3.5 fill-white" />
+                    Enter Qualifier
                   </button>
                 </div>
               </div>
@@ -473,92 +458,62 @@ export const AssessmentPage: React.FC<AssessmentPageProps> = ({ initialSkillId }
         </div>
       )}
 
-      {/* ========================================================= */}
-      {/* 3. SKILL VERIFICATION BENCHMARKS                          */}
-      {/* ========================================================= */}
+      {/* Tab 3: Foundational Skill Badges */}
       {activeTab === 'skill_benchmarks' && (
-        <div className="space-y-4">
-          {/* Category Filter Pills */}
-          <div className="flex flex-wrap gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSelectedCategory(cat)}
-                className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
-                  selectedCategory === cat
-                    ? 'bg-purple-600 text-white font-bold shadow-sm'
-                    : 'border border-zinc-800 bg-zinc-900/80 text-zinc-400 hover:text-white'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
+        <div className="space-y-6">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900 flex items-center gap-2">
+              <Award className="h-5 w-5 text-purple-600" />
+              Foundational Domain Skill Badges
+            </h2>
+            <span className="text-xs font-medium text-slate-500">Quick 15-minute verification quizzes</span>
           </div>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredSkills.map((test) => {
-              const Icon = ICON_MAP[test.icon] || Code2
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {skillsList.map((skill) => {
+              const Icon = ICON_MAP[skill.icon] || Award
               return (
                 <div
-                  key={test.id}
-                  className="group flex flex-col justify-between rounded-xl border border-zinc-800/90 bg-zinc-900/80 p-5 shadow-lg transition-all duration-300 hover:border-purple-500/40 hover:bg-zinc-900"
+                  key={skill.id}
+                  className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm hover:shadow-md hover:border-purple-300 transition-all flex flex-col justify-between"
                 >
-                  <div>
+                  <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <div
-                        className="flex h-10 w-10 items-center justify-center rounded-xl font-bold"
-                        style={{
-                          backgroundColor: `${test.color}15`,
-                          color: test.color,
-                          border: `1px solid ${test.color}30`,
-                        }}
-                      >
+                      <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-50 text-purple-600 border border-purple-100">
                         <Icon className="h-5 w-5" />
                       </div>
-
-                      {test.user_verified_level ? (
-                        <span className="rounded-full border border-emerald-500/30 bg-emerald-500/15 px-2.5 py-0.5 text-[10px] font-bold text-emerald-400">
-                          Verified: {test.user_verified_level}
-                        </span>
-                      ) : (
-                        <span className="rounded-full border border-zinc-700 bg-zinc-800 px-2.5 py-0.5 text-[10px] font-bold text-zinc-400">
-                          Unverified
-                        </span>
-                      )}
+                      <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-bold text-slate-600">
+                        {skill.category}
+                      </span>
                     </div>
 
-                    <h3 className="mt-3 text-sm font-bold text-white group-hover:text-purple-400 transition-colors">
-                      {test.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-zinc-400 line-clamp-2">
-                      {test.description}
-                    </p>
-                  </div>
-
-                  <div className="mt-5 border-t border-zinc-800/80 pt-3">
-                    <div className="flex items-center justify-between text-xs text-zinc-400 mb-3">
-                      <span>{test.duration_mins} mins</span>
-                      <span>{test.questions_count} Questions</span>
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">{skill.title}</h3>
+                      <p className="text-xs text-slate-500 mt-1 line-clamp-2">{skill.description}</p>
                     </div>
 
-                    <button
-                      type="button"
-                      onClick={() =>
-                        handleInitiateTest({
-                          id: test.id,
-                          title: `${test.title} Benchmark Test`,
-                          type: 'SKILL_BENCHMARK',
-                          duration_mins: test.duration_mins,
-                          skillTest: test,
-                        })
-                      }
-                      className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-purple-600 py-2 text-xs font-bold text-white shadow-md transition-all hover:bg-purple-500 active:scale-95"
-                    >
-                      <Sparkles className="h-3.5 w-3.5" />
-                      Take Proctored Verification
-                    </button>
+                    <div className="flex items-center justify-between text-xs text-slate-500 pt-2 border-t border-slate-100">
+                      <span>{skill.questions_count} Questions</span>
+                      <span>{skill.duration_mins} mins</span>
+                    </div>
                   </div>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleInitiateTest({
+                        id: skill.id,
+                        title: `${skill.title} Verification`,
+                        type: 'SKILL_BENCHMARK',
+                        duration_mins: skill.duration_mins,
+                        skillTest: skill,
+                      })
+                    }
+                    className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 py-2 text-xs font-bold text-white transition-all cursor-pointer"
+                  >
+                    Verify Skill
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               )
             })}
