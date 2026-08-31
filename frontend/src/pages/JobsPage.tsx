@@ -808,7 +808,7 @@ const TPOJobsView: React.FC = () => {
     <div className="space-y-6">
       {/* Toast */}
       {toast && (
-        <div className="fixed top-6 right-6 z-50 rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 px-5 py-3 shadow-2xl font-semibold text-sm flex items-center gap-2 text-slate-900 dark:text-white animate-fade-in">
+        <div className="fixed top-6 right-6 z-50 rounded-xl border border-slate-200 bg-white px-5 py-3 shadow-2xl font-semibold text-sm flex items-center gap-2 text-slate-900 animate-fade-in">
           <Sparkles className="h-4 w-4 text-sky-500" />
           {toast}
         </div>
@@ -817,14 +817,14 @@ const TPOJobsView: React.FC = () => {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-bold mb-2">
+          <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-sky-500/10 text-sky-700 text-xs font-bold mb-2">
             <GraduationCap className="h-3.5 w-3.5" />
             Office of Placement &amp; Training (TPO Directorate)
           </div>
-          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-slate-900">
             Campus Placement &amp; Drive Management Console
           </h1>
-          <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+          <p className="text-sm text-slate-600 mt-1">
             Author requisitions with skill matrices, audit candidate eligibility pools, schedule PPTs, and issue digital NOCs.
           </p>
         </div>
@@ -854,21 +854,21 @@ const TPOJobsView: React.FC = () => {
           { label: 'Candidates Placed', value: students.filter(s => s.placed).length, icon: CheckCircle2, color: '#10b981', sub: `${Math.round((students.filter(s => s.placed).length / (students.length || 1)) * 100)}% Placement Conversion` },
           { label: 'Digital NOCs Approved', value: students.filter(s => s.noc === 'APPROVED').length, icon: ShieldCheck, color: '#f59e0b', sub: 'SHA-256 Verified Certificates' },
         ].map((kpi) => (
-          <div key={kpi.label} className="card-surface rounded-2xl p-5 border border-slate-200/80 dark:border-zinc-800 shadow-xs">
+          <div key={kpi.label} className="card-surface rounded-2xl p-5 border border-slate-200/80 shadow-xs">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-semibold text-slate-500 dark:text-zinc-400">{kpi.label}</span>
+              <span className="text-xs font-semibold text-slate-600">{kpi.label}</span>
               <div className="p-2 rounded-xl" style={{ backgroundColor: `${kpi.color}15` }}>
                 <kpi.icon className="h-4 w-4" style={{ color: kpi.color }} />
               </div>
             </div>
-            <p className="text-2xl font-bold text-slate-900 dark:text-white" style={{ color: kpi.color }}>{kpi.value}</p>
-            <p className="text-[11px] text-slate-400 dark:text-zinc-500 mt-1">{kpi.sub}</p>
+            <p className="text-2xl font-bold text-slate-900" style={{ color: kpi.color }}>{kpi.value}</p>
+            <p className="text-[11px] text-slate-500 mt-1">{kpi.sub}</p>
           </div>
         ))}
       </div>
 
       {/* Main Tabs */}
-      <div className="flex gap-2 border-b border-slate-200 dark:border-zinc-800 pb-0 overflow-x-auto">
+      <div className="flex gap-2 border-b border-slate-200 pb-0 overflow-x-auto">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id
           return (
@@ -878,14 +878,14 @@ const TPOJobsView: React.FC = () => {
               onClick={() => setActiveTab(tab.id as any)}
               className={`flex items-center gap-2 px-4 py-3 border-b-2 font-semibold text-sm transition-all whitespace-nowrap ${
                 isActive
-                  ? 'border-sky-500 text-sky-600 dark:text-sky-400 bg-sky-50/50 dark:bg-sky-950/20'
-                  : 'border-transparent text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'border-sky-500 text-sky-700 bg-sky-50/50'
+                  : 'border-transparent text-slate-600 hover:text-slate-900'
               }`}
             >
               <tab.icon className="h-4 w-4" />
               {tab.label}
               <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${
-                isActive ? 'bg-sky-500/20 text-sky-700 dark:text-sky-300' : 'bg-slate-100 dark:bg-zinc-800 text-slate-500'
+                isActive ? 'bg-sky-500/20 text-sky-800' : 'bg-slate-100 text-slate-600'
               }`}>
                 {tab.count}
               </span>
@@ -897,30 +897,30 @@ const TPOJobsView: React.FC = () => {
       {/* TAB 1: DRIVES & SOURCING */}
       {activeTab === 'drives' && (
         <div className="space-y-4">
-          <div className="flex flex-col sm:flex-row gap-3 justify-between items-center bg-slate-50 dark:bg-zinc-900/40 p-3 rounded-xl border border-slate-200/80 dark:border-zinc-800">
+          <div className="flex flex-col sm:flex-row gap-3 justify-between items-center bg-slate-50 p-3 rounded-xl border border-slate-200/80">
             <div className="relative w-full sm:w-80">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="text"
-                className="input-field text-xs pl-9 w-full"
+                className="input-field text-xs pl-9 w-full bg-white text-slate-900"
                 placeholder="Search drives by company, role..."
                 value={driveSearch}
                 onChange={(e) => setDriveSearch(e.target.value)}
               />
             </div>
             <div className="flex items-center gap-2 w-full sm:w-auto">
-              <span className="text-xs text-slate-500">Filter:</span>
+              <span className="text-xs text-slate-600 font-semibold">Filter:</span>
               <button
                 type="button"
                 onClick={() => setStatusFilter('ALL')}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold ${statusFilter === 'ALL' ? 'bg-sky-600 text-white' : 'bg-white dark:bg-zinc-800 text-slate-600 border'}`}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold ${statusFilter === 'ALL' ? 'bg-sky-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}`}
               >
                 All Drives
               </button>
               <button
                 type="button"
                 onClick={() => setStatusFilter('HIGH_CTC')}
-                className={`px-3 py-1 rounded-lg text-xs font-semibold ${statusFilter === 'HIGH_CTC' ? 'bg-sky-600 text-white' : 'bg-white dark:bg-zinc-800 text-slate-600 border'}`}
+                className={`px-3 py-1 rounded-lg text-xs font-semibold ${statusFilter === 'HIGH_CTC' ? 'bg-sky-600 text-white' : 'bg-white text-slate-700 border border-slate-300'}`}
               >
                 Dream CTC (&gt;25 LPA)
               </button>
@@ -933,54 +933,54 @@ const TPOJobsView: React.FC = () => {
               return (
                 <div
                   key={job.id}
-                  className="card-surface rounded-2xl p-6 border border-slate-200/80 dark:border-zinc-800 hover:border-sky-300 dark:hover:border-sky-700 transition-all shadow-xs"
+                  className="card-surface rounded-2xl p-6 border border-slate-200 hover:border-sky-300 transition-all shadow-xs"
                 >
                   <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                     <div className="space-y-3 flex-1">
                       <div className="flex items-center gap-2.5 flex-wrap">
-                        <h3 className="text-lg font-bold text-slate-900 dark:text-white">{job.title}</h3>
-                        <span className="text-sm font-semibold text-sky-600 dark:text-sky-400 bg-sky-50 dark:bg-sky-950/40 px-2.5 py-0.5 rounded-lg border border-sky-200 dark:border-sky-900/50">
+                        <h3 className="text-lg font-bold text-slate-900">{job.title}</h3>
+                        <span className="text-sm font-semibold text-sky-700 bg-sky-50 px-2.5 py-0.5 rounded-lg border border-sky-200">
                           @{job.company}
                         </span>
-                        <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                        <span className="text-xs px-2 py-0.5 rounded-full font-bold bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
                           ACTIVE DRIVE
                         </span>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600 dark:text-zinc-400">
-                        <span className="flex items-center gap-1 font-semibold text-slate-800 dark:text-zinc-200">
+                      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs text-slate-600">
+                        <span className="flex items-center gap-1 font-semibold text-slate-800">
                           <Building2 className="h-3.5 w-3.5 text-sky-500" /> {job.salary}
                         </span>
                         <span className="flex items-center gap-1">
-                          <MapPin className="h-3.5 w-3.5 text-slate-400" /> {job.location}
+                          <MapPin className="h-3.5 w-3.5 text-slate-500" /> {job.location}
                         </span>
-                        <span>Min CGPA: <strong className="text-slate-900 dark:text-white">{job.min_cgpa}</strong></span>
-                        <span>Max Backlogs: <strong className="text-slate-900 dark:text-white">{job.max_backlogs}</strong></span>
-                        <span className="text-sky-600 dark:text-sky-400 font-medium">
+                        <span>Min CGPA: <strong className="text-slate-900">{job.min_cgpa}</strong></span>
+                        <span>Max Backlogs: <strong className="text-slate-900">{job.max_backlogs}</strong></span>
+                        <span className="text-sky-700 font-semibold">
                           Batches: {(job.passing_years || [2025, 2026]).join(', ')}
                         </span>
                       </div>
 
                       {/* Required Skill Matrix Tags */}
                       <div>
-                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-zinc-500 mb-1.5 flex items-center gap-1">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1.5 flex items-center gap-1">
                           <Tag className="h-3 w-3" /> Skill Matrix Criteria:
                         </p>
                         <div className="flex flex-wrap gap-1.5">
                           {Object.entries(job.required_skill_matrix || {}).map(([skill, lvl]) => (
                             <span
                               key={skill}
-                              className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-zinc-700 flex items-center gap-1"
+                              className="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1"
                             >
                               <span>{skill}</span>
-                              <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-bold">[{lvl}]</span>
+                              <span className="text-[10px] text-emerald-700 font-bold">[{lvl}]</span>
                             </span>
                           ))}
                         </div>
                       </div>
 
                       {/* Live Sourcing Compatibility Indicator */}
-                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40 text-xs text-emerald-700 dark:text-emerald-300 font-medium">
+                      <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium">
                         <Users className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
                         <span>
                           <strong>{eligibleCount} Students</strong> in batch match this drive's CGPA, branches &amp; skill criteria.
@@ -1040,10 +1040,10 @@ const TPOJobsView: React.FC = () => {
                       <span className="text-xs px-2.5 py-0.5 rounded-full font-bold" style={{ backgroundColor: nc.bg, color: nc.color }}>
                         {nc.label}
                       </span>
-                      <span className="text-xs text-slate-400 font-mono">{notice.date}</span>
+                      <span className="text-xs text-slate-500 font-mono">{notice.date}</span>
                     </div>
-                    <h3 className="text-base font-bold text-slate-900 dark:text-white">{notice.title}</h3>
-                    <p className="text-sm text-slate-600 dark:text-zinc-300 leading-relaxed">{notice.body}</p>
+                    <h3 className="text-base font-bold text-slate-900">{notice.title}</h3>
+                    <p className="text-sm text-slate-600 leading-relaxed">{notice.body}</p>
                   </div>
                   <button
                     type="button"
@@ -1063,14 +1063,14 @@ const TPOJobsView: React.FC = () => {
       {activeTab === 'students' && (
         <div className="space-y-4">
           <div className="flex items-center justify-between">
-            <p className="text-sm text-slate-500">
+            <p className="text-sm text-slate-600 font-medium">
               Showing {students.length} verified candidate profiles with skill passports &amp; NOC status
             </p>
           </div>
 
-          <div className="card-surface rounded-2xl overflow-hidden border border-slate-200 dark:border-zinc-800">
+          <div className="card-surface rounded-2xl overflow-hidden border border-slate-200">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-zinc-900 border-b border-slate-200 dark:border-zinc-800 text-slate-500 uppercase font-bold text-[11px]">
+              <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-bold text-[11px]">
                 <tr>
                   <th className="p-3.5">Student / ID</th>
                   <th className="p-3.5">Branch</th>
@@ -1080,19 +1080,19 @@ const TPOJobsView: React.FC = () => {
                   <th className="p-3.5">Placement Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-zinc-800">
+              <tbody className="divide-y divide-slate-200">
                 {students.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-50/60 dark:hover:bg-zinc-900/50">
+                  <tr key={s.id} className="hover:bg-slate-50/80">
                     <td className="p-3.5">
-                      <p className="font-bold text-slate-900 dark:text-white">{s.name}</p>
-                      <span className="text-[11px] font-mono text-slate-400">{s.id}</span>
+                      <p className="font-bold text-slate-900">{s.name}</p>
+                      <span className="text-[11px] font-mono text-slate-500">{s.id}</span>
                     </td>
-                    <td className="p-3.5 text-slate-700 dark:text-zinc-300 font-medium">{s.branch}</td>
-                    <td className="p-3.5 font-bold text-sky-600 dark:text-sky-400">{s.cgpa}</td>
+                    <td className="p-3.5 text-slate-700 font-medium">{s.branch}</td>
+                    <td className="p-3.5 font-bold text-sky-700">{s.cgpa}</td>
                     <td className="p-3.5">
                       <div className="flex flex-wrap gap-1">
                         {s.skills.map((sk) => (
-                          <span key={sk} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                          <span key={sk} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700 border border-emerald-500/20">
                             ✓ {sk}
                           </span>
                         ))}
@@ -1110,13 +1110,13 @@ const TPOJobsView: React.FC = () => {
                     <td className="p-3.5">
                       {s.placed ? (
                         <div>
-                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                          <span className="text-xs font-bold text-emerald-700 flex items-center gap-1">
                             <CheckCircle2 className="h-3.5 w-3.5" /> Placed @ {s.placedCompany}
                           </span>
-                          <span className="text-[10px] text-slate-400">{s.package}</span>
+                          <span className="text-[10px] text-slate-500">{s.package}</span>
                         </div>
                       ) : (
-                        <span className="text-slate-400 text-xs italic">Seeking Placement</span>
+                        <span className="text-slate-500 text-xs italic">Seeking Placement</span>
                       )}
                     </td>
                   </tr>
@@ -1280,18 +1280,18 @@ const TPOJobsView: React.FC = () => {
       {/* MODAL 2: TPO APPLICANTS & ROUND PIPELINE */}
       {selectedDriveApplicants && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-xs p-4">
-          <div className="card-surface rounded-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-slate-200 dark:border-zinc-800 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b pb-3 dark:border-zinc-800">
+          <div className="card-surface rounded-2xl p-6 w-full max-w-4xl max-h-[90vh] overflow-y-auto border border-slate-200 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b pb-3 border-slate-200">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-lg font-bold text-slate-900 dark:text-white">
+                  <h2 className="text-lg font-bold text-slate-900">
                     {selectedDriveApplicants.title}
                   </h2>
-                  <span className="text-xs px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-600 dark:text-sky-400 font-semibold">
+                  <span className="text-xs px-2 py-0.5 rounded-md bg-sky-500/10 text-sky-700 font-semibold">
                     @{selectedDriveApplicants.company}
                   </span>
                 </div>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Pipeline &amp; Shortlist Manager • {driveApplicants.length} Candidates in Assessment Funnel
                 </p>
               </div>
@@ -1313,24 +1313,24 @@ const TPOJobsView: React.FC = () => {
               {driveApplicants.map((app) => (
                 <div
                   key={app.id}
-                  className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs"
+                  className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs"
                 >
                   <div className="space-y-1.5 flex-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{app.name}</h4>
-                      <span className="text-xs font-mono text-slate-400">({app.id})</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                      <h4 className="text-sm font-bold text-slate-900">{app.name}</h4>
+                      <span className="text-xs font-mono text-slate-500">({app.id})</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/10 text-sky-700">
                         {app.branch}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-zinc-400">
-                      <span>CGPA: <strong className="text-slate-900 dark:text-white">{app.cgpa}</strong></span>
-                      <span>LeetCode Score: <strong className="text-amber-500">{app.leetcode}</strong></span>
+                    <div className="flex items-center gap-4 text-xs text-slate-600">
+                      <span>CGPA: <strong className="text-slate-900">{app.cgpa}</strong></span>
+                      <span>LeetCode Score: <strong className="text-amber-600 font-bold">{app.leetcode}</strong></span>
                       <span>Applied: {app.appliedDate}</span>
                     </div>
                     <div className="flex flex-wrap gap-1 pt-1">
                       {app.skillsVerified.map(s => (
-                        <span key={s} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                        <span key={s} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700">
                           ✓ {s}
                         </span>
                       ))}
@@ -1352,14 +1352,14 @@ const TPOJobsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => updateApplicantStatus(app.id, 'SHORTLISTED')}
-                        className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 dark:border-zinc-700 hover:bg-sky-50 dark:hover:bg-sky-950/30 text-sky-600"
+                        className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 hover:bg-sky-50 text-sky-700"
                       >
                         Shortlist
                       </button>
                       <button
                         type="button"
                         onClick={() => updateApplicantStatus(app.id, 'INTERVIEW')}
-                        className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 dark:border-zinc-700 hover:bg-purple-50 dark:hover:bg-purple-950/30 text-purple-600"
+                        className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 hover:bg-purple-50 text-purple-700"
                       >
                         Interview
                       </button>
@@ -1760,24 +1760,24 @@ const CompanyJobsView: React.FC = () => {
               {applicants.map((app) => (
                 <div
                   key={app.id}
-                  className="rounded-xl border border-slate-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs"
+                  className="rounded-xl border border-slate-200 bg-white p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-xs"
                 >
                   <div className="space-y-1.5 flex-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-slate-900 dark:text-white">{app.name}</h4>
-                      <span className="text-xs font-mono text-slate-400">({app.id})</span>
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/10 text-sky-600 dark:text-sky-400">
+                      <h4 className="text-sm font-bold text-slate-900">{app.name}</h4>
+                      <span className="text-xs font-mono text-slate-500">({app.id})</span>
+                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/10 text-sky-700">
                         {app.branch}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-zinc-400">
-                      <span>CGPA: <strong className="text-slate-900 dark:text-white">{app.cgpa}</strong></span>
-                      <span>LeetCode Rating: <strong className="text-amber-500">{app.leetcode}</strong></span>
+                    <div className="flex items-center gap-4 text-xs text-slate-600">
+                      <span>CGPA: <strong className="text-slate-900">{app.cgpa}</strong></span>
+                      <span>LeetCode Rating: <strong className="text-amber-600 font-bold">{app.leetcode}</strong></span>
                       <span>Applied: {app.appliedDate}</span>
                     </div>
                     <div className="flex flex-wrap gap-1 pt-1">
                       {app.skillsVerified.map(s => (
-                        <span key={s} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+                        <span key={s} className="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-700">
                           ✓ {s}
                         </span>
                       ))}
@@ -1799,14 +1799,14 @@ const CompanyJobsView: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => updateApplicantStatus(app.id, 'SHORTLISTED')}
-                        className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 dark:border-zinc-700 hover:bg-sky-50 dark:hover:bg-sky-950/30 text-sky-600"
+                        className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 hover:bg-sky-50 text-sky-700"
                       >
                         Shortlist
                       </button>
                       <button
                         type="button"
                         onClick={() => updateApplicantStatus(app.id, 'INTERVIEW')}
-                        className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 dark:border-zinc-700 hover:bg-purple-50 dark:hover:bg-purple-950/30 text-purple-600"
+                        className="text-[11px] font-semibold px-2 py-1 rounded border border-slate-200 hover:bg-purple-50 text-purple-700"
                       >
                         Interview
                       </button>
