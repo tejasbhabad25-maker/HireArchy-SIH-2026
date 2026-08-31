@@ -23,37 +23,37 @@ interface SidebarProps {
   onNavigate?: (page: string) => void
 }
 
-const ROLE_INFO: Record<UserRole, { label: string; badge: string; color: string; icon: React.ElementType }> = {
-  STUDENT: { label: 'Student Talent Hub', badge: 'Tier-1 Verified', color: '#8b5cf6', icon: GraduationCap },
-  TPO: { label: 'TPO Placement Ops', badge: 'University Admin', color: '#06b6d4', icon: ShieldCheck },
-  COMPANY: { label: 'Recruiter Workspace', badge: 'Enterprise Partner', color: '#10b981', icon: Building },
-  ACADEMICIAN: { label: 'Faculty & Curriculum', badge: 'Research Board', color: '#f59e0b', icon: BookOpen },
+const ROLE_INFO: Record<UserRole, { label: string; badge: string; color: string; bgColor: string; icon: React.ElementType }> = {
+  STUDENT:     { label: 'Student Talent Hub',   badge: 'Tier-1 Verified',    color: '#6366F1', bgColor: 'rgba(99,102,241,0.10)',  icon: GraduationCap },
+  TPO:         { label: 'TPO Placement Ops',    badge: 'University Admin',   color: '#0EA5E9', bgColor: 'rgba(14,165,233,0.10)', icon: ShieldCheck },
+  COMPANY:     { label: 'Recruiter Workspace',  badge: 'Enterprise Partner', color: '#14B8A6', bgColor: 'rgba(20,184,166,0.10)', icon: Building },
+  ACADEMICIAN: { label: 'Faculty & Curriculum', badge: 'Research Board',     color: '#F59E0B', bgColor: 'rgba(245,158,11,0.10)', icon: BookOpen },
 }
 
 const ROLE_NAV: Record<string, { id: string; icon: React.ElementType; label: string }[]> = {
   STUDENT: [
-    { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { id: 'profile', icon: User, label: 'Profile & Skills' },
-    { id: 'jobs', icon: Briefcase, label: 'Career Board' },
-    { id: 'assessments', icon: Award, label: 'Skill Tests' },
-    { id: 'noc', icon: FileCheck, label: 'NOC Clearance' },
+    { id: 'dashboard',  icon: LayoutDashboard, label: 'Dashboard' },
+    { id: 'profile',    icon: User,            label: 'Profile & Skills' },
+    { id: 'jobs',       icon: Briefcase,       label: 'Career Board' },
+    { id: 'assessments',icon: Award,           label: 'Skill Tests' },
+    { id: 'noc',        icon: FileCheck,       label: 'NOC Clearance' },
   ],
   TPO: [
     { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { id: 'noc', icon: FileCheck, label: 'NOC Approvals' },
-    { id: 'jobs', icon: Briefcase, label: 'Placement Drives' },
-    { id: 'analytics', icon: BarChart3, label: 'TNP Analytics' },
+    { id: 'noc',       icon: FileCheck,       label: 'NOC Approvals' },
+    { id: 'jobs',      icon: Briefcase,       label: 'Placement Drives' },
+    { id: 'analytics', icon: BarChart3,       label: 'TNP Analytics' },
   ],
   COMPANY: [
     { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { id: 'jobs', icon: Briefcase, label: 'Job & Drive Board' },
-    { id: 'analytics', icon: BarChart3, label: 'Recruiter Analytics' },
+    { id: 'jobs',      icon: Briefcase,       label: 'Job & Drive Board' },
+    { id: 'analytics', icon: BarChart3,       label: 'Recruiter Analytics' },
   ],
   ACADEMICIAN: [
-    { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { id: 'collaborations', icon: BookOpen, label: 'Research & Internships' },
-    { id: 'testimonials', icon: MessageSquare, label: 'Testimonials' },
-    { id: 'analytics', icon: BarChart3, label: 'Curriculum Analytics' },
+    { id: 'dashboard',       icon: LayoutDashboard, label: 'Dashboard' },
+    { id: 'collaborations',  icon: BookOpen,        label: 'Research & Internships' },
+    { id: 'testimonials',    icon: MessageSquare,   label: 'Testimonials' },
+    { id: 'analytics',       icon: BarChart3,       label: 'Curriculum Analytics' },
   ],
 }
 
@@ -64,50 +64,72 @@ export const Sidebar: React.FC<SidebarProps> = ({
   const { user, logout } = useAuthStore()
 
   const activeRole = (user?.role || 'STUDENT') as UserRole
-  const navItems = ROLE_NAV[activeRole] || ROLE_NAV.STUDENT
-  const roleInfo = ROLE_INFO[activeRole] || ROLE_INFO.STUDENT
-  const RoleIcon = roleInfo.icon
+  const navItems  = ROLE_NAV[activeRole]  || ROLE_NAV.STUDENT
+  const roleInfo  = ROLE_INFO[activeRole] || ROLE_INFO.STUDENT
+  const RoleIcon  = roleInfo.icon
 
   return (
-    <aside className="fixed left-0 top-0 z-50 flex h-screen w-[260px] flex-col border-r border-zinc-800/80 bg-zinc-950 text-white select-none">
-      {/* Brand Header */}
-      <div className="flex items-center gap-2.5 px-5 py-4 border-b border-zinc-800/80">
-        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-600 font-black text-white shadow-md shadow-sky-600/20">
+    <aside
+      className="fixed left-0 top-0 z-50 flex h-screen w-[260px] flex-col select-none"
+      style={{
+        background: 'rgba(255, 255, 255, 0.92)',
+        backdropFilter: 'blur(20px)',
+        WebkitBackdropFilter: 'blur(20px)',
+        borderRight: '1px solid rgba(147, 197, 253, 0.45)',
+        boxShadow: '2px 0 24px rgba(59, 130, 246, 0.07)',
+      }}
+    >
+      {/* ── Brand Header ─────────────────────────────────── */}
+      <div
+        className="flex items-center gap-2.5 px-5 py-4"
+        style={{ borderBottom: '1px solid rgba(147, 197, 253, 0.3)' }}
+      >
+        <div
+          className="flex h-8 w-8 items-center justify-center rounded-xl font-black text-white shadow-md"
+          style={{ background: 'linear-gradient(135deg, #3B82F6, #2563EB)', boxShadow: '0 4px 12px rgba(59,130,246,0.4)' }}
+        >
           <Layers className="h-4 w-4" />
         </div>
         <div>
-          <h1 className="text-base font-black tracking-tight text-white flex items-center gap-1">
-            Hire<span className="text-sky-400">Archy</span>
+          <h1 className="text-base font-black tracking-tight flex items-center gap-0.5" style={{ color: '#0F172A' }}>
+            Hire<span style={{ color: '#3B82F6' }}>Archy</span>
           </h1>
-          <span className="text-[10px] font-semibold text-zinc-400 tracking-wider uppercase">
+          <span className="text-[10px] font-semibold tracking-wider uppercase" style={{ color: '#94A3B8' }}>
             Placement Intelligence
           </span>
         </div>
       </div>
 
-      {/* 1. Static Secure Active Portal Banner */}
-      <div className="px-3 py-3 border-b border-zinc-800/60">
-        <div className="flex items-center gap-2.5 rounded-lg border border-zinc-800/90 bg-zinc-900/80 px-3 py-2">
+      {/* ── Role Banner ───────────────────────────────────── */}
+      <div className="px-3 py-3" style={{ borderBottom: '1px solid rgba(147,197,253,0.2)' }}>
+        <div
+          className="flex items-center gap-2.5 px-3 py-2.5"
+          style={{
+            background: roleInfo.bgColor,
+            border: `1px solid ${roleInfo.color}30`,
+            borderRadius: '14px',
+          }}
+        >
           <div
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md"
-            style={{ backgroundColor: `${roleInfo.color}20`, color: roleInfo.color }}
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg"
+            style={{ backgroundColor: `${roleInfo.color}18`, color: roleInfo.color }}
           >
             <RoleIcon className="h-4 w-4" />
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-xs font-bold text-white">
+            <p className="truncate text-xs font-bold" style={{ color: '#0F172A' }}>
               {roleInfo.label}
             </p>
-            <p className="text-[10px] font-medium" style={{ color: roleInfo.color }}>
+            <p className="text-[10px] font-semibold" style={{ color: roleInfo.color }}>
               ● {roleInfo.badge}
             </p>
           </div>
         </div>
       </div>
 
-      {/* 2. Navigation Links List */}
-      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-3 custom-scrollbar">
-        <p className="px-2 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+      {/* ── Navigation ───────────────────────────────────── */}
+      <nav className="flex-1 space-y-0.5 overflow-y-auto px-3 py-3">
+        <p className="px-2 pb-2 text-[10px] font-bold uppercase tracking-wider" style={{ color: '#94A3B8' }}>
           Navigation
         </p>
         {navItems.map((item) => {
@@ -119,16 +141,30 @@ export const Sidebar: React.FC<SidebarProps> = ({
               key={item.id}
               type="button"
               onClick={() => onNavigate && onNavigate(item.id)}
-              className={`group flex w-full items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold transition-all ${
-                isActive
-                  ? 'border border-purple-500/40 bg-purple-500/15 text-purple-300 font-bold shadow-sm'
-                  : 'text-zinc-400 hover:border hover:border-zinc-800 hover:bg-zinc-900/90 hover:text-white'
-              }`}
+              className="group flex w-full items-center gap-3 px-3 py-2.5 text-xs font-semibold transition-all"
+              style={{
+                borderRadius: '12px',
+                background: isActive ? `${roleInfo.color}12` : 'transparent',
+                border: isActive ? `1px solid ${roleInfo.color}35` : '1px solid transparent',
+                color: isActive ? roleInfo.color : '#475569',
+                fontWeight: isActive ? 700 : 600,
+              }}
+              onMouseEnter={(e) => {
+                if (!isActive) {
+                  e.currentTarget.style.background = 'rgba(219,234,254,0.5)'
+                  e.currentTarget.style.color = '#0F172A'
+                }
+              }}
+              onMouseLeave={(e) => {
+                if (!isActive) {
+                  e.currentTarget.style.background = 'transparent'
+                  e.currentTarget.style.color = '#475569'
+                }
+              }}
             >
               <Icon
-                className={`h-4 w-4 shrink-0 transition-colors ${
-                  isActive ? 'text-purple-400' : 'text-zinc-400 group-hover:text-white'
-                }`}
+                className="h-4 w-4 shrink-0 transition-colors"
+                style={{ color: isActive ? roleInfo.color : 'inherit' }}
               />
               <span>{item.label}</span>
             </button>
@@ -136,35 +172,59 @@ export const Sidebar: React.FC<SidebarProps> = ({
         })}
       </nav>
 
-      {/* 3. Bottom Usage Widget: Role-tailored metrics */}
-      <div className="p-3 border-t border-zinc-800/80">
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900/90 p-3.5 shadow-sm">
-          <div className="flex items-center justify-between text-xs">
-            <span className="flex items-center gap-1.5 font-bold text-zinc-300">
-              <Sparkles className="h-3.5 w-3.5 text-purple-400" />
+      {/* ── Bottom Widget ─────────────────────────────────── */}
+      <div className="p-3" style={{ borderTop: '1px solid rgba(147,197,253,0.3)' }}>
+        <div
+          className="p-4"
+          style={{
+            background: 'rgba(255,255,255,0.9)',
+            border: '1px solid rgba(147,197,253,0.4)',
+            borderRadius: '20px',
+            boxShadow: '0 4px 16px rgba(59,130,246,0.07)',
+          }}
+        >
+          <div className="flex items-center justify-between text-xs mb-2">
+            <span className="flex items-center gap-1.5 font-bold" style={{ color: '#0F172A' }}>
+              <Sparkles className="h-3.5 w-3.5" style={{ color: roleInfo.color }} />
               {activeRole === 'STUDENT' ? 'Profile Readiness' : activeRole === 'TPO' ? 'Placement Index' : 'Talent Match Rate'}
             </span>
-            <span className="text-[11px] font-bold text-purple-400">
+            <span className="text-[11px] font-bold" style={{ color: roleInfo.color }}>
               {activeRole === 'STUDENT' ? '84%' : '92%'}
             </span>
           </div>
 
-          {/* Progress bar */}
-          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-800">
+          {/* Progress Bar */}
+          <div
+            className="h-1.5 w-full overflow-hidden"
+            style={{ background: 'rgba(147,197,253,0.25)', borderRadius: '9999px' }}
+          >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-purple-500 to-pink-500"
-              style={{ width: activeRole === 'STUDENT' ? '84%' : '92%' }}
+              className="h-full"
+              style={{
+                width: activeRole === 'STUDENT' ? '84%' : '92%',
+                background: `linear-gradient(90deg, ${roleInfo.color}, ${roleInfo.color}bb)`,
+                borderRadius: '9999px',
+                boxShadow: `0 0 8px ${roleInfo.color}50`,
+              }}
             />
           </div>
 
-          <p className="mt-1.5 text-[10px] text-zinc-400">
+          <p className="mt-1.5 text-[10px]" style={{ color: '#94A3B8' }}>
             {activeRole === 'STUDENT' ? 'Tier-1 Product Readiness' : 'High match confidence'}
           </p>
 
           <button
             type="button"
             onClick={() => onNavigate && onNavigate(activeRole === 'STUDENT' ? 'assessments' : 'jobs')}
-            className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 py-1.5 text-xs font-bold text-white shadow-sm transition-all hover:opacity-90 active:scale-95"
+            className="mt-3 flex w-full items-center justify-center gap-1.5 py-2 text-xs font-bold text-white transition-all active:scale-95"
+            style={{
+              background: `linear-gradient(135deg, ${roleInfo.color}, ${roleInfo.color}cc)`,
+              borderRadius: '9999px',
+              boxShadow: `0 4px 12px ${roleInfo.color}40`,
+              border: 'none',
+            }}
+            onMouseEnter={(e) => (e.currentTarget.style.opacity = '0.88')}
+            onMouseLeave={(e) => (e.currentTarget.style.opacity = '1')}
           >
             <Award className="h-3.5 w-3.5" />
             {activeRole === 'STUDENT' ? 'Verify New Skill' : 'Explore Drives'}
@@ -172,18 +232,27 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </div>
       </div>
 
-      {/* 4. User Profile / Settings Quick Actions */}
-      <div className="border-t border-zinc-800/80 p-3 bg-zinc-950">
+      {/* ── User Profile Footer ───────────────────────────── */}
+      <div
+        className="p-3"
+        style={{
+          borderTop: '1px solid rgba(147,197,253,0.3)',
+          background: 'rgba(240,247,255,0.6)',
+        }}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 text-xs font-bold text-white shadow-xs">
+            <div
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold text-white shadow-sm"
+              style={{ background: `linear-gradient(135deg, ${roleInfo.color}, ${roleInfo.color}aa)` }}
+            >
               {user?.full_name?.charAt(0).toUpperCase() || 'U'}
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-xs font-bold text-white">
+              <p className="truncate text-xs font-bold" style={{ color: '#0F172A' }}>
                 {user?.full_name || 'User'}
               </p>
-              <p className="truncate text-[10px] text-zinc-400">
+              <p className="truncate text-[10px]" style={{ color: '#94A3B8' }}>
                 {user?.email || 'user@hirearchy.edu'}
               </p>
             </div>
@@ -193,7 +262,18 @@ export const Sidebar: React.FC<SidebarProps> = ({
             type="button"
             onClick={logout}
             title="Logout"
-            className="flex h-7 w-7 items-center justify-center rounded-md border border-zinc-800 text-zinc-400 transition-colors hover:border-rose-500/40 hover:bg-rose-500/10 hover:text-rose-400"
+            className="flex h-7 w-7 items-center justify-center transition-all"
+            style={{ border: '1px solid #BFDBFE', borderRadius: '8px', color: '#94A3B8' }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = 'rgba(244,63,94,0.4)'
+              e.currentTarget.style.background = 'rgba(244,63,94,0.08)'
+              e.currentTarget.style.color = '#F43F5E'
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = '#BFDBFE'
+              e.currentTarget.style.background = 'transparent'
+              e.currentTarget.style.color = '#94A3B8'
+            }}
           >
             <LogOut className="h-3.5 w-3.5" />
           </button>
