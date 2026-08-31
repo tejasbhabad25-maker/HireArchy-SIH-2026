@@ -96,7 +96,7 @@ function App() {
         />
         <main className="page-content flex-1">
           {currentPage === 'dashboard'      && <DashboardPage onNavigate={handleNavigate} />}
-          {currentPage === 'profile'        && <StudentProfilePage onNavigateToTest={(skillId) => handleNavigate('assessments', skillId)} />}
+          {currentPage === 'profile'        && <StudentProfilePage onNavigate={handleNavigate} onNavigateToTest={(skillId) => handleNavigate('assessments', skillId)} />}
           {currentPage === 'jobs'           && <JobsPage />}
           {currentPage === 'assessments'    && <AssessmentPage initialSkillId={navParam} onExamActiveChange={setIsExamActive} />}
           {currentPage === 'noc'            && <NOCPage />}

@@ -27,6 +27,7 @@ import {
 
 interface StudentProfilePageProps {
   onNavigateToTest?: (skillId?: string) => void
+  onNavigate?: (page: string, param?: string) => void
 }
 
 const TIER_CONFIG: Record<SkillLevel, { color: string; bg: string; border: string; label: string; icon: string }> = {
@@ -50,7 +51,7 @@ const ACADEMIC_BRANCHES = [
   'Management & Business Analytics',
 ]
 
-const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ onNavigateToTest }) => {
+const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ onNavigateToTest, onNavigate }) => {
   const { user, studentAttributes, setStudentAttributes, refreshStudentAttributes } = useAuthStore()
   const [isEditing, setIsEditing] = useState(false)
   const [loading, setLoading] = useState(false)
@@ -98,16 +99,9 @@ const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ onNavigateToTes
       setStudentAttributes(updated)
       setIsEditing(false)
       setSuccessMsg('Academic profile updated successfully!')
-      setTimeout(() => setSuccessMsg(null), 3500)
+      setTimeout(() => setSuccessMsg(null), 4000)
     } catch (err) {
-      // Fallback: update local state
-      setStudentAttributes({
-        ...(studentAttributes || {} as StudentAttributes),
-        ...formData,
-      } as StudentAttributes)
-      setIsEditing(false)
-      setSuccessMsg('Academic profile updated!')
-      setTimeout(() => setSuccessMsg(null), 3500)
+      console.error(err)
     } finally {
       setLoading(false)
     }
@@ -133,7 +127,16 @@ const StudentProfilePage: React.FC<StudentProfilePageProps> = ({ onNavigateToTes
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '0.75rem' }}>
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap' }}>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => onNavigate && onNavigate('resume')}
+            style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}
+          >
+            <FileText style={{ width: '16px', height: '16px', color: 'var(--accent-primary)' }} />
+            AI Resume Builder
+          </button>
           <button
             type="button"
             className="btn-primary"
