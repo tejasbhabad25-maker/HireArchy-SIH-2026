@@ -69,8 +69,63 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
   const [isFinished, setIsFinished] = useState(false)
   const [elapsedSeconds, setElapsedSeconds] = useState(0)
 
-  // Mode: 'coding' (Coding OA) or 'quiz' (MCQ Skill Test)
-  const isCodingMode = testType === 'COMPANY_OA' || testType === 'TPO_DRIVE' || !skillTest
+  // Coding Mode detection based on specific test IDs
+  const isCodingMode =
+    testId === 'oa-google-2026' ||
+    testId === 'oa-amazon-2026' ||
+    testId === 'tpo-mock-tier1'
+
+  // Dynamic Coding Challenge Config
+  const CODING_CHALLENGES: Record<string, { title: string; category: string; description: string; timeComplexity: string; spaceComplexity: string; sampleInput: string; starterCode: string }> = {
+    'oa-google-2026': {
+      title: 'Optimal Task Scheduler & DAG Dependency Resolver',
+      category: 'Distributed Systems & Algorithms',
+      description: 'Design an asynchronous task dependency resolver that determines the minimum total execution time and topological execution order for concurrent microservice initialization.',
+      timeComplexity: 'O(V + E) utilizing Kahn\'s topological sort.',
+      spaceComplexity: 'O(V + E) for adjacency graph and in-degree tracking.',
+      sampleInput: `tasks = ['Auth', 'DB_Init', 'API_Gateway', 'Analytics']\ndurations = {'Auth': 120, 'DB_Init': 250, 'API_Gateway': 80, 'Analytics': 150}\ndependencies = [('DB_Init', 'Auth'), ('Auth', 'API_Gateway'), ('Auth', 'Analytics')]`,
+      starterCode: `# Google India: Distributed Systems OA
+def solve_optimal_schedule(tasks, durations, dependencies):
+    # Write your topological sort and earliest finish solution here
+    pass
+`,
+    },
+    'oa-amazon-2026': {
+      title: 'Real-Time Sliding Window Metric Anomaly Detector',
+      category: 'Machine Learning & Stream Processing',
+      description: 'Implement a high-throughput sliding window feature store that identifies numerical telemetry anomalies exceeding dynamic quantile thresholds in real-time sensor streams.',
+      timeComplexity: 'O(N log K) for window quantile ranking.',
+      spaceComplexity: 'O(K) where K is sliding window width.',
+      sampleInput: `data_stream = [14.2, 15.1, 14.8, 48.9, 15.0, 14.6, 52.1]\nwindow_size = 3\nthreshold = 2.5`,
+      starterCode: `# Amazon AWS: Applied AI & ML OA
+def detect_stream_anomalies(data_points, window_size, threshold):
+    # Write your stream quantile anomaly detector here
+    pass
+`,
+    },
+    'tpo-mock-tier1': {
+      title: 'High-Throughput LRU Cache with TTL Eviction',
+      category: 'Product Engineering & Systems',
+      description: 'Design a concurrent Least Recently Used (LRU) cache supporting fast O(1) reads/writes and lazy time-to-live (TTL) key expirations.',
+      timeComplexity: 'O(1) average time complexity for get and put.',
+      spaceComplexity: 'O(Capacity) memory overhead.',
+      sampleInput: `cache = LRUCacheWithTTL(capacity=2, ttl_seconds=10)\ncache.put("session_1", {"user": "Aarav"})\ncache.get("session_1")`,
+      starterCode: `# Product Engineering Benchmark: Systems Track
+class LRUCacheWithTTL:
+    def __init__(self, capacity: int, ttl_seconds: int = 60):
+        # Write your LRU Cache initialization here
+        pass
+
+    def get(self, key: str):
+        pass
+
+    def put(self, key: str, value: any):
+        pass
+`,
+    },
+  }
+
+  const activeChallenge = CODING_CHALLENGES[testId] || CODING_CHALLENGES['oa-google-2026']
 
   // Proctoring & Integrity Telemetry State
   const [integrityScore, setIntegrityScore] = useState(100)
@@ -88,33 +143,7 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
 
   // Coding State
   const [selectedLanguage, setSelectedLanguage] = useState('python')
-  const [code, setCode] = useState(
-    challengeData?.starter_code ||
-      `# Optimal High-Throughput Task Scheduler & DAG Dependency Resolver
-# Problem: Given tasks with execution durations and prerequisite dependencies,
-# return the minimum total execution time and the topological order of execution.
-
-from collections import defaultdict, deque
-from typing import List, Dict, Tuple
-
-def solve_optimal_schedule(tasks: List[str], durations: Dict[str, int], dependencies: List[Tuple[str, str]]) -> Dict:
-    """
-    tasks: List of task IDs e.g. ['Auth', 'DB_Init', 'API_Gateway', 'Analytics']
-    durations: Dict mapping task ID to execution duration in ms
-    dependencies: List of (prerequisite, task) tuples
-    Returns: Dict with total_completion_time_ms (int) and execution_order (List[str])
-    """
-    # TODO: Implement Kahn's Algorithm / Topological Sort & Earliest Finish Times
-    pass
-
-
-# Sample Test Invocation
-if __name__ == "__main__":
-    sample_tasks = ['Auth', 'DB_Init', 'API_Gateway', 'Analytics']
-    sample_durations = {'Auth': 120, 'DB_Init': 250, 'API_Gateway': 80, 'Analytics': 150}
-    sample_deps = [('DB_Init', 'Auth'), ('Auth', 'API_Gateway'), ('Auth', 'Analytics')]
-    print(solve_optimal_schedule(sample_tasks, sample_durations, sample_deps))`
-  )
+  const [code, setCode] = useState(activeChallenge.starterCode)
   const [consoleOutput, setConsoleOutput] = useState('')
   const [isRunningCode, setIsRunningCode] = useState(false)
   const [testResults, setTestResults] = useState<any[] | null>(null)
@@ -125,6 +154,72 @@ if __name__ == "__main__":
   const [answers, setAnswers] = useState<Record<number, number>>({})
   const [quizResult, setQuizResult] = useState<QuizResult | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  // Question Banks for MCQ tracks
+  const MCQ_PRESETS: Record<string, AssessmentQuestion[]> = {
+    'oa-msft-2026': [
+      {
+        id: 1,
+        question: 'Which Azure Service Fabric / Kubernetes pattern best guarantees zero-downtime microservice upgrades with instant rollback capability?',
+        options: ['Blue-Green Deployment with Traffic Routing', 'In-Place Direct Binary Overwrite', 'Single-Node Master Replacement', 'Round-Robin DNS Flush'],
+        difficulty: 'EXPERT',
+      },
+      {
+        id: 2,
+        question: 'What is the primary trade-off when using an event-driven CQRS (Command Query Responsibility Segregation) architecture with Event Sourcing?',
+        options: ['Eventual consistency on read models vs high write scalability', 'Inability to scale read replicas independently', 'Loss of auditability in database changes', 'Synchronous blocking RPC overhead'],
+        difficulty: 'EXPERT',
+      },
+      {
+        id: 3,
+        question: 'In distributed caching systems, which hash algorithm minimizes key remapping when a cluster node fails or scales out?',
+        options: ['Consistent Hashing with Virtual Nodes', 'Modulo Hashing (Key % N)', 'Simple MD5 Hash Partitioning', 'Linear Probing Hash Tables'],
+        difficulty: 'INTERMEDIATE',
+      },
+    ],
+    'oa-goldman-2026': [
+      {
+        id: 1,
+        question: 'In low-latency C++ algorithmic trading, which technique is essential to prevent CPU cache misses in limit order book matching engines?',
+        options: ['Sequential memory layout (Flat contiguous arrays) & Cache-line alignment', 'Heavy pointer chasing with nested linked lists', 'Frequent dynamic heap allocation with new/delete', 'Virtual function polymorphism in hot loops'],
+        difficulty: 'EXPERT',
+      },
+      {
+        id: 2,
+        question: 'What happens when false sharing occurs across CPU cores in a multi-threaded high-frequency trading system?',
+        options: ['Cores invalidate each other’s L1/L2 cache lines repeatedly despite accessing distinct variables', 'Threads dead-lock on atomic memory barriers', 'Memory bus bandwidth increases by 100x without cache invalidation', 'Operating system context switch occurs every microsecond'],
+        difficulty: 'EXPERT',
+      },
+    ],
+    'oa-tcs-2026': [
+      {
+        id: 1,
+        question: 'In an Embedded FreeRTOS environment, how should an ISR (Interrupt Service Routine) safely notify a high-priority worker task?',
+        options: ['Use TaskNotifyFromISR / QueueSendFromISR with portYIELD_FROM_ISR', 'Call a blocking vTaskDelay() directly inside the ISR', 'Execute a dynamic malloc() inside the interrupt context', 'Perform long floating-point mathematical computations inside the ISR'],
+        difficulty: 'INTERMEDIATE',
+      },
+      {
+        id: 2,
+        question: 'Which serial communication bus protocol utilizes differential signaling for high noise immunity across industrial automotive networks?',
+        options: ['CAN (Controller Area Network) Bus', 'Standard Single-Ended UART', 'I2C Standard Speed Mode', 'SPI Half-Duplex'],
+        difficulty: 'INTERMEDIATE',
+      },
+    ],
+    'tpo-qualifier-2026': [
+      {
+        id: 1,
+        question: 'What is the amortized time complexity of inserting N elements into a dynamic hash table with load factor threshold 0.75?',
+        options: ['O(1) amortized per insertion, O(N) overall', 'O(N) per insertion', 'O(log N) per insertion', 'O(N log N) overall'],
+        difficulty: 'INTERMEDIATE',
+      },
+      {
+        id: 2,
+        question: 'In relational database transaction processing, what does the ACID "Durability" guarantee provide?',
+        options: ['Committed transactions survive crashes, power outages, and system restarts', 'Transactions execute in strict serial isolation without phantom reads', 'Database constraints (foreign keys) are never violated', 'All steps of a multi-table transaction succeed or rollback completely'],
+        difficulty: 'INTERMEDIATE',
+      },
+    ],
+  }
 
   // 1. Initialize Webcam Stream
   useEffect(() => {
@@ -139,7 +234,6 @@ if __name__ == "__main__":
           setCameraActive(true)
         }
       } catch (e) {
-        // Simulated AI proctor camera if hardware is unavailable
         setCameraActive(true)
       }
     }
@@ -225,34 +319,34 @@ if __name__ == "__main__":
 
   // 4. Load MCQ Questions if in Quiz Mode
   useEffect(() => {
-    if (skillTest) {
-      assessmentApi
-        .getQuestions(skillTest.id)
-        .then(setQuestions)
-        .catch(() => {
-          setQuestions([
-            {
-              id: 1,
-              question: 'What is the worst-case time complexity of finding strongly connected components in a directed graph using Tarjan\'s algorithm?',
-              options: ['O(V + E)', 'O(V * E)', 'O(V^2)', 'O(E log V)'],
-              difficulty: 'EXPERT',
-            },
-            {
-              id: 2,
-              question: 'In a distributed microservices architecture, which pattern prevents cascading service failures when an upstream dependency experiences high latency?',
-              options: ['Circuit Breaker Pattern', 'Single-Threaded Event Loop', 'Round Robin DNS without health checks', 'Synchronous Blocking RPC'],
-              difficulty: 'EXPERT',
-            },
-            {
-              id: 3,
-              question: 'Which isolation level in ANSI SQL guarantees complete prevention of dirty reads, non-repeatable reads, and phantom reads?',
-              options: ['Serializable', 'Repeatable Read', 'Read Committed', 'Read Uncommitted'],
-              difficulty: 'INTERMEDIATE',
-            },
-          ])
-        })
+    if (!isCodingMode) {
+      if (MCQ_PRESETS[testId]) {
+        setQuestions(MCQ_PRESETS[testId])
+      } else if (skillTest) {
+        assessmentApi
+          .getQuestions(skillTest.id)
+          .then(setQuestions)
+          .catch(() => {
+            setQuestions([
+              {
+                id: 1,
+                question: `In professional ${skillTest.title} development, what is the primary architectural best practice?`,
+                options: ['Modular component decoupling and deterministic state management', 'Global mutable shared state across all microservices', 'Hardcoding secrets and endpoints in client bundles', 'Synchronous blocking calls on main event loop'],
+                difficulty: 'INTERMEDIATE',
+              },
+              {
+                id: 2,
+                question: 'Which testing methodology best protects against regressions in critical execution paths?',
+                options: ['Automated End-to-End & Integration test suites with CI/CD gates', 'Manual ad-hoc testing before production release', 'Testing only in production after user complaints', 'Removing assertions to improve build speeds'],
+                difficulty: 'INTERMEDIATE',
+              },
+            ])
+          })
+      } else {
+        setQuestions(MCQ_PRESETS['tpo-qualifier-2026'])
+      }
     }
-  }, [skillTest])
+  }, [testId, skillTest, isCodingMode])
 
   const formatTimer = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
@@ -730,7 +824,7 @@ if __name__ == "__main__":
       {/* Main Workspace Body */}
       <div className="flex flex-1 overflow-hidden">
         {/* Left/Middle: MCQ or Code Editor */}
-        {!isCodingMode && skillTest ? (
+        {!isCodingMode ? (
           <div className="flex-1 overflow-y-auto p-8 flex justify-center">
             <div className="w-full max-w-3xl space-y-6">
               {/* Question Progress Header */}
@@ -842,13 +936,13 @@ if __name__ == "__main__":
             <div className="w-[42%] border-r border-slate-800 overflow-y-auto p-6 space-y-5 bg-slate-900/40">
               <div className="space-y-2">
                 <span className="rounded-full bg-sky-500/20 px-2.5 py-0.5 text-xs font-bold text-sky-400 border border-sky-500/30">
-                  Algorithm &amp; System Architecture Track
+                  {activeChallenge.category}
                 </span>
                 <h2 className="text-lg font-bold text-white">
-                  Optimal Task Scheduler &amp; Dependency DAG Resolver
+                  {activeChallenge.title}
                 </h2>
                 <p className="text-xs text-slate-400 leading-relaxed">
-                  Design an asynchronous task dependency resolver that determines the minimum total execution time and topological execution order for concurrent microservice initialization.
+                  {activeChallenge.description}
                 </p>
               </div>
 
@@ -858,18 +952,17 @@ if __name__ == "__main__":
                   Performance &amp; Complexity Specifications
                 </h3>
                 <ul className="space-y-1.5 list-disc list-inside text-slate-400">
-                  <li>Time Complexity: <strong className="text-emerald-400">O(V + E)</strong> utilizing Kahn's topological sort.</li>
-                  <li>Space Complexity: <strong className="text-slate-200">O(V + E)</strong> for adjacency graph and in-degree tracking.</li>
-                  <li>Output structured dictionary with total time in milliseconds and execution order.</li>
+                  <li>Time Complexity: <strong className="text-emerald-400">{activeChallenge.timeComplexity}</strong></li>
+                  <li>Space Complexity: <strong className="text-slate-200">{activeChallenge.spaceComplexity}</strong></li>
+                  <li>Output structured results adhering strictly to unit test assertions.</li>
                 </ul>
               </div>
 
               {/* Sample Test Cases */}
               <div className="space-y-2">
                 <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Sample Reference Input</p>
-                <div className="rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-300">
-                  <p className="text-slate-500"># Tasks, Durations &amp; Dependencies</p>
-                  <p className="text-sky-300">tasks = ['Auth', 'DB_Init', 'API_Gateway', 'Analytics']</p>
+                <div className="rounded-xl border border-slate-800 bg-slate-950 p-3 font-mono text-xs text-slate-300 whitespace-pre-line">
+                  {activeChallenge.sampleInput}
                 </div>
               </div>
 
