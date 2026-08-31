@@ -27,6 +27,36 @@ print(two_sum([2, 7, 11, 15], 9))
             {"input": "nums = [2,7,11,15], target = 9", "expected": "[0, 1]"},
             {"input": "nums = [3,2,4], target = 6", "expected": "[1, 2]"}
         ]
+    },
+    "oa-aryan-final-draft": {
+        "id": "oa-aryan-final-draft",
+        "title": "ARYAN final draft: Distributed Consensus & Multi-Tier Placement Routing Engine",
+        "skill_tag": "Distributed Systems",
+        "difficulty": "Advanced",
+        "problem_statement": "Implement a distributed multi-tier candidate allocation and consensus ranking engine that computes optimal placement matching matrices subject to verified skill weights and zero-conflict concurrency.",
+        "constraints": ["1 <= candidates.length <= 10^5", "Deterministic consensus output", "O(N log N) runtime"],
+        "starter_code": """def solve_aryan_final_draft(candidates, openings, weights):
+    # Implement your candidate routing and consensus matching algorithm
+    pass
+""",
+        "sample_test_cases": [
+            {"input": "candidates = [{'id': 'c1', 'cgpa': 9.2}]", "expected": "Matches computed successfully"}
+        ]
+    },
+    "tpo-aryan-final-draft": {
+        "id": "tpo-aryan-final-draft",
+        "title": "ARYAN final draft: Central Placement Qualifier",
+        "skill_tag": "System Architecture",
+        "difficulty": "Advanced",
+        "problem_statement": "Implement a distributed multi-tier candidate allocation and consensus ranking engine that computes optimal placement matching matrices subject to verified skill weights.",
+        "constraints": ["1 <= candidates.length <= 10^5", "Deterministic consensus output"],
+        "starter_code": """def solve_aryan_final_draft(candidates, openings, weights):
+    # Implement your candidate routing and consensus matching algorithm
+    pass
+""",
+        "sample_test_cases": [
+            {"input": "candidates = [{'id': 'c1', 'cgpa': 9.2}]", "expected": "Matches computed successfully"}
+        ]
     }
 }
 

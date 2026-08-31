@@ -71,12 +71,40 @@ export const ExamSessionView: React.FC<ExamSessionViewProps> = ({
 
   // Coding Mode detection based on specific test IDs
   const isCodingMode =
+    testId === 'oa-aryan-final-draft' ||
+    testId === 'tpo-aryan-final-draft' ||
     testId === 'oa-google-2026' ||
     testId === 'oa-amazon-2026' ||
     testId === 'tpo-mock-tier1'
 
   // Dynamic Coding Challenge Config
   const CODING_CHALLENGES: Record<string, { title: string; category: string; description: string; timeComplexity: string; spaceComplexity: string; sampleInput: string; starterCode: string }> = {
+    'oa-aryan-final-draft': {
+      title: 'Distributed Consensus & Multi-Tier Placement Routing Engine',
+      category: 'Enterprise Systems Architecture & Algorithmic Consensus',
+      description: 'Implement a distributed multi-tier candidate allocation and consensus ranking engine that computes optimal placement matching matrices subject to verified skill weights, academic cutoffs, and zero-conflict concurrency guarantees.',
+      timeComplexity: 'O(N log N + K) optimal matching and topological verification.',
+      spaceComplexity: 'O(N + K) auxiliary state and verified candidate priority queues.',
+      sampleInput: `candidates = [{'id': 'c1', 'cgpa': 9.2, 'skills': {'DSA': 'EXPERT', 'Cloud': 'EXPERT'}}, {'id': 'c2', 'cgpa': 8.8, 'skills': {'DSA': 'INTERMEDIATE'}}]\nopenings = [{'role': 'Systems Lead', 'min_cgpa': 8.5, 'required_skills': ['DSA', 'Cloud']}]\nweights = {'EXPERT': 1.0, 'INTERMEDIATE': 0.7, 'BEGINNER': 0.4}`,
+      starterCode: `# ARYAN Final Draft: Distributed Systems & Placement Engine
+def solve_aryan_final_draft(candidates, openings, weights):
+    # Implement your candidate routing and consensus matching algorithm
+    pass
+`,
+    },
+    'tpo-aryan-final-draft': {
+      title: 'Distributed Consensus & Multi-Tier Placement Routing Engine',
+      category: 'Enterprise Systems Architecture & Algorithmic Consensus',
+      description: 'Implement a distributed multi-tier candidate allocation and consensus ranking engine that computes optimal placement matching matrices subject to verified skill weights, academic cutoffs, and zero-conflict concurrency guarantees.',
+      timeComplexity: 'O(N log N + K) optimal matching and topological verification.',
+      spaceComplexity: 'O(N + K) auxiliary state and verified candidate priority queues.',
+      sampleInput: `candidates = [{'id': 'c1', 'cgpa': 9.2, 'skills': {'DSA': 'EXPERT', 'Cloud': 'EXPERT'}}]\nopenings = [{'role': 'Systems Lead', 'min_cgpa': 8.5, 'required_skills': ['DSA']}]\nweights = {'EXPERT': 1.0, 'INTERMEDIATE': 0.7}`,
+      starterCode: `# ARYAN Final Draft: Central Placement Qualifier
+def solve_aryan_final_draft(candidates, openings, weights):
+    # Implement your candidate routing and consensus matching algorithm
+    pass
+`,
+    },
     'oa-google-2026': {
       title: 'Optimal Task Scheduler & DAG Dependency Resolver',
       category: 'Distributed Systems & Algorithms',

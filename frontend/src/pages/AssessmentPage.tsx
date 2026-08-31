@@ -52,6 +52,20 @@ const ICON_MAP: Record<string, any> = {
 // Industry & Tech-Specific Competency Verification Tracks
 const COMPANY_OAS = [
   {
+    id: 'oa-aryan-final-draft',
+    company: 'HireArchy Directorate',
+    title: 'ARYAN final draft',
+    role: 'Lead Architect & Systems Engineer',
+    category: 'Distributed Systems & Advanced Algorithms',
+    duration_mins: 60,
+    questions_count: 2,
+    difficulty: 'Advanced',
+    format: 'Live Coding, Multi-Tier Consensus & Complexity Evaluation',
+    status: 'ACTIVE_NOW',
+    tags: ['Distributed Systems', 'Dynamic Programming', 'Algorithm Design'],
+    badgeColor: '#2563eb',
+  },
+  {
     id: 'oa-google-2026',
     company: 'Google India',
     title: 'Distributed Systems & Data Structures OA',
@@ -125,6 +139,20 @@ const COMPANY_OAS = [
 
 // Institutional Scheduled Qualifiers & Benchmarks
 const TPO_SCHEDULED_DRIVES = [
+  {
+    id: 'tpo-aryan-final-draft',
+    title: 'ARYAN final draft',
+    scheduledBy: 'TPO Directorate & Core Examination Cell',
+    targetBatch: 'B.Tech / B.E / M.Tech / MCA 2026',
+    minCgpa: 7.5,
+    duration_mins: 60,
+    cutoffScore: '80% Minimum for National Placement Merit Seal',
+    scheduleTime: 'Live Assessment • Verified Exam Room',
+    status: 'LIVE_MANDATORY',
+    credential: 'ARYAN Final Draft Certified Master Badge',
+    tags: ['Distributed Systems', 'Advanced Algorithms', 'System Architecture', 'Zero-Conflict Routing'],
+    color: '#2563eb',
+  },
   {
     id: 'tpo-qualifier-2026',
     title: 'All India Campus Placement Qualifier 2026',
