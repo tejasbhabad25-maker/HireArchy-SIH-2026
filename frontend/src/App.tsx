@@ -11,6 +11,7 @@ import JobsPage from './pages/JobsPage'
 import AssessmentPage from './pages/AssessmentPage'
 import NOCPage from './pages/NOCPage'
 import AnalyticsPage from './pages/AnalyticsPage'
+import ResumeBuilderPage from './pages/ResumeBuilderPage'
 import CollaborationsPage from './pages/CollaborationsPage'
 import TestimonialsPage from './pages/TestimonialsPage'
 import AICopilot from './components/ai/AICopilot'
@@ -102,6 +103,7 @@ function App() {
           {currentPage === 'analytics'      && <AnalyticsPage />}
           {currentPage === 'collaborations' && <CollaborationsPage />}
           {currentPage === 'testimonials'   && <TestimonialsPage />}
+          {currentPage === 'resume'         && <ResumeBuilderPage />}
         </main>
       </div>
       {/* Floating AI Copilot — visible on normal pages, completely removed during proctored exams */}

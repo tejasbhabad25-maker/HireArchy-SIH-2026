@@ -6,6 +6,7 @@ import {
   Briefcase,
   Building,
   FileCheck,
+  FileText,
   GraduationCap,
   LayoutDashboard,
   LogOut,
@@ -32,6 +33,7 @@ const ROLE_NAV: Record<UserRole, { id: string; icon: React.ElementType; label: s
   STUDENT: [
     { id: 'dashboard', icon: LayoutDashboard, label: 'Dashboard' },
     { id: 'profile', icon: User, label: 'Student Profile & Badges' },
+    { id: 'resume', icon: FileText, label: 'AI Resume Builder' },
     { id: 'jobs', icon: Briefcase, label: 'Jobs & Internships' },
     { id: 'assessments', icon: Award, label: 'Skill Assessments' },
     { id: 'noc', icon: FileCheck, label: 'Internship NOC Portal' },
