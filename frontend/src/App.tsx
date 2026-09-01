@@ -16,6 +16,14 @@ import CollaborationsPage from './pages/CollaborationsPage'
 import TestimonialsPage from './pages/TestimonialsPage'
 import AICopilot from './components/ai/AICopilot'
 
+import PublicLayout from './components/layout/PublicLayout'
+import LandingPage from './pages/LandingPage'
+import FeaturesPage from './pages/FeaturesPage'
+import HowItWorksPage from './pages/HowItWorksPage'
+import InstitutionsPage from './pages/InstitutionsPage'
+import AboutUsPage from './pages/AboutUsPage'
+import ContactPage from './pages/ContactPage'
+
 function App() {
   const { isAuthenticated, user } = useAuthStore()
   const activeRole = (user?.role || 'STUDENT') as UserRole
@@ -23,6 +31,7 @@ function App() {
   const [currentPage, setCurrentPage] = useState('dashboard')
   const [navParam, setNavParam] = useState<string | null>(null)
   const [isExamActive, setIsExamActive] = useState(false)
+  const [publicPage, setPublicPage] = useState('home')
 
   const handleNavigate = (page: string, param?: string) => {
     setCurrentPage(page)
@@ -57,19 +66,18 @@ function App() {
   if (!isAuthenticated) {
     return (
       <div className="theme-student">
-        <LoginPage onLoginSuccess={() => setCurrentPage('dashboard')} />
-      </div>
-    )
-  }
-
-  // If taking a proctored assessment, isolate into a full-screen standalone environment without Sidebar, Header, or AI Copilot
-  if (isExamActive) {
-    return (
-      <div className="min-h-screen w-full bg-slate-950 text-white font-sans">
-        <AssessmentPage
-          initialSkillId={navParam}
-          onExamActiveChange={setIsExamActive}
-        />
+        <PublicLayout
+          currentPage={publicPage}
+          onNavigate={(page) => { setPublicPage(page); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+          onLoginSuccess={() => setCurrentPage('dashboard')}
+        >
+          {publicPage === 'home' && <LandingPage onSignUpClick={() => document.getElementById('login-btn')?.click()} />}
+          {publicPage === 'features' && <FeaturesPage />}
+          {publicPage === 'how-it-works' && <HowItWorksPage />}
+          {publicPage === 'institutions' && <InstitutionsPage onSignUpClick={() => document.getElementById('login-btn')?.click()} />}
+          {publicPage === 'about' && <AboutUsPage />}
+          {publicPage === 'contact' && <ContactPage />}
+        </PublicLayout>
       </div>
     )
   }
@@ -84,17 +92,19 @@ function App() {
         <div className="glass-orb glass-orb-4" />
       </div>
 
-      <Sidebar currentPage={currentPage} onNavigate={handleNavigate} />
-      <div className="app-main ml-[260px] flex min-h-screen flex-1 flex-col">
-        <Header
-          onSearch={(query) => {
-            if (query && currentPage !== 'jobs') handleNavigate('jobs')
-          }}
-          onCreateNew={handleCreateAction}
-          onFilter={() => handleNavigate('analytics')}
-          onExport={handleExportEcosystemReport}
-        />
-        <main className="page-content flex-1">
+      {!isExamActive && <Sidebar currentPage={currentPage} onNavigate={handleNavigate} />}
+      <div className={`app-main ${isExamActive ? 'ml-0' : 'ml-[260px]'} flex min-h-screen flex-1 flex-col`}>
+        {!isExamActive && (
+          <Header
+            onSearch={(query) => {
+              if (query && currentPage !== 'jobs') handleNavigate('jobs')
+            }}
+            onCreateNew={handleCreateAction}
+            onFilter={() => handleNavigate('analytics')}
+            onExport={handleExportEcosystemReport}
+          />
+        )}
+        <main className={`page-content flex-1 ${isExamActive ? 'p-0' : ''}`}>
           {currentPage === 'dashboard'      && <DashboardPage onNavigate={handleNavigate} />}
           {currentPage === 'profile'        && <StudentProfilePage onNavigate={handleNavigate} onNavigateToTest={(skillId) => handleNavigate('assessments', skillId)} />}
           {currentPage === 'jobs'           && <JobsPage />}
@@ -107,7 +117,7 @@ function App() {
         </main>
       </div>
       {/* Floating AI Copilot — visible on normal pages, completely removed during proctored exams */}
-      <AICopilot />
+      {!isExamActive && <AICopilot />}
     </div>
   )
 }

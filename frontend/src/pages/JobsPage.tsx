@@ -1615,14 +1615,28 @@ const CompanyJobsView: React.FC = () => {
     showToast(`✅ Campus drive for "${newJob.title}" posted successfully!`)
   }
 
-  const handleOpenApplicants = (job: JobPosting) => {
+  const handleOpenApplicants = async (job: JobPosting) => {
     setSelectedJob(job)
+    try {
+      const data = await jobsApi.getJobApplicants(job.id)
+      if (data && data.length > 0) {
+        setApplicants(data)
+        return
+      }
+    } catch {
+      // Fallback
+    }
     const list = MOCK_APPLICANTS[job.id] || MOCK_APPLICANTS.default
     setApplicants(list)
   }
 
-  const updateApplicantStatus = (appId: string, newStatus: JobApplicant['status']) => {
+  const updateApplicantStatus = async (appId: string, newStatus: JobApplicant['status']) => {
     setApplicants(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus } : a))
+    try {
+      await jobsApi.updateApplicantStatus(appId, newStatus)
+    } catch {
+      // Offline fallback
+    }
     showToast(`Candidate marked as ${newStatus}`)
   }
 

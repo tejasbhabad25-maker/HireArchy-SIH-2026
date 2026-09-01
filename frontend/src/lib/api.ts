@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const API_BASE_URL = 'http://localhost:8000/api/v1'
+const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000/api/v1'
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -57,6 +57,9 @@ export const jobsApi = {
   createJob: (data: any) => api.post('/jobs', data).then((r) => r.data),
   applyJob: (jobId: string, data?: { cover_note?: string }) => api.post(`/jobs/${jobId}/apply`, data || {}).then((r) => r.data),
   getMyApplications: () => api.get('/jobs/my-applications').then((r) => r.data),
+  getJobApplicants: (jobId: string) => api.get(`/jobs/${jobId}/applicants`).then((r) => r.data),
+  updateApplicantStatus: (appId: string, status: string) =>
+    api.patch(`/jobs/applications/${appId}/status`, { status }).then((r) => r.data),
 }
 
 export const nocApi = {

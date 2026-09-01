@@ -378,6 +378,25 @@ class JobApplicationResponse(BaseModel):
     applied_at: str
 
 
+class JobApplicantDetailResponse(BaseModel):
+    id: str
+    student_id: str
+    name: str
+    email: str
+    branch: str
+    cgpa: float
+    leetcode: int
+    skillsVerified: List[str] = Field(default_factory=list)
+    status: str
+    cover_note: Optional[str] = None
+    appliedDate: str
+
+
+class JobApplicationStatusUpdate(BaseModel):
+    status: str = Field(..., description="APPLIED, SHORTLISTED, INTERVIEW, OFFER, or REJECTED")
+    notes: Optional[str] = None
+
+
 # ===========================================================================
 # NOC
 # ===========================================================================

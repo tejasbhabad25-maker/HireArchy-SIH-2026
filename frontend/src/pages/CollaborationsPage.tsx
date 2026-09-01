@@ -16,7 +16,25 @@ import {
   BookOpen,
   Briefcase,
   Layers,
+  Download,
+  Eye,
+  Check,
+  Award,
 } from 'lucide-react'
+import { downloadCSV } from '../lib/exportUtils'
+
+interface ResearchApplicant {
+  id: string
+  name: string
+  email: string
+  branch: string
+  cgpa: number
+  year: number
+  skills: string[]
+  proposedTopic: string
+  status: 'REVIEW' | 'SHORTLISTED' | 'ACCEPTED' | 'DECLINED'
+  appliedDate: string
+}
 
 interface CollaborationOpening {
   id: string
@@ -30,6 +48,25 @@ interface CollaborationOpening {
   applicantCount: number
   postedDate: string
   status: 'ACTIVE' | 'CLOSED'
+}
+
+const MOCK_RESEARCH_APPLICANTS: Record<string, ResearchApplicant[]> = {
+  'collab-ai-1': [
+    { id: 'res-1', name: 'Aarav Sharma', email: 'aarav.sharma@hirearchy.edu', branch: 'Computer Science & Engineering', cgpa: 9.1, year: 3, skills: ['PyTorch: EXPERT', 'Python: EXPERT', 'Vector DB: INTERMEDIATE'], proposedTopic: 'Hierarchical AST graph traversal for semantic code summarization and retrieval.', status: 'SHORTLISTED', appliedDate: '2026-08-27' },
+    { id: 'res-2', name: 'Sneha Patel', email: 'sneha.patel@hirearchy.edu', branch: 'AI & Data Science', cgpa: 9.4, year: 4, skills: ['Deep Learning: EXPERT', 'NLP: EXPERT', 'Transformers: EXPERT'], proposedTopic: 'Knowledge Graph cross-attention embeddings with multi-modal LLM backbones.', status: 'ACCEPTED', appliedDate: '2026-08-26' },
+    { id: 'res-3', name: 'Rohan Deshmukh', email: 'rohan.d@hirearchy.edu', branch: 'Information Technology', cgpa: 8.8, year: 3, skills: ['Python: EXPERT', 'FastAPI: EXPERT', 'LangChain: INTERMEDIATE'], proposedTopic: 'High-throughput vector search indexing with Milvus & FAISS pipelines.', status: 'REVIEW', appliedDate: '2026-08-28' },
+  ],
+  'collab-robotics-2': [
+    { id: 'res-4', name: 'Vikram Joshi', email: 'vikram.j@hirearchy.edu', branch: 'Electronics & Communication', cgpa: 9.2, year: 4, skills: ['ROS2: EXPERT', 'C++: EXPERT', 'OpenCV: INTERMEDIATE'], proposedTopic: 'Feature-based Visual Odometry using ORB-SLAM3 on Raspberry Pi 5 embedded core.', status: 'SHORTLISTED', appliedDate: '2026-08-25' },
+    { id: 'res-5', name: 'Pooja Reddy', email: 'pooja.r@hirearchy.edu', branch: 'Mechanical & Robotics', cgpa: 8.9, year: 3, skills: ['Embedded C: EXPERT', 'Control Systems: EXPERT'], proposedTopic: 'Quadcopter trajectory optimization under GPS-denied sensor fusion scenarios.', status: 'REVIEW', appliedDate: '2026-08-27' },
+  ],
+  'collab-fdp-3': [
+    { id: 'res-6', name: 'Dr. Suresh Kulkarni', email: 'suresh.k@coep.ac.in', branch: 'Computer Engineering', cgpa: 9.6, year: 5, skills: ['Cloud Architecture: EXPERT', 'Kubernetes: EXPERT'], proposedTopic: 'Industrial Sabbatical curriculum transfer into undergraduate cloud syllabus.', status: 'ACCEPTED', appliedDate: '2026-08-26' },
+  ],
+  default: [
+    { id: 'res-def-1', name: 'Aarav Sharma', email: 'student@hirearchy.edu', branch: 'Computer Science & Engineering', cgpa: 9.1, year: 3, skills: ['Python: EXPERT', 'DSA: EXPERT', 'LaTeX: INTERMEDIATE'], proposedTopic: 'Algorithm efficiency benchmarking and Scopus paper draft writing.', status: 'SHORTLISTED', appliedDate: '2026-08-26' },
+    { id: 'res-def-2', name: 'Ananya Iyer', email: 'ananya.iyer@hirearchy.edu', branch: 'Information Technology', cgpa: 8.7, year: 3, skills: ['FastAPI: EXPERT', 'Cloud Systems: INTERMEDIATE'], proposedTopic: 'Simulation environment and experimental result pipeline.', status: 'REVIEW', appliedDate: '2026-08-27' },
+  ]
 }
 
 const INITIAL_OPENINGS: CollaborationOpening[] = [
@@ -139,6 +176,8 @@ const CollaborationsPage: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState('')
   const [showModal, setShowModal] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
+  const [selectedOpening, setSelectedOpening] = useState<CollaborationOpening | null>(null)
+  const [applicants, setApplicants] = useState<ResearchApplicant[]>([])
 
   const [form, setForm] = useState({
     title: '',
@@ -153,6 +192,37 @@ const CollaborationsPage: React.FC = () => {
   const showToast = (msg: string) => {
     setToast(msg)
     setTimeout(() => setToast(null), 3000)
+  }
+
+  const handleOpenApplicants = (opening: CollaborationOpening) => {
+    setSelectedOpening(opening)
+    const list = MOCK_RESEARCH_APPLICANTS[opening.id] || MOCK_RESEARCH_APPLICANTS.default
+    setApplicants(list)
+  }
+
+  const updateApplicantStatus = (appId: string, newStatus: ResearchApplicant['status']) => {
+    setApplicants(prev => prev.map(a => a.id === appId ? { ...a, status: newStatus } : a))
+    showToast(`Applicant marked as ${newStatus}`)
+  }
+
+  const exportApplicantCSV = () => {
+    if (!selectedOpening) return
+    const rows = applicants.map(a => [
+      a.id,
+      a.name,
+      a.email,
+      a.branch,
+      a.cgpa,
+      `Year ${a.year}`,
+      a.skills.join('; '),
+      a.proposedTopic,
+      a.status,
+      a.appliedDate,
+    ])
+    downloadCSV(`${selectedOpening.title.slice(0, 30)}_Applicants`, rows, [
+      'ID', 'Name', 'Email', 'Branch', 'CGPA', 'Year', 'Verified Skills', 'Proposed Topic', 'Status', 'Applied Date'
+    ])
+    showToast('Research candidates exported to CSV!')
   }
 
   const handleCreate = (e: React.FormEvent) => {
@@ -327,9 +397,9 @@ const CollaborationsPage: React.FC = () => {
                   <button
                     className="btn-primary"
                     style={{ fontSize: '0.82rem', padding: '0.45rem 0.9rem' }}
-                    onClick={() => showToast(` Viewing ${opening.applicantCount} applicants for "${opening.title}"`)}
+                    onClick={() => handleOpenApplicants(opening)}
                   >
-                    View Applicants
+                    View Applicants ({MOCK_RESEARCH_APPLICANTS[opening.id]?.length || opening.applicantCount})
                   </button>
                   <button
                     className="btn-secondary"
@@ -465,8 +535,141 @@ const CollaborationsPage: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* APPLICANTS REVIEW MODAL FOR ACADEMICIANS */}
+      {selectedOpening && (
+        <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.75)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 110, padding: '1rem', backdropFilter: 'blur(4px)' }}>
+          <div className="card-surface" style={{ width: '100%', maxWidth: '850px', padding: '2rem', borderRadius: '18px', maxHeight: '90vh', overflowY: 'auto', border: '1px solid var(--border-surface)', boxShadow: '0 20px 50px rgba(0,0,0,0.4)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', borderBottom: '1px solid var(--border-surface)', paddingBottom: '1rem', marginBottom: '1.25rem' }}>
+              <div>
+                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem', padding: '0.2rem 0.6rem', borderRadius: '9999px', backgroundColor: 'rgba(139,92,246,0.15)', color: '#8B5CF6', fontSize: '0.75rem', fontWeight: 700, marginBottom: '0.4rem' }}>
+                  <Users style={{ width: '13px', height: '13px' }} /> Candidate Roster
+                </div>
+                <h2 style={{ fontSize: '1.35rem', fontWeight: 800 }}>Applicants for: {selectedOpening.title}</h2>
+                <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                  {selectedOpening.domain} &bull; {applicants.length} Verified Student Candidates
+                </p>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  style={{ fontSize: '0.8rem', padding: '0.45rem 0.85rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+                  onClick={exportApplicantCSV}
+                >
+                  <Download style={{ width: '14px', height: '14px' }} /> Export CSV
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedOpening(null)}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-secondary)', cursor: 'pointer', padding: '0.2rem' }}
+                >
+                  <X style={{ width: '22px', height: '22px' }} />
+                </button>
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
+              {applicants.map((app) => (
+                <div
+                  key={app.id}
+                  style={{
+                    padding: '1.25rem',
+                    borderRadius: '12px',
+                    border: '1px solid var(--border-surface)',
+                    backgroundColor: 'rgba(255,255,255,0.95)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.75rem',
+                  }}
+                >
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.5rem' }}>
+                    <div>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
+                        <h4 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-primary)' }}>{app.name}</h4>
+                        <span style={{ fontSize: '0.75rem', padding: '0.15rem 0.5rem', borderRadius: '6px', backgroundColor: 'rgba(2,132,199,0.12)', color: '#0284c7', fontWeight: 600 }}>
+                          {app.branch} &bull; Year {app.year}
+                        </span>
+                      </div>
+                      <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                        Email: <strong>{app.email}</strong> &bull; CGPA: <strong style={{ color: 'var(--text-primary)' }}>{app.cgpa} / 10</strong> &bull; Applied: {app.appliedDate}
+                      </p>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                      <span
+                        style={{
+                          fontSize: '0.75rem',
+                          fontWeight: 700,
+                          padding: '0.25rem 0.65rem',
+                          borderRadius: '9999px',
+                          backgroundColor:
+                            app.status === 'ACCEPTED' ? 'rgba(16,185,129,0.15)' :
+                            app.status === 'SHORTLISTED' ? 'rgba(2,132,199,0.15)' :
+                            app.status === 'REVIEW' ? 'rgba(245,158,11,0.15)' :
+                            'rgba(239,68,68,0.15)',
+                          color:
+                            app.status === 'ACCEPTED' ? '#10b981' :
+                            app.status === 'SHORTLISTED' ? '#0284c7' :
+                            app.status === 'REVIEW' ? '#f59e0b' :
+                            '#ef4444',
+                        }}
+                      >
+                        {app.status}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', backgroundColor: 'var(--bg-base)', padding: '0.65rem 0.85rem', borderRadius: '8px', borderLeft: '3px solid #8B5CF6' }}>
+                    <span style={{ fontWeight: 700, color: 'var(--text-primary)' }}>Proposed Contribution: </span>
+                    {app.proposedTopic}
+                  </div>
+
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', paddingTop: '0.25rem' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
+                      {app.skills.map(s => (
+                        <span key={s} style={{ fontSize: '0.72rem', fontWeight: 600, padding: '0.2rem 0.5rem', borderRadius: '6px', backgroundColor: 'rgba(16,185,129,0.1)', color: '#059669', border: '1px solid rgba(16,185,129,0.2)' }}>
+                          ✓ {s}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div style={{ display: 'flex', gap: '0.4rem' }}>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        style={{ fontSize: '0.76rem', padding: '0.35rem 0.75rem', backgroundColor: '#10B981', borderColor: '#10B981' }}
+                        onClick={() => updateApplicantStatus(app.id, 'ACCEPTED')}
+                      >
+                        ✓ Accept Fellow
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        style={{ fontSize: '0.76rem', padding: '0.35rem 0.75rem' }}
+                        onClick={() => updateApplicantStatus(app.id, 'SHORTLISTED')}
+                      >
+                        Shortlist
+                      </button>
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        style={{ fontSize: '0.76rem', padding: '0.35rem 0.6rem', color: '#EF4444' }}
+                        onClick={() => updateApplicantStatus(app.id, 'DECLINED')}
+                      >
+                        Decline
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }
 
 export default CollaborationsPage
+

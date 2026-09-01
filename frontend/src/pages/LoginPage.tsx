@@ -2,10 +2,11 @@ import React, { useState } from 'react'
 import { useAuthStore } from '../stores/authStore'
 import { useThemeStore } from '../stores/themeStore'
 import { UserRole } from '../types'
-import { GraduationCap, Building2, Briefcase, Award, ShieldCheck, ArrowRight, Sparkles, Layers } from 'lucide-react'
+import { GraduationCap, Building2, Briefcase, Award, ShieldCheck, ArrowRight, Sparkles } from 'lucide-react'
 
 interface LoginPageProps {
   onLoginSuccess?: () => void
+  initialIsSignUp?: boolean
 }
 
 const DEMO_ACCOUNTS = [
@@ -13,57 +14,54 @@ const DEMO_ACCOUNTS = [
     role: 'STUDENT' as UserRole,
     email: 'student@hirearchy.edu',
     password: 'password123',
-    name: 'Aarav Sharma (CSE 2026)',
+    name: 'Aarav Sharma',
     badge: 'Student Portal',
-    desc: 'Verify Full-Stack & DSA skills, practice adaptive aptitude tests, apply for top internships, track digital NOCs',
+    desc: 'Verify skills, level-up badges, apply for top jobs, submit NOC',
     icon: GraduationCap,
-    color: '#0284c7',
   },
   {
     role: 'TPO' as UserRole,
     email: 'tpo@hirearchy.edu',
     password: 'password123',
-    name: 'Dr. Vikram Malhotra (TPO Head)',
-    badge: 'TPO & Institute Admin',
-    desc: 'Schedule placement drives, review & digitally sign NOCs with SHA-256 seals, monitor campus placement metrics',
+    name: 'Dr. Vikram Malhotra',
+    badge: 'TPO Placement Office',
+    desc: 'Review & digitally sign NOCs, monitor branch metrics, manage drives',
     icon: Briefcase,
-    color: '#0f766e',
   },
   {
     role: 'COMPANY' as UserRole,
     email: 'recruiter@google.com',
     password: 'password123',
-    name: 'Sarah Jenkins (TechCorp Recruiter)',
-    badge: 'Industry & Recruiter Partner',
-    desc: 'Post tech internships & jobs, run proctored online assessments, shortlist candidates with verified skill matrices',
+    name: 'Sarah Jenkins (Google)',
+    badge: 'Company Recruiter',
+    desc: 'Post jobs with skill requirements, review verified candidates',
     icon: Building2,
-    color: '#6366f1',
   },
   {
     role: 'ACADEMICIAN' as UserRole,
     email: 'faculty@hirearchy.edu',
     password: 'password123',
-    name: 'Prof. Priya Nair (Academic Dean)',
-    badge: 'Faculty & Research Head',
-    desc: 'Analyze curriculum skill gaps, apply for Faculty Development Programs (FDPs), launch industry research projects',
+    name: 'Prof. Priya Nair',
+    badge: 'Faculty / Dean',
+    desc: 'Curriculum mapping, cohort skill analytics, student progress tracking',
     icon: Award,
-    color: '#d97706',
-  },
+  }
 ]
 
-const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
-  const [isSignUp, setIsSignUp] = useState(false)
+const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, initialIsSignUp = false }) => {
+  const [isSignUp, setIsSignUp] = useState(initialIsSignUp)
   const [email, setEmail] = useState('student@hirearchy.edu')
   const [password, setPassword] = useState('password123')
   const [fullName, setFullName] = useState('')
   const [role, setRole] = useState<UserRole>('STUDENT')
-  const [branch, setBranch] = useState('Computer Science & Engineering')
+  const [branch, setBranch] = useState('Computer Science')
   const [companyName, setCompanyName] = useState('')
+
   const { login, signup, isLoading, error } = useAuthStore()
   const { setRoleTheme } = useThemeStore()
 
-  const handleAuthSubmit = async (event: React.FormEvent) => {
-    event.preventDefault()
+  const handleAuthSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
     if (isSignUp) {
       const ok = await signup({
         email,
@@ -75,148 +73,259 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
       })
       if (ok) {
         setRoleTheme(role)
-        onLoginSuccess?.()
+        if (onLoginSuccess) onLoginSuccess()
       }
     } else {
       const ok = await login(email, password)
       if (ok) {
         setRoleTheme(role)
-        onLoginSuccess?.()
+        if (onLoginSuccess) onLoginSuccess()
       }
     }
   }
 
-  const handleQuickDemoLogin = async (account: typeof DEMO_ACCOUNTS[number]) => {
-    setEmail(account.email)
-    setPassword(account.password)
-    setRole(account.role)
-    const ok = await login(account.email, account.password)
+  const handleQuickDemoLogin = async (acc: typeof DEMO_ACCOUNTS[0]) => {
+    setEmail(acc.email)
+    setPassword(acc.password)
+    setRole(acc.role)
+    const ok = await login(acc.email, acc.password)
     if (ok) {
-      setRoleTheme(account.role)
-      onLoginSuccess?.()
+      setRoleTheme(acc.role)
+      if (onLoginSuccess) onLoginSuccess()
     }
   }
 
   return (
-    <div className="login-shell">
-      {/* Background Glassmorphism Mesh Orbs */}
-      <div className="glass-bg-container" aria-hidden="true">
-        <div className="glass-orb glass-orb-1" />
-        <div className="glass-orb glass-orb-2" />
-        <div className="glass-orb glass-orb-3" />
-        <div className="glass-orb glass-orb-4" />
-      </div>
-
-      <div className="login-grid">
-        <section className="login-intro animate-fade-in">
-          <div className="brand-lockup mb-9 flex items-center gap-3">
-            <img
-              src="/logo.png"
-              alt="HireArchy"
-              className="h-11 w-11 rounded-xl object-contain bg-white shadow-md ring-1 ring-slate-200/80 p-1"
-            />
-            <div className="text-left">
-              <div className="text-[1.35rem] font-bold tracking-tight text-slate-900 flex items-center gap-1.5">
-                HireArchy
-                <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-sky-500/15 text-sky-600 text-[10px] font-bold ring-1 ring-sky-500/30" title="Verified by HireArchy">✓</span>
-              </div>
-              <div className="text-[10px] font-bold uppercase tracking-wider text-sky-600">SIH 26044 &bull; National Skill &amp; Placement Platform</div>
+    <div style={{
+      minHeight: '100vh',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: 'var(--bg)',
+      padding: '2rem 1rem'
+    }}>
+      <div style={{
+        width: '100%',
+        maxWidth: '1080px',
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fit, minmax(360px, 1fr))',
+        gap: '2.5rem',
+        alignItems: 'center'
+      }}>
+        {/* Left Side: Overview & Quick Demo Login */}
+        <div>
+          <div style={{ marginBottom: '1.5rem' }}>
+            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', padding: '0.35rem 0.85rem', borderRadius: '4px', backgroundColor: 'var(--surface-elevated)', border: '1px solid var(--border)', color: 'var(--text-secondary)', fontSize: '0.85rem', fontWeight: 600, marginBottom: '1rem' }}>
+              <Sparkles style={{ width: '15px', height: '15px', color: 'var(--primary)' }} />
+              Unified Academia-Industry Intelligence
             </div>
-          </div>
-
-          <div className="mb-9 max-w-xl">
-            <div className="login-kicker mb-4 inline-flex items-center gap-2" style={{ backgroundColor: 'rgba(2,132,199,0.12)', color: '#0284c7' }}>
-              <Sparkles aria-hidden="true" className="h-3.5 w-3.5" />
-              Unified Skill Profiling, Internship &amp; Placement Ecosystem
-            </div>
-            <h1 className="max-w-lg text-4xl font-bold leading-tight tracking-[-0.04em] text-slate-900 md:text-5xl">
-              Verified Skills,<br />
-              <span className="text-blue-700">Predictable Placements.</span>
+            <h1 style={{ fontSize: '2.75rem', fontWeight: '800', lineHeight: 1.15, marginBottom: '0.75rem' }}>
+              <span className="accent-text">Hire</span>
+              <span>Archy</span> 2.0
             </h1>
-            <p className="mt-4 max-w-lg text-sm leading-6 text-slate-600 md:text-base">
-              Empowering students, academicians, institutions, and recruiters with verified skill profiling, adaptive assessments, automated digital NOCs, and AI-driven placement matching.
+            <p style={{ color: 'var(--text-secondary)', fontSize: '1.05rem', lineHeight: 1.6 }}>
+              Precision Skill Verification, Automated NOC Digital Signatures, and Real-Time Placement Matching.
             </p>
           </div>
 
-          <div className="max-w-xl">
-            <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.12em] text-slate-500">[Demo] 1-Click Instant Access</p>
-            <div className="space-y-2.5">
-              {DEMO_ACCOUNTS.map((account) => {
-                const Icon = account.icon
+          <div style={{ marginBottom: '1.5rem' }}>
+            <p style={{ fontSize: '0.875rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.05em', color: 'var(--text-secondary)', marginBottom: '0.75rem' }}>
+              ⚡ 1-Click Instant Demo Access
+            </p>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
+              {DEMO_ACCOUNTS.map((acc) => {
+                const IconComponent = acc.icon
                 return (
-                  <button key={account.role} type="button" onClick={() => handleQuickDemoLogin(account)} className="demo-card group">
-                    <span className="flex min-w-0 items-center gap-3">
-                      <span className="demo-card-icon" style={{ color: account.color }}><Icon aria-hidden="true" className="h-4 w-4" /></span>
-                      <span className="min-w-0">
-                        <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                          <span className="text-sm font-semibold text-slate-900">{account.name}</span>
-                          <span className="text-[10px] font-bold uppercase tracking-[0.08em] text-slate-500">{account.badge}</span>
-                        </span>
-                        <span className="mt-1 block text-xs leading-5 text-slate-500">{account.desc}</span>
-                      </span>
-                    </span>
-                    <ArrowRight aria-hidden="true" className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-0.5" />
+                  <button
+                    key={acc.role}
+                    type="button"
+                    onClick={() => handleQuickDemoLogin(acc)}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '0.85rem 1.15rem',
+                      borderRadius: '8px',
+                      backgroundColor: 'var(--surface)',
+                      border: '1px solid var(--border)',
+                      color: 'var(--text-primary)',
+                      textAlign: 'left',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                    onMouseEnter={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--primary)'
+                      e.currentTarget.style.backgroundColor = 'var(--surface-elevated)'
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.borderColor = 'var(--border)'
+                      e.currentTarget.style.backgroundColor = 'var(--surface)'
+                    }}
+                  >
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
+                      <div style={{
+                        width: '38px',
+                        height: '38px',
+                        borderRadius: '6px',
+                        backgroundColor: 'var(--bg)',
+                        border: '1px solid var(--border)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        color: 'var(--text-secondary)'
+                      }}>
+                        <IconComponent style={{ width: '18px', height: '18px' }} />
+                      </div>
+                      <div>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                          <span style={{ fontWeight: 600, fontSize: '0.95rem' }}>{acc.name}</span>
+                          <span style={{ fontSize: '0.7rem', padding: '0.15rem 0.45rem', borderRadius: '4px', backgroundColor: 'var(--surface-elevated)', color: 'var(--text-secondary)', fontWeight: 600, border: '1px solid var(--border)' }}>
+                            {acc.role}
+                          </span>
+                        </div>
+                        <p style={{ fontSize: '0.78rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+                          {acc.desc}
+                        </p>
+                      </div>
+                    </div>
+                    <ArrowRight style={{ width: '16px', height: '16px', color: 'var(--text-secondary)' }} />
                   </button>
                 )
               })}
             </div>
           </div>
-        </section>
+        </div>
 
-        <section className="login-card w-full max-w-md p-7 animate-fade-in-delay">
-          <div className="mb-7 flex border-b border-slate-200">
-            {['Sign In', 'Create Account'].map((tab, index) => {
-              const active = index === 0 ? !isSignUp : isSignUp
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setIsSignUp(index === 1)}
-                  className={`flex-1 border-b-2 pb-3 text-sm font-semibold transition-colors ${active ? 'border-blue-700 text-blue-700' : 'border-transparent text-slate-400 hover:text-slate-700'}`}
-                >
-                  {tab}
-                </button>
-              )
-            })}
+        {/* Right Side: Auth Form */}
+        <div className="card-elevated" style={{
+          padding: '2.5rem',
+        }}>
+          {/* Tabs */}
+          <div style={{ display: 'flex', borderBottom: '1px solid var(--border)', marginBottom: '1.75rem' }}>
+            <button
+              type="button"
+              onClick={() => setIsSignUp(false)}
+              style={{
+                flex: 1,
+                padding: '0.75rem',
+                fontWeight: 600,
+                backgroundColor: 'transparent',
+                border: 'none',
+                borderBottom: !isSignUp ? '2px solid var(--primary)' : '2px solid transparent',
+                color: !isSignUp ? 'var(--primary)' : 'var(--text-secondary)',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={() => setIsSignUp(true)}
+              style={{
+                flex: 1,
+                padding: '0.75rem',
+                fontWeight: 600,
+                backgroundColor: 'transparent',
+                border: 'none',
+                borderBottom: isSignUp ? '2px solid var(--primary)' : '2px solid transparent',
+                color: isSignUp ? 'var(--primary)' : 'var(--text-secondary)',
+                cursor: 'pointer',
+                transition: 'all 0.2s ease',
+              }}
+            >
+              Create Account
+            </button>
           </div>
 
-          {error && <div className="mb-4 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+          {error && (
+            <div style={{
+              padding: '0.75rem 1rem',
+              backgroundColor: 'var(--surface-elevated)',
+              border: '1px solid var(--error)',
+              borderRadius: '6px',
+              color: 'var(--error)',
+              fontSize: '0.875rem',
+              marginBottom: '1.25rem'
+            }}>
+              {error}
+            </div>
+          )}
 
-          <form onSubmit={handleAuthSubmit} className="space-y-4">
+          <form onSubmit={handleAuthSubmit}>
             {isSignUp && (
-              <div>
+              <div style={{ marginBottom: '1rem' }}>
                 <label className="label">Full Name</label>
-                <input type="text" className="input-field" value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="e.g. Aarav Sharma" required />
+                <input
+                  type="text"
+                  className="input-field"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="e.g. Aarav Sharma"
+                  required={isSignUp}
+                />
               </div>
             )}
 
-            <div>
+            <div style={{ marginBottom: '1rem' }}>
               <label className="label">Email Address</label>
-              <input type="email" className="input-field" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@hirearchy.edu" required />
+              <input
+                type="email"
+                className="input-field"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="you@hirearchy.edu"
+                required
+              />
             </div>
 
-            <div>
+            <div style={{ marginBottom: '1rem' }}>
               <label className="label">Password</label>
-              <input type="password" className="input-field" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="••••••••" required />
+              <input
+                type="password"
+                className="input-field"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                required
+              />
             </div>
 
             {isSignUp && (
               <>
-                <div>
+                <div style={{ marginBottom: '1rem' }}>
                   <label className="label">Select Role</label>
-                  <div className="grid grid-cols-2 gap-2">
-                    {(['STUDENT', 'TPO', 'COMPANY', 'ACADEMICIAN'] as UserRole[]).map((option) => (
-                      <button key={option} type="button" onClick={() => setRole(option)} className={`role-option ${role === option ? 'is-selected' : ''}`}>
-                        {option}
+                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '0.5rem' }}>
+                    {(['STUDENT', 'TPO', 'COMPANY', 'ACADEMICIAN'] as UserRole[]).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        onClick={() => setRole(r)}
+                        style={{
+                          padding: '0.65rem',
+                          borderRadius: '6px',
+                          border: role === r ? '2px solid var(--primary)' : '1px solid var(--border)',
+                          backgroundColor: role === r ? 'var(--surface-elevated)' : 'var(--bg)',
+                          color: role === r ? 'var(--primary)' : 'var(--text-secondary)',
+                          cursor: 'pointer',
+                          fontWeight: 600,
+                          fontSize: '0.85rem'
+                        }}
+                      >
+                        {r}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 {role === 'STUDENT' && (
-                  <div>
+                  <div style={{ marginBottom: '1rem' }}>
                     <label className="label">Branch / Department</label>
-                    <select className="input-field" value={branch} onChange={(event) => setBranch(event.target.value)}>
+                    <select
+                      className="input-field"
+                      value={branch}
+                      onChange={(e) => setBranch(e.target.value)}
+                    >
                       <option value="Computer Science">Computer Science</option>
                       <option value="Information Technology">Information Technology</option>
                       <option value="Electronics & Comm.">Electronics & Comm.</option>
@@ -227,24 +336,38 @@ const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
                 )}
 
                 {role === 'COMPANY' && (
-                  <div>
+                  <div style={{ marginBottom: '1rem' }}>
                     <label className="label">Company Name</label>
-                    <input type="text" className="input-field" value={companyName} onChange={(event) => setCompanyName(event.target.value)} placeholder="e.g. Google India" required />
+                    <input
+                      type="text"
+                      className="input-field"
+                      value={companyName}
+                      onChange={(e) => setCompanyName(e.target.value)}
+                      placeholder="e.g. Google India"
+                      required
+                    />
                   </div>
                 )}
               </>
             )}
 
-            <button type="submit" className="btn-primary mt-2 w-full" disabled={isLoading}>
+            <button
+              type="submit"
+              className="btn-primary"
+              style={{ width: '100%', padding: '0.9rem', fontSize: '1rem', marginTop: '0.5rem' }}
+              disabled={isLoading}
+            >
               {isLoading ? 'Processing...' : (isSignUp ? 'Create Account' : 'Sign In to Portal')}
             </button>
           </form>
 
-          <div className="mt-5 flex items-center justify-center gap-1.5 text-center text-xs text-slate-500">
-            <ShieldCheck aria-hidden="true" className="h-4 w-4 text-emerald-600" />
-            <span>Secured with Digital Verification & JWT</span>
+          <div style={{ marginTop: '1.5rem', textAlign: 'center', fontSize: '0.85rem', color: 'var(--text-secondary)' }}>
+            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.35rem' }}>
+              <ShieldCheck style={{ width: '16px', height: '16px', color: 'var(--success)' }} />
+              Secured with SHA256 Digital Verification & JWT Authentication
+            </span>
           </div>
-        </section>
+        </div>
       </div>
     </div>
   )
