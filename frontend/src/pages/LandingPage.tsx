@@ -10,7 +10,13 @@ const LandingPage: React.FC<LandingPageProps> = ({ onSignUpClick }) => {
     <div className="flex-1 animate-in fade-in duration-300">
       {/* Hero Section */}
       <main className="max-w-[1400px] mx-auto px-6 pt-16 md:pt-24 pb-20 text-center relative z-10">
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-50 border border-slate-200 text-sm font-semibold text-slate-700 shadow-sm mb-10 hover:shadow-md transition-shadow">
+        
+        {/* Added Title */}
+        <div className="font-black text-3xl md:text-4xl tracking-tight text-[var(--text-primary)] mb-8 flex justify-center items-center gap-3">
+          HIREARCHY
+        </div>
+
+        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[var(--surface)] border border-[var(--border)] text-sm font-semibold text-[var(--text-secondary)] shadow-sm mb-10 hover:shadow-md transition-shadow">
           <ShieldCheck className="w-4 h-4 text-indigo-600" />
           Trusted by Universities & Employers
         </div>
