@@ -5,6 +5,7 @@ import { GraduationCap, Building2, Briefcase, Award, ShieldCheck, ArrowRight, Sp
 
 interface LoginPageProps {
   onLoginSuccess?: () => void
+  initialIsSignUp?: boolean
 }
 
 const DEMO_ACCOUNTS = [
@@ -46,8 +47,8 @@ const DEMO_ACCOUNTS = [
   }
 ]
 
-const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess }) => {
-  const [isSignUp, setIsSignUp] = useState(false)
+const LoginPage: React.FC<LoginPageProps> = ({ onLoginSuccess, initialIsSignUp = false }) => {
+  const [isSignUp, setIsSignUp] = useState(initialIsSignUp)
   const [email, setEmail] = useState('student@hirearchy.edu')
   const [password, setPassword] = useState('password123')
   const [fullName, setFullName] = useState('')

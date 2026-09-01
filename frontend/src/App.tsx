@@ -3,7 +3,13 @@ import { useAuthStore } from './stores/authStore'
 import { useThemeStore } from './stores/themeStore'
 import Header from './components/layout/Header'
 import Sidebar from './components/layout/Sidebar'
-import LoginPage from './pages/LoginPage'
+import PublicLayout from './components/layout/PublicLayout'
+import LandingPage from './pages/LandingPage'
+import FeaturesPage from './pages/FeaturesPage'
+import HowItWorksPage from './pages/HowItWorksPage'
+import InstitutionsPage from './pages/InstitutionsPage'
+import AboutUsPage from './pages/AboutUsPage'
+import ContactPage from './pages/ContactPage'
 import DashboardPage from './pages/DashboardPage'
 import StudentProfilePage from './pages/StudentProfilePage'
 import JobsPage from './pages/JobsPage'
@@ -21,6 +27,9 @@ function App() {
 
   const [currentPage, setCurrentPage] = useState('dashboard')
   const [navParam, setNavParam] = useState<string | null>(null)
+  
+  // Public routing state
+  const [publicPage, setPublicPage] = useState('home')
 
   const handleNavigate = (page: string, param?: string) => {
     setCurrentPage(page)
@@ -28,11 +37,22 @@ function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  // If not logged in, render the login & demo portal
+  // If not logged in, render the public layout and current public page
   if (!isAuthenticated) {
     return (
       <div className={wrapperClass}>
-        <LoginPage onLoginSuccess={() => setCurrentPage('dashboard')} />
+        <PublicLayout 
+          currentPage={publicPage} 
+          onNavigate={(page) => { setPublicPage(page); window.scrollTo({ top: 0, behavior: 'smooth' }) }}
+          onLoginSuccess={() => setCurrentPage('dashboard')}
+        >
+          {publicPage === 'home' && <LandingPage onSignUpClick={() => document.getElementById('login-btn')?.click()} />}
+          {publicPage === 'features' && <FeaturesPage />}
+          {publicPage === 'how-it-works' && <HowItWorksPage />}
+          {publicPage === 'institutions' && <InstitutionsPage onSignUpClick={() => document.getElementById('login-btn')?.click()} />}
+          {publicPage === 'about' && <AboutUsPage />}
+          {publicPage === 'contact' && <ContactPage />}
+        </PublicLayout>
       </div>
     )
   }

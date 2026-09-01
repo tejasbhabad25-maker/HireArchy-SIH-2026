@@ -1,6 +1,14 @@
 import React from 'react'
 import { useAuthStore } from '../../stores/authStore'
-import { ROLE_PALETTE_INFO, UserRole } from '../../stores/themeStore'
+import { useThemeStore } from '../../stores/themeStore'
+import { UserRole } from '../../types'
+
+const ROLE_PALETTE_INFO: Record<string, { name: string, primary: string, secondary: string }> = {
+  STUDENT: { name: 'Student Portal', primary: '#4F46E5', secondary: '#10B981' },
+  TPO: { name: 'Placement Office', primary: '#F59E0B', secondary: '#8B5CF6' },
+  COMPANY: { name: 'Recruiter Dashboard', primary: '#EF4444', secondary: '#F97316' },
+  ACADEMICIAN: { name: 'Academic Analytics', primary: '#0EA5E9', secondary: '#14B8A6' }
+}
 
 const ThemeSelector: React.FC = () => {
   const { user } = useAuthStore()
